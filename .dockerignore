@@ -6,7 +6,23 @@ node_modules
 
 # Source art. The build only needs the .webp conversions under client/public/assets — these
 # originals are ~113 MB that would otherwise be uploaded to the remote builder on every deploy.
+# A pattern with no `/` matches at any depth (dockerignore follows .gitignore rules), so without
+# the re-include below this also swept up client/public's own favicon-*.png — the actual deployed
+# icons, not source art — leaving every deploy silently missing them.
 *.png
+!client/public/**/*.png
 Audio/
 sfx-src/
 .sfx-sources/
+
+# Same story for audio: the build only needs the already-converted clips under client/public/sfx —
+# same re-include reasoning as the PNGs above, and just as load-bearing: without it this excluded
+# all 70+ deployed sound effects, not just the raw sources at the repo root.
+*.mp3
+!client/public/**/*.mp3
+kenney_impact-sounds.zip
+
+# Piper TTS venv (tools/setup-piper.sh) — same as .sfx-sources/, a local-only, rebuildable tool
+# directory that isn't part of the build. Missing here meant every deploy uploaded an extra ~178 MB
+# of Python venv to the remote builder for nothing.
+.piper-venv/

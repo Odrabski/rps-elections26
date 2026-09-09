@@ -34,12 +34,23 @@ const serveStatic = sirv(clientDist, {
     if (!isProd) return;
     if (HASHED_FILENAME.test(pathname)) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    } else if (pathname.startsWith('/assets/')) {
-      // Cached, but revalidated against the ETag — a replaced sprite shows up on the next load
-      // rather than being pinned for a year.
+    } else if (
+      pathname.startsWith('/assets/') ||
+      pathname.startsWith('/sfx/') ||
+      pathname.startsWith('/favicon')
+    ) {
+      // Sprite art, sound effects, favicons — none of these are hash-named, but they change about
+      // as rarely as the sprites above. Cached, but revalidated against the ETag, so a replacement
+      // shows up on the next load rather than being pinned for a year.
+      //
+      // Deliberately an allowlist of known-static prefixes rather than an "everything but
+      // index.html" denylist: sirv's `single` fallback calls this with the *original* request
+      // pathname, not '/index.html', for any unmatched route — a denylist that tried to name
+      // index.html specifically would miss those and cache a stale shell for whoever hit one.
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
     } else {
-      // index.html: never cache, or a deploy can't reach anyone.
+      // index.html (and any unmatched route, which sirv's SPA fallback serves it for too): never
+      // cache, or a deploy can't reach anyone.
       res.setHeader('Cache-Control', 'no-cache');
     }
   },
