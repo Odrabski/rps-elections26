@@ -61,6 +61,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
         // and (once both exist) the rest of the soldiers each snap to full color the moment
         // they're actually assigned a role.
         isMine && piece.kind === 'unassigned' ? 'piece-unassigned-dim' : '',
+        victoryPose ? 'piece-victory-pose' : '',
       ]
         .filter(Boolean)
         .join(' ')}

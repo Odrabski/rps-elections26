@@ -355,10 +355,17 @@
   }
 }
 
+/* During a king-capture reveal, the tile shows the golden crown background. */
+.board-tile-king-capture {
+  background-image: url('/assets/pieces/tile-victory.webp');
+  background-size: cover;
+  background-position: center;
+}
+
 /* The losing side turns gray and fades during a king-capture reveal. Grayscale ramps in over the
-   first 20%, holds, then opacity fades to 0 by the end of the ~2000ms animation. */
+   first 20%, holds, then opacity fades to 0 by the end of the animation (4.5s for a slow fade). */
 .piece-army-fading {
-  animation: armyFadeGray 2s ease-in forwards;
+  animation: armyFadeGray 4.5s ease-in forwards;
 }
 
 @keyframes armyFadeGray {

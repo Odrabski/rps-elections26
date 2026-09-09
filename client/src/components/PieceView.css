@@ -248,6 +248,11 @@
   --mask-shift-y: -2.5px;
 }
 
+/* Victory pose has a different body shape — the head sits much lower on it. */
+.piece-victory-pose .piece-mask {
+  top: 15%;
+}
+
 .piece-mask-co_rottman {
   width: 51.788%; /* (44% + 7%) * 1.1 */
   --mask-shift-x: -1px;

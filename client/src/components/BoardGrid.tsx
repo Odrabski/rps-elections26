@@ -499,6 +499,7 @@ export function BoardGrid({
                   'board-tile',
                   legal ? 'board-tile-legal' : '',
                   lastMoveTeam ? `board-tile-last-move-${lastMoveTeam}` : '',
+                  kingCaptureEvent && samePos(actual, kingCaptureEvent.king.position) ? 'board-tile-king-capture' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
