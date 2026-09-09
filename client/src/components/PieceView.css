@@ -248,9 +248,18 @@
   --mask-shift-y: -2.5px;
 }
 
-/* Victory pose has a different body shape — the head sits much lower on it. */
+/* The victory pose is a loose full-body stance (flag raised, arm out) rather than the tightly
+   cropped bust shot every other body asset uses, so the shared mask sizing/position reads wildly
+   wrong on it: the head comes out oversized and floats above the collar instead of sitting in it.
+   Recalibrated against this body specifically — smaller width so the head matches the shoulder
+   width actually visible in the art, and top/left repositioned to its neck opening (which sits
+   much lower, and left of the container's horizontal center since the raised flag's canvas space
+   pulls the visible figure to the left). Beats per-portrait --mask-shift-x/y, which stay in effect
+   but only matter at pixel scale here — negligible against this much larger body. */
 .piece-victory-pose .piece-mask {
-  top: 15%;
+  top: 33%;
+  left: 43.5%;
+  width: 19%;
 }
 
 .piece-mask-co_rottman {
