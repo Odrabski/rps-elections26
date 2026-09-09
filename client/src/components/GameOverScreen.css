@@ -53,3 +53,33 @@
   flex: 1;
   min-height: 48px;
 }
+
+/* A plain text link, not another button — see the comment above it in GameOverScreen.tsx.
+   Always takes up its line (see -hidden below); only its own visibility toggles. */
+.gameover-replay-link {
+  font-family: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gameover-replay-link:hover:not(:disabled) {
+  color: var(--text-h);
+}
+
+.gameover-replay-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Reserves the line's height (kept in the flex column's flow) without showing or being reachable
+   — the opposite of `disabled`'s dim-but-present look, since there is nothing to tap yet at all. */
+.gameover-replay-link-hidden {
+  visibility: hidden;
+}

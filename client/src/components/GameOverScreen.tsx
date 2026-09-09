@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { GameEvent, Team } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { GameOverEffects } from './GameOverEffects';
@@ -17,12 +17,32 @@ interface GameOverScreenProps {
 export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }: GameOverScreenProps) {
   const theme = TEAM_THEME[winner];
   const won = winner === you;
+  // Whether the automatic loop (see music.ts) has played through once — the replay link stays
+  // reserved-but-invisible until then, on both the win and the lose screen alike, so there is
+  // never a moment where tapping it would double up on the loop still playing underneath.
   const [musicEnded, setMusicEnded] = useState(false);
+  // While a manual replay is playing — disables the link so a second tap can't start a
+  // second, overlapping copy of the same clip.
+  const [replaying, setReplaying] = useState(false);
+  const replayAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     setMusicEndedCallback(() => setMusicEnded(true));
     return () => setMusicEndedCallback(null);
   }, []);
+
+  // Stops a replay left running if the player leaves the screen mid-playback (rematch, home).
+  useEffect(() => () => replayAudioRef.current?.pause(), []);
+
+  const replay = () => {
+    if (replaying) return;
+    setReplaying(true);
+    const audio = new Audio(won ? '/sfx/loop.win.mp3' : '/sfx/loop.lose.mp3');
+    audio.volume = won ? 0.44 : 0.4;
+    audio.addEventListener('ended', () => setReplaying(false));
+    replayAudioRef.current = audio;
+    void audio.play();
+  };
 
   // No sting here any more: the result screen has its own looping track (see music.ts), and a
   // one-shot on top of it fired at exactly the moment the loop started.
@@ -69,19 +89,20 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }
             <span>סבב נוסף?</span>
           </button>
         </div>
-        {musicEnded && (
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              const audio = new Audio(won ? '/sfx/loop.win.mp3' : '/sfx/loop.lose.mp3');
-              audio.volume = won ? 0.44 : 0.4;
-              void audio.play();
-            }}
-          >
-            לשמוע שוב?
-          </button>
-        )}
+        {/* Always mounted, not just once musicEnded — a link that pops in out of nowhere shifts
+            the panel taller under it; reserving the line from the start keeps the buttons above
+            it still. Invisible rather than unusable until the loop actually finishes, then a
+            plain text link (not another button — this is a minor, optional replay, not a third
+            action competing with "לך הביתה"/"סבב נוסף?" above it), disabled again for as long as
+            a replay it started is still playing. */}
+        <button
+          type="button"
+          className={`gameover-replay-link${musicEnded ? '' : ' gameover-replay-link-hidden'}`}
+          disabled={!musicEnded || replaying}
+          onClick={replay}
+        >
+          לשמוע שוב?
+        </button>
       </div>
     </div>
   );
