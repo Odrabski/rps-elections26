@@ -17,6 +17,7 @@ import {
   TRAP_SEQUENCE_MS,
   CLASH_REVEAL_DELAY_MS,
   CLASH_DISSOLVE_MS,
+  CLASH_JUMP_MS,
   type TrapEventInfo,
   type ClashEventInfo,
   type KingCaptureEventInfo,
@@ -297,11 +298,13 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
     if (event?.type === 'king-captured') {
       play('king.captured');
       const loser: Team = event.winner === 'red' ? 'blue' : 'red';
-      // Crown/fanfare plays at the victory pose moment (900ms) instead of the old crown-drop timing.
+      // Crown/fanfare plays at the victory pose moment: the King has finished dissolving and the
+      // attacker's ordinary move onto the tile has landed (CLASH_JUMP_MS, matching every other
+      // regular move's duration).
       const crown = setTimeout(() => {
         fanfareTimersRef.current.delete(crown);
         play('king.crown');
-      }, 900);
+      }, CLASH_JUMP_MS);
       fanfareTimersRef.current.add(crown);
 
       const attacker = view.pieces.find((p) => p.id === event.attackerId);

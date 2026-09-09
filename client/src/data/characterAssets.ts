@@ -1,6 +1,7 @@
 import {
   HIDDEN_BODY_ASSET,
   HIDDEN_HEAD_POOL,
+  VICTORY_POSE_ASSET,
   KING_ASSET,
   KING_LABEL,
   SOLDIER_BACK_ASSET,
@@ -245,8 +246,14 @@ export function resolvePieceVisual(piece: ClientPieceView, viewerTeam: Team, see
 }
 
 /** The one-off "victory" body a soldier wears at the instant it captures the enemy King — a
- *  raised-flag pose, real face on top since the match is over and everyone is revealed by now. */
+ *  raised-flag pose in the team's own color, real face on top since the match is over and
+ *  everyone is revealed by now. */
 export function resolveVictoryPoseVisual(piece: ClientPieceView, seed: string): PieceVisual {
   const head = hiddenHeadAsset(piece.team, piece.id, seed);
-  return { asset: '/assets/pieces/sol_victory.webp', maskAsset: head.asset, maskId: head.id, name: 'חייל' };
+  return {
+    asset: `/assets/pieces/${VICTORY_POSE_ASSET[piece.team]}`,
+    maskAsset: head.asset,
+    maskId: head.id,
+    name: 'חייל',
+  };
 }

@@ -84,6 +84,13 @@ export const HIDDEN_BODY_ASSET: Record<Team, string> = {
   red: 'sol_op_main.webp',
 };
 
+/** The raised-flag victory body a soldier wears at the instant it captures the enemy King —
+ *  team-colored flag matching the team's own theme. */
+export const VICTORY_POSE_ASSET: Record<Team, string> = {
+  blue: 'sol_victory_co.webp',
+  red: 'sol_victory_op.webp',
+};
+
 /**
  * A random (but per-piece stable) head worn by an opponent piece — this is the opponent's real,
  * persistent identity, visible from turn one (there are no anonymous masks) and unaffected by

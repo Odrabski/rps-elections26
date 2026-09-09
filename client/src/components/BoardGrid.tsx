@@ -364,23 +364,22 @@ export function BoardGrid({
     return () => clearTimeout(timer);
   }, [clashEvent]);
 
-  // The king capture's phase clock: 'jump' (500ms) → 'king-dissolve' (500-900ms) →
-  // 'victory' (900ms onward until gameover). Independent of phase, pieces on the losing side
-  // start graying and fading immediately.
-  const [kingCapturePhase, setKingCapturePhase] = useState<'jump' | 'king-dissolve' | 'victory' | null>(null);
+  // The king capture's phase clock: 'dissolve' (0-500ms, the King fades away while the attacker
+  // plays its perfectly ordinary move onto the tile — no special-cased jump, ordinary-move
+  // detection above already animates it) → 'victory' (500ms onward until gameover, attacker's
+  // body swaps to the flag-raising pose). Independent of phase, pieces on the losing side start
+  // graying and fading immediately.
+  const [kingCapturePhase, setKingCapturePhase] = useState<'dissolve' | 'victory' | null>(null);
   const kingCapturePhaseRef = useRef<KingCaptureEventInfo | null>(null);
   const normalizedKingCaptureEvent = kingCaptureEvent ?? null;
   if (normalizedKingCaptureEvent !== kingCapturePhaseRef.current) {
     kingCapturePhaseRef.current = normalizedKingCaptureEvent;
-    setKingCapturePhase(normalizedKingCaptureEvent ? 'jump' : null);
+    setKingCapturePhase(normalizedKingCaptureEvent ? 'dissolve' : null);
   }
   useEffect(() => {
     if (!kingCaptureEvent) return;
-    const timers = [
-      setTimeout(() => setKingCapturePhase('king-dissolve'), CLASH_JUMP_MS),
-      setTimeout(() => setKingCapturePhase('victory'), 900),
-    ];
-    return () => timers.forEach(clearTimeout);
+    const timer = setTimeout(() => setKingCapturePhase('victory'), CLASH_JUMP_MS);
+    return () => clearTimeout(timer);
   }, [kingCaptureEvent]);
 
   return (
@@ -438,16 +437,6 @@ export function BoardGrid({
             // Mid-jump the origin is already empty; through 'in-cloud' both ends stay hidden
             // inside the cloud.
             piece = undefined;
-          } else if (kingCaptureEvent && atCapturedKing && kingCapturePhase === 'jump') {
-            // Attacker jumps onto the King's tile; King flinches in place.
-            piece = kingCaptureEvent.attacker;
-            jump = jumpOffset(kingCaptureEvent.attacker.position, kingCaptureEvent.king.position, team);
-          } else if (kingCaptureEvent && atCapturedKing && kingCapturePhase === 'king-dissolve') {
-            // King dissolves (played via .piece-dissolving); attacker stands plainly on the tile.
-            piece = kingCaptureEvent.attacker;
-          } else if (kingCaptureEvent && atCapturedKing && kingCapturePhase === 'victory') {
-            // King is gone; attacker wears the victory pose.
-            piece = kingCaptureEvent.attacker;
           } else if (trapEvent && atTrapTile && trapPhase === 'attacker-jump') {
             piece = trapEvent.attacker;
             jump = jumpOffset(trapEvent.attacker.position, trapEvent.trap.position, team);
@@ -469,16 +458,12 @@ export function BoardGrid({
             jump = jumps.get(piece.id) ?? null;
           }
 
-          // King flinches during the attacker's jump onto it.
-          const kingFlinch =
-            kingCaptureEvent && atCapturedKing && kingCapturePhase === 'jump'
-              ? kingCaptureEvent.king
-              : null;
-          // King dissolves during the king-dissolve phase.
+          // The King dissolves in place while the attacker plays its ordinary move onto the
+          // tile (handled entirely by the regular jump-detection above — nothing special-cased
+          // for the attacker itself). Rendered as its own overlay, same idea as trapDissolving:
+          // the tile shows two things at once for this beat.
           const kingDissolving =
-            kingCaptureEvent && atCapturedKing && kingCapturePhase === 'king-dissolve'
-              ? kingCaptureEvent.king
-              : null;
+            kingCaptureEvent && atCapturedKing && kingCapturePhase === 'dissolve' ? kingCaptureEvent.king : null;
 
           const legal = isLegalTarget?.(actual) ?? false;
           const isPulsing = pulsePosition && samePos(actual, pulsePosition);
@@ -529,10 +514,10 @@ export function BoardGrid({
                   </div>
                 </div>
               )}
-              {kingFlinch && (
+              {kingDissolving && (
                 <div className="board-piece-anim" style={{ '--piece-row': display.row } as CSSProperties}>
-                  <div className="board-piece-wrap piece-flinching">
-                    <PieceView piece={kingFlinch} team={team} seed={seed} mirrorAtEdge={display.col === 0} />
+                  <div className="board-piece-wrap piece-dissolving">
+                    <PieceView piece={kingDissolving} team={team} seed={seed} mirrorAtEdge={display.col === 0} />
                   </div>
                 </div>
               )}
@@ -568,7 +553,6 @@ export function BoardGrid({
                       dissolving ? 'piece-dissolving' : '',
                       falling ? 'piece-falling' : '',
                       returning ? 'piece-returning' : '',
-                      kingDissolving ? 'piece-dissolving' : '',
                       kingCaptureEvent && piece.team === kingCaptureEvent.fadingTeam && piece.id !== kingCaptureEvent.attacker.id ? 'piece-army-fading' : '',
                     ]
                       .filter(Boolean)
