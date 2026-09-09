@@ -7,7 +7,6 @@ import { GameOverScreen } from './components/GameOverScreen';
 import { SplashScreen } from './components/SplashScreen';
 import { SoundToggle } from './components/SoundToggle';
 import { setTrack } from './utils/music';
-import { play } from './utils/sfx';
 import { preloadPieceAssets } from './utils/preloadAssets';
 import { copyText } from './utils/clipboard';
 import { loadSession } from './utils/rejoin';
@@ -91,31 +90,14 @@ export default function App() {
   }, [team]);
 
   /**
-   * Which looping track belongs to the screen you're on.
-   *
-   * The menu bed runs from the moment the splash clears until a match begins — home screen and
-   * waiting room — and stops the instant pieces are being placed, since the board has its own
-   * effects and an announcer over it. The result screen then gets its own, which is what plays
-   * under the spinning heads or the rubble. Nothing during setup or play.
+   * The result track: nothing plays under the home screen, the waiting room, setup, or play — only
+   * the gameover screen, under the spinning heads or the rubble.
    */
-  const track =
-    showSplash ? null
-    : view?.phase === 'gameover' ? (view.winner === team ? 'win' : 'lose')
-    : !view || view.phase === 'lobby' ? 'menu'
-    : null;
+  const track = view?.phase === 'gameover' ? (view.winner === team ? 'win' : 'lose') : null;
   useEffect(() => {
     setTrack(track);
     return () => setTrack(null);
   }, [track]);
-
-  /** Play crowd cheer when entering the gameover screen if SFX is enabled. */
-  const wasGameover = useRef(false);
-  useEffect(() => {
-    if (view?.phase === 'gameover' && !wasGameover.current) {
-      wasGameover.current = true;
-      play('result.crowd');
-    }
-  }, [view?.phase]);
 
   let content: ReactNode;
 
@@ -229,10 +211,15 @@ export default function App() {
     );
   }
 
+  // Only once there's an actual match to mute — the home screen and the waiting room have their
+  // own sound button in the main menu (see HomeScreen), and a second control for the same one
+  // preference there would just be clutter.
+  const inGame = Boolean(view && view.phase !== 'lobby');
+
   return (
     <>
       {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
-      {!showSplash && <SoundToggle />}
+      {inGame && <SoundToggle />}
       {content}
       <div className="app-version">v{APP_VERSION}</div>
     </>

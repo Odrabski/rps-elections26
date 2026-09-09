@@ -1,10 +1,11 @@
 /**
- * What the player wants to hear: two independent channels, background music and sound effects.
+ * Whether the game makes any sound at all — one switch.
  *
- * Both are chosen on the splash before the game starts, and can be changed at any time from the
- * speaker button's menu. There is no separate master mute — with both channels one tap away in the
- * corner, a third value that overrides them would only ever contradict what the menu was showing.
- * "Muted" is simply both channels being off, which is what the speaker icon reports.
+ * There used to be a separate background-music channel alongside this one. The game has no
+ * background music left to gate (the lobby's loop was removed outright), and the result screen's
+ * win/lose track is sound feedback like a fight's fanfare or a piece's footstep, not a "mood"
+ * decision distinct from the rest — so a second channel had nothing left to control that this one
+ * doesn't already cover.
  *
  * Kept in its own module rather than in sfx.ts or music.ts because both need it and those two must
  * not import each other — music.ts streams through an <audio> element that sfx.ts's gain node has
@@ -15,10 +16,11 @@
  */
 
 const KEY = {
-  music: 'rps-politika:music',
+  // Unchanged from when this was the effects-only channel, so a returning visitor's existing
+  // choice carries over as the new single "sound" preference rather than resetting to the default.
   sfx: 'rps-politika:sfx',
   /** Retired. Read once, so someone who muted the game back when it was a single switch opens it
-   *  silent rather than having both channels spring back on. */
+   *  silent rather than sound springing back on. */
   legacyMute: 'rps-politika:muted',
 } as const;
 
@@ -40,31 +42,17 @@ function write(key: string, value: boolean): void {
   }
 }
 
-/** A standing mute from the old single switch turns everything off; otherwise the effects default
- *  on and the music defaults off. Sound effects are feedback — a tap, a clash, a win — and a game
- *  that answers you is worth arriving switched on. A music bed is a preference, and one that starts
- *  playing by itself is the thing people reach to silence. It is one tap away on the splash. */
 const legacyMuted = read(KEY.legacyMute, false);
 
-let musicOn = read(KEY.music, false);
+/** Sound is feedback — a tap, a clash, a win — and a game that answers you is worth arriving
+ *  switched on, so this defaults true (unless a standing mute from the old single switch says
+ *  otherwise). */
 let sfxOn = read(KEY.sfx, !legacyMuted);
 
-export type Prefs = { music: boolean; sfx: boolean };
-
-/** How the splash toggles and the speaker menu should both appear when they open. */
-export function currentPrefs(): Prefs {
-  return { music: musicOn, sfx: sfxOn };
-}
-
-/** Stores both at once — what pressing start on the splash does. */
-export function savePrefs(next: Prefs): void {
-  setMusicPref(next.music);
-  setSfxPref(next.sfx);
-}
-
-export function setMusicPref(next: boolean): void {
-  musicOn = next;
-  write(KEY.music, next);
+/** How the splash toggle and the in-game/main-menu switches should all read when they first
+ *  appear. */
+export function currentSfxOn(): boolean {
+  return sfxOn;
 }
 
 export function setSfxPref(next: boolean): void {
@@ -72,11 +60,7 @@ export function setSfxPref(next: boolean): void {
   write(KEY.sfx, next);
 }
 
-/** Whether each channel should currently make any sound at all. */
-export function musicSilenced(): boolean {
-  return !musicOn;
-}
-
+/** Whether anything should currently make a sound at all. */
 export function sfxSilenced(): boolean {
   return !sfxOn;
 }

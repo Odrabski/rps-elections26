@@ -1,42 +1,35 @@
 /**
- * The menu bed loops. The result tracks (win/lose) play once, then show a replay button.
+ * The result track (win/lose) plays once when a match ends, then shows a replay button.
  *
- * Deliberately one <audio> element rather than the Web Audio graph the effects use. The menu track
- * runs a couple of minutes, and decoding that into an AudioBuffer costs on the order of megabytes
- * of resident memory — this game already fights phone browsers discarding the tab under memory
- * pressure (see the splash skip in App.tsx), and spending that on background audio is exactly how
- * it gets worse. An <audio> element streams instead.
+ * Deliberately one <audio> element rather than the Web Audio graph the effects use — these run a
+ * couple of minutes' worth of decode at full quality, and streaming avoids holding that as a
+ * resident AudioBuffer on devices already tight on memory (see the splash skip in App.tsx).
  *
- * One element, swapped between sources, because only one is ever wanted at a time: you are either
- * in the menu or looking at a result, never both.
- *
- * Silence is decided in audioPrefs, shared with the effects, but applied separately here — this
- * element is not in the graph their gain node controls, so silencing it means pausing it.
+ * Silence is decided by the single sound preference in audioPrefs, shared with the effects, but
+ * applied separately here — this element is not in the graph their gain node controls, so
+ * silencing it means pausing it.
  */
 
-import { musicSilenced, setMusicPref } from './audioPrefs';
+import { sfxSilenced } from './audioPrefs';
 
-export type Track = 'menu' | 'win' | 'lose';
+export type Track = 'win' | 'lose';
 
 const SOURCES: Record<Track, string> = {
-  menu: '/sfx/music.loop.mp3',
   win: '/sfx/loop.win.mp3',
   lose: '/sfx/loop.lose.mp3',
 };
 
-/** The result tracks sit higher than the menu bed: nothing competes with them, and they carry the
- *  moment rather than sitting under it. */
-const VOLUME: Record<Track, number> = { menu: 0.24, win: 0.44, lose: 0.4 };
+const VOLUME: Record<Track, number> = { win: 0.44, lose: 0.4 };
 
 let el: HTMLAudioElement | null = null;
 let current: Track | null = null;
 let awaitingGesture = false;
 let onEnded: (() => void) | null = null;
 
-/** Silenced by the "מוזיקת רקע" channel being off — see audioPrefs, which both this and sfx.ts
+/** Silenced by the single sound preference being off — see audioPrefs, which both this and sfx.ts
  *  read so neither has to know about the other. */
 function muted(): boolean {
-  return musicSilenced();
+  return sfxSilenced();
 }
 
 function element(): HTMLAudioElement | null {
@@ -55,9 +48,9 @@ function element(): HTMLAudioElement | null {
 
 function playWhenAllowed(a: HTMLAudioElement): void {
   void a.play().catch(() => {
-    // Expected, not exceptional: the menu opens on its own when the splash times out, so the
-    // browser has usually seen no gesture yet and refuses. Retry on the first one — without this
-    // the track never starts for anyone who lets the splash run out, which is everyone.
+    // Expected, not exceptional on a rejoin or a fast rematch: the browser may not have seen a
+    // gesture yet in this particular tab lifetime. Retry on the first one — without this the
+    // track never starts for whoever hits that case.
     if (awaitingGesture) return;
     awaitingGesture = true;
     const retry = () => {
@@ -87,8 +80,6 @@ export function setTrack(next: Track | null): void {
 
   a.src = SOURCES[next];
   a.volume = VOLUME[next];
-  // Menu loops; result tracks (win/lose) play once.
-  a.loop = next === 'menu';
   // Each one starts from its beginning rather than wherever the last was cut off.
   a.currentTime = 0;
   if (!muted()) playWhenAllowed(a);
@@ -99,10 +90,12 @@ export function setMusicEndedCallback(cb: (() => void) | null): void {
   onEnded = cb;
 }
 
-/** Turns the music channel on or off. A separate call rather than importing sfx.ts, which would
- *  make the two modules import each other. */
+/** Syncs this element's own playback to the shared sound preference — pausing or resuming
+ *  whatever result track might currently be playing. The preference itself is written by whichever
+ *  control the player used (sfx.ts's setSfxOn); this only keeps this element in step with it, and
+ *  is a separate call rather than importing sfx.ts, which would make the two modules import each
+ *  other. */
 export function setMusicOn(next: boolean): void {
-  setMusicPref(next);
   const a = element();
   if (!a) return;
   if (!next) a.pause();

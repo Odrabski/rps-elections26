@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { currentPrefs, savePrefs } from '../utils/audioPrefs';
-import { play, preload } from '../utils/sfx';
+import { currentSfxOn } from '../utils/audioPrefs';
+import { play, preload, setSfxOn } from '../utils/sfx';
 import { AudioToggle } from './AudioToggle';
 import './SplashScreen.css';
 
@@ -31,15 +31,15 @@ function loadImage(src: string): Promise<void> {
 /**
  * Sits over everything while the menu's art loads, then offers the way in.
  *
- * The press matters beyond navigation: browsers refuse to start an AudioContext or play an <audio>
- * element until the user has interacted, so this is the gesture that lets the game make any sound
- * at all. That is why the two toggles live here rather than in a settings screen — the moment the
- * player says "start" is the only moment their choice can actually be acted on.
+ * The press matters beyond navigation: browsers refuse to start an AudioContext until the user has
+ * interacted, so this is the gesture that lets the game make any sound at all. That is why the
+ * sound toggle lives here rather than in a settings screen — the moment the player says "start" is
+ * the only moment their choice can actually be acted on.
  */
 export function SplashScreen({ onDone }: SplashScreenProps) {
   const [ready, setReady] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const [prefs, setPrefs] = useState(currentPrefs);
+  const [soundOn, setSoundOn] = useState(currentSfxOn);
 
   useEffect(() => {
     let done = false;
@@ -66,7 +66,7 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     if (fadingOut) return;
     // All three inside the click: the browser grants audio permission to the gesture itself, not
     // to code that runs a moment later.
-    savePrefs(prefs);
+    setSfxOn(soundOn);
     preload();
     play('ui.tap');
     setFadingOut(true);
@@ -89,16 +89,7 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
               <img src="/assets/play.webp" alt="" />
             </button>
             <div className="splash-toggles">
-              <AudioToggle
-                label="מוזיקת רקע"
-                on={prefs.music}
-                onToggle={() => setPrefs((p) => ({ ...p, music: !p.music }))}
-              />
-              <AudioToggle
-                label="צלילים"
-                on={prefs.sfx}
-                onToggle={() => setPrefs((p) => ({ ...p, sfx: !p.sfx }))}
-              />
+              <AudioToggle label="סאונד" on={soundOn} onToggle={() => setSoundOn((v) => !v)} />
             </div>
           </>
         ) : (
