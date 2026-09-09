@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BotDifficulty, Team } from 'shared';
 import { HIDDEN_HEAD_POOL } from 'shared';
 import { TEAM_THEME } from '../data/theme';
-import { play, preload } from '../utils/sfx';
+import { currentSfxOn } from '../utils/audioPrefs';
+import { play, preload, setSfxOn } from '../utils/sfx';
+import { setMusicOn } from '../utils/music';
 import { LogoPeeker, MenuPeekers } from './MenuPeekers';
 import { Modal, HowToPlayModal } from './HowToPlayModal';
 import './HomeScreen.css';
@@ -80,6 +82,15 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
   const [vsBotFlow, setVsBotFlow] = useState(false);
   const [chosenTeam, setChosenTeam] = useState<Team | null>(null);
   const [modal, setModal] = useState<ModalKind>(null);
+  const [soundOn, setSoundOn] = useState(currentSfxOn);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSfxOn(next);
+    setMusicOn(next);
+    setSoundOn(next);
+    play('team.pick');
+  };
   /**
    * Code-entry mode: while the field has focus, the menu gets out of the way and the field alone
    * sits in the middle of the screen, clear of a keyboard, on any browser.
@@ -160,8 +171,9 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
 
   const startTeamPick = (vsBot: boolean) => {
     // First real interaction — the gesture a browser needs before it will start an AudioContext,
-    // and the first point at which pulling ~124KB of clips is worth doing.
-    play('ui.tap');
+    // and the first point at which pulling ~124KB of clips is worth doing. Same click sound every
+    // main-menu button uses (see chooseTeam below, its original home).
+    play('team.pick');
     preload();
     setVsBotFlow(vsBot);
     setChosenTeam(null);
@@ -280,33 +292,66 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
         <LogoPeeker />
         <img src="/assets/logo.webp" alt="אבניהו - מהדורת בחירות 2026" className="home-logo" />
         <div className="home-panel panel">
-          <button type="button" className="btn-primary home-vs-bot-btn" onClick={() => startTeamPick(true)}>
-            <span>משחק מול בוט</span>
-            {/* Stroke-only and inheriting currentColor, so it sits in the button's own ink rather
-                than as a coloured emoji whose look is up to whichever font the device happens to
-                have. Last in the DOM, which in this RTL layout puts it after the words. */}
-            <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="8" width="16" height="12" rx="3" />
-              <path d="M12 8V4.5" />
-              <circle cx="12" cy="3" r="1.4" />
-              <path d="M9 13.2v1.6M15 13.2v1.6" />
-              <path d="M1.8 12.5v3M22.2 12.5v3" />
-            </svg>
+          <div className="home-primary-actions">
+            <button type="button" className="btn-primary home-vs-bot-btn" onClick={() => startTeamPick(true)}>
+              {/* Stroke-only and inheriting currentColor, so it sits in the button's own ink rather
+                  than as a coloured emoji whose look is up to whichever font the device happens to
+                  have. */}
+              <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="8" width="16" height="12" rx="3" />
+                <path d="M12 8V4.5" />
+                <circle cx="12" cy="3" r="1.4" />
+                <path d="M9 13.2v1.6M15 13.2v1.6" />
+                <path d="M1.8 12.5v3M22.2 12.5v3" />
+              </svg>
+              <span>משחק מול בוט</span>
+            </button>
+
+            <button type="button" className="btn-primary home-create-btn" onClick={() => startTeamPick(false)}>
+              {/* Two players, same stroke-only convention as the bot's icon above. */}
+              <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="8.3" cy="8" r="3" />
+                <path d="M2.8 19c0-3.1 2.3-5.3 5.5-5.3s5.5 2.2 5.5 5.3" />
+                <circle cx="16.3" cy="7" r="2.4" />
+                <path d="M13.8 13.3c.8-.4 1.6-.6 2.5-.6 3 0 5.2 2 5.2 4.8" />
+              </svg>
+              <span>משחק מול חבר</span>
+            </button>
+          </div>
+
+          <button type="button" className="btn-secondary btn-with-icon home-sound-btn" onClick={toggleSound}>
+            {/* Same stroke-only convention as every other .btn-icon here — a speaker rather than
+                an emoji, so it takes the button's own ink instead of whatever the device's font
+                draws for 🔊/🔇 (see the vs-bot icon above). Two full glyphs instead of one glyph
+                plus a conditionally-rendered "off" overlay: the wave arcs and the cross both need
+                to occupy the exact space where the other would go, and swapping the whole icon is
+                simpler than positioning them to coincide. */}
+            {soundOn ? (
+              <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h4l5 4.2V5.3l-5 4.2H4z" />
+                <path d="M16.3 8.3a5.2 5.2 0 0 1 0 7.4" />
+                <path d="M19 5.8a8.9 8.9 0 0 1 0 12.4" />
+              </svg>
+            ) : (
+              <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h4l5 4.2V5.3l-5 4.2H4z" />
+                <path d="M16 9.5l4.4 5M20.4 9.5 16 14.5" />
+              </svg>
+            )}
+            <span>{soundOn ? 'סאונד: פעיל' : 'סאונד: ללא'}</span>
           </button>
 
-        <button type="button" className="btn-primary home-create-btn" onClick={() => startTeamPick(false)}>
-          משחק מול חבר
-        </button>
-
-        <div className="home-divider">
-          <span>או</span>
-        </div>
+          <div className="home-divider">
+            <span>או</span>
+          </div>
 
         <form
           className="home-join-form"
           onSubmit={(e) => {
             e.preventDefault();
-            if (code.trim()) onJoin(code.trim());
+            if (!code.trim()) return;
+            play('team.pick');
+            onJoin(code.trim());
           }}
         >
           <input
@@ -335,11 +380,25 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
         {errorMessage && <p className="home-error">{errorMessage}</p>}
 
         <div className="home-footer-links">
-          <button type="button" className="home-footer-link" onClick={() => setModal('how-to-play')}>
+          <button
+            type="button"
+            className="home-footer-link"
+            onClick={() => {
+              play('team.pick');
+              setModal('how-to-play');
+            }}
+          >
             איך משחקים?
           </button>
           <span className="home-footer-dot">•</span>
-          <button type="button" className="home-footer-link" onClick={() => setModal('about')}>
+          <button
+            type="button"
+            className="home-footer-link"
+            onClick={() => {
+              play('team.pick');
+              setModal('about');
+            }}
+          >
             אודות
           </button>
         </div>

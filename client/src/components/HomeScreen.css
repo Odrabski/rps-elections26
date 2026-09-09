@@ -108,18 +108,44 @@
   padding-top: 40px;
 }
 
+.home-primary-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
 .home-create-btn,
 .home-vs-bot-btn {
-  width: 100%;
-  /* The two primary buttons keep matching heights, so the one carrying an icon lays its label and
-     glyph out in a row rather than growing taller than its neighbour. */
+  /* Side by side rather than each full-width — matching, flexible shares of the row instead of a
+     fixed width, so neither one dictates the other's size. */
+  flex: 1;
+  min-width: 0;
+  /* Icon on its own line above the label rather than beside it — a taller button reading top to
+     bottom like a tile, not a stretched pill of text. */
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 12px 28px;
-  font-size: 16px;
+  gap: 6px;
+  min-height: 84px;
+  padding: 14px 10px;
+  font-size: 15px;
   font-weight: 700;
+}
+
+.home-create-btn .btn-icon,
+.home-vs-bot-btn .btn-icon {
+  /* Bigger than the default .btn-icon size (meant for sitting inline beside a word) — standing
+     alone above the label, it reads as the button's own symbol rather than a decoration on it. */
+  width: 1.9em;
+  height: 1.9em;
+}
+
+/* Its own row below the two — a settings toggle, not a third way to start a game, so it reads as
+   secondary (bordered, not filled) and full-width like the join/footer controls beneath it rather
+   than sharing the primary pair's row. */
+.home-sound-btn {
+  width: 100%;
 }
 
 .home-divider {
