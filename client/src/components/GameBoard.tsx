@@ -128,7 +128,7 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
    * end with "התור שלך", and setting identical state would not re-render, so the hide timer below
    * would never restart and the second pill would inherit the first one's remaining time.
    */
-  const [turnPill, setTurnPill] = useState<{ text: string; key: number } | null>(() =>
+  const [turnPill, setTurnPill] = useState<{ text: string; key: number; forTeam: Team | null } | null>(() =>
     // Keyed to a board that has had no move yet rather than to this component mounting: it also
     // mounts on a mid-game rejoin, where announcing the start again would be wrong.
     view.lastMove === null
@@ -138,6 +138,7 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
               ? PILL_TEXT.startYours
               : `המשחק מתחיל - ${theirTurn(team === 'red' ? 'blue' : 'red')}`,
           key: 0,
+          forTeam: view.turn,
         }
       : null,
   );
@@ -161,6 +162,7 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
       setTurnPill((prev) => ({
         text: view.turn === team ? PILL_TEXT.yours : theirTurn(team === 'red' ? 'blue' : 'red'),
         key: (prev?.key ?? 0) + 1,
+        forTeam: view.turn,
       }));
     }
     wasResolving.current = resolving;
@@ -533,7 +535,11 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
               underneath it the two rendered on top of each other, illegibly. A correction is the
               more urgent of the two, and the pill it hides is only ever "whose turn it is", which
               the board's ring and the lit score badge are both already saying. */}
-          {turnPill && !warning && (
+          {/* Also gone the instant the turn it announced is no longer current — an ordinary move
+              (no fight, so `resolving` never toggles) can flip `view.turn` well inside the pill's
+              own display window, and a "your turn" pill that outlives your turn reads as wrong
+              information rather than a stale one. The hide timer below still owns the normal case. */}
+          {turnPill && !warning && turnPill.forTeam === view.turn && (
             <div key={turnPill.key} className="turn-pill">
               {turnPill.text}
             </div>

@@ -108,20 +108,17 @@
 
 /* Correcting a tap onto the other side's pieces. Red rather than the team's own colour, and
    allowed to wrap — the prompt it replaces is short enough for `nowrap`, this sentence isn't, and
-   on a phone it would otherwise run straight off the board. */
+   on a phone it would otherwise run straight off the board. Sized and worded the same as the
+   board's own correction pill (.board-warning in GameBoard.css) — shrink-to-fit rather than a
+   fixed fraction of the board, so a short correction reads as a pill and not a bar across it. */
 .setup-onboard-banner-warn {
   white-space: normal;
-  /* An explicit width, because max-width alone can't help here: the banner is positioned with
-     `left: 50%` and no `right`, so the space it can shrink-to-fit into is only ever half the board
-     (191px of 382). Setting the width outright is what sizes it — the -50% translate still centres
-     it. Narrow enough to read as a banner rather than a bar across the whole board; the sentence
-     wraps to a third line at this width, which is what keeps it compact. */
-  width: 72%;
-  max-width: none;
-  padding: 9px 14px;
+  width: max-content;
+  max-width: 88%;
+  padding: 8px 18px;
   border-color: #e11d48;
   color: #ffe4e6;
-  font-size: clamp(0.7rem, 3.2vw, 0.88rem);
+  font-size: clamp(0.82rem, 4vw, 1.08rem);
   line-height: 1.3;
 }
 
