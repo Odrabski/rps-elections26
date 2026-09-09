@@ -188,7 +188,13 @@
    fully hide the fighters even where a nearer row's own figures would normally overflow on top. */
 .board-clash-cloud {
   position: absolute;
-  top: 50%;
+  /* Not the tile's own centre (50%): a piece's art is anchored from its feet and stands tall
+     enough that its own visual centre — and a neighbouring row's, which is what a hidden fight is
+     judged against — sits well above the tile's midpoint (measured: the tile is ~57px on a typical
+     phone width, and a piece's head lands ~19% of a tile above the top edge). Centring the cloud on
+     the tile left it visibly low, hiding the fighters' legs and empty air above their heads instead
+     of the clash itself. 30% lands it on the fighters' own centre of mass instead. */
+  top: 30%;
   left: 50%;
   width: 182%; /* 260% * 0.7 */
   /* cloud2.webp is 512x512. Stating the ratio here rather than letting the loaded bitmap supply it
