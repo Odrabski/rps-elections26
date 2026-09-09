@@ -1,12 +1,11 @@
 /**
- * The looping tracks: the menu bed, and the two that play under the result screen.
+ * The menu bed loops. The result tracks (win/lose) play once, then show a replay button.
  *
- * Deliberately one <audio> element rather than the Web Audio graph the effects use. The tracks run
- * from ~30 seconds (the result loops) to a couple of minutes (the menu bed), and decoding that into
- * an AudioBuffer costs on the order of megabytes of resident memory apiece — this game already
- * fights phone browsers discarding the tab under memory pressure (see the splash skip in App.tsx),
- * and spending that on background audio is exactly how it gets worse. An <audio> element streams
- * instead, and gets native looping for free.
+ * Deliberately one <audio> element rather than the Web Audio graph the effects use. The menu track
+ * runs a couple of minutes, and decoding that into an AudioBuffer costs on the order of megabytes
+ * of resident memory — this game already fights phone browsers discarding the tab under memory
+ * pressure (see the splash skip in App.tsx), and spending that on background audio is exactly how
+ * it gets worse. An <audio> element streams instead.
  *
  * One element, swapped between sources, because only one is ever wanted at a time: you are either
  * in the menu or looking at a result, never both.
@@ -32,6 +31,7 @@ const VOLUME: Record<Track, number> = { menu: 0.24, win: 0.44, lose: 0.4 };
 let el: HTMLAudioElement | null = null;
 let current: Track | null = null;
 let awaitingGesture = false;
+let onEnded: (() => void) | null = null;
 
 /** Silenced by the "מוזיקת רקע" channel being off — see audioPrefs, which both this and sfx.ts
  *  read so neither has to know about the other. */
@@ -43,10 +43,12 @@ function element(): HTMLAudioElement | null {
   if (typeof window === 'undefined') return null;
   if (!el) {
     el = new Audio();
-    el.loop = true;
     // Nothing is fetched until a track is chosen, so the home screen pays for none of this and the
     // result tracks are only pulled once a game has actually ended.
     el.preload = 'none';
+    el.addEventListener('ended', () => {
+      if (onEnded) onEnded();
+    });
   }
   return el;
 }
@@ -85,9 +87,16 @@ export function setTrack(next: Track | null): void {
 
   a.src = SOURCES[next];
   a.volume = VOLUME[next];
+  // Menu loops; result tracks (win/lose) play once.
+  a.loop = next === 'menu';
   // Each one starts from its beginning rather than wherever the last was cut off.
   a.currentTime = 0;
   if (!muted()) playWhenAllowed(a);
+}
+
+/** Register a callback to fire when a result track (win/lose) ends. */
+export function setMusicEndedCallback(cb: (() => void) | null): void {
+  onEnded = cb;
 }
 
 /** Turns the music channel on or off. A separate call rather than importing sfx.ts, which would

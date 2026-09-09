@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { GameEvent, Team } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { GameOverEffects } from './GameOverEffects';
+import { setMusicEndedCallback } from '../utils/music';
 import './GameOverScreen.css';
 
 interface GameOverScreenProps {
@@ -15,6 +17,12 @@ interface GameOverScreenProps {
 export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }: GameOverScreenProps) {
   const theme = TEAM_THEME[winner];
   const won = winner === you;
+  const [musicEnded, setMusicEnded] = useState(false);
+
+  useEffect(() => {
+    setMusicEndedCallback(() => setMusicEnded(true));
+    return () => setMusicEndedCallback(null);
+  }, []);
 
   // No sting here any more: the result screen has its own looping track (see music.ts), and a
   // one-shot on top of it fired at exactly the moment the loop started.
@@ -61,6 +69,19 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }
             <span>סבב נוסף?</span>
           </button>
         </div>
+        {musicEnded && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              const audio = new Audio(won ? '/sfx/loop.win.mp3' : '/sfx/loop.lose.mp3');
+              audio.volume = won ? 0.44 : 0.4;
+              void audio.play();
+            }}
+          >
+            לשמוע שוב?
+          </button>
+        )}
       </div>
     </div>
   );
