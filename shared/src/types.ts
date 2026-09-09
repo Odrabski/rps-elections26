@@ -34,7 +34,7 @@ export type GamePhase = 'lobby' | 'setup' | 'playing' | 'gameover';
 export type GameEvent =
   | { type: 'battle'; attackerId: string; defenderId: string; outcome: 'attacker-wins' | 'defender-wins' }
   | { type: 'trap-triggered'; attackerId: string; trapId: string }
-  | { type: 'king-captured'; winner: Team }
+  | { type: 'king-captured'; winner: Team; attackerId: string }
   | { type: 'no-moves-left'; winner: Team }
   | { type: 'resigned'; winner: Team }
   | { type: 'tie-break-started'; attackerId: string; defenderId: string }

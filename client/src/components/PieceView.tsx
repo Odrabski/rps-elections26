@@ -1,5 +1,5 @@
 import type { ClientPieceView, Team } from 'shared';
-import { resolvePieceVisual } from '../data/characterAssets';
+import { resolvePieceVisual, resolveVictoryPoseVisual } from '../data/characterAssets';
 import './PieceView.css';
 
 interface PieceViewProps {
@@ -12,6 +12,8 @@ interface PieceViewProps {
    * would spill past the board's edge there — flipping it horizontally in that one column keeps
    * the outstretched arm pointing back in toward the board instead. */
   mirrorAtEdge?: boolean;
+  /** True when rendering the victory pose during a king-capture reveal. */
+  victoryPose?: boolean;
 }
 
 /** Only these two revealed-back sprites (per team) have the off-center weapon-arm that can spill
@@ -40,8 +42,10 @@ function boardSrcSet(asset: string): string {
   return `${small} 320w, ${asset} 512w`;
 }
 
-export function PieceView({ piece, team, seed, selected, mirrorAtEdge }: PieceViewProps) {
-  const { asset, maskAsset, maskId, crown, name } = resolvePieceVisual(piece, team, seed);
+export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose }: PieceViewProps) {
+  const { asset, maskAsset, maskId, crown, name } = victoryPose
+    ? resolveVictoryPoseVisual(piece, seed)
+    : resolvePieceVisual(piece, team, seed);
   const isMine = piece.team === team;
   const mirrored = Boolean(mirrorAtEdge) && EDGE_MIRROR_ASSET_RE.test(asset);
 

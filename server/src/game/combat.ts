@@ -75,7 +75,7 @@ export function applyMove(state: GameState, attacker: Piece, to: Position): Game
     // phase flips, so it rides the broadcast that still says 'playing' and the board can show it
     // during the capture beat.
     revealEveryone(state);
-    return { type: 'king-captured', winner: attacker.team };
+    return { type: 'king-captured', winner: attacker.team, attackerId: attacker.id };
   }
 
   // Soldier vs. soldier: Rock/Paper/Scissors.

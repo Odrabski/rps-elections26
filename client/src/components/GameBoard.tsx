@@ -19,6 +19,7 @@ import {
   CLASH_DISSOLVE_MS,
   type TrapEventInfo,
   type ClashEventInfo,
+  type KingCaptureEventInfo,
 } from './BoardGrid';
 import './GameBoard.css';
 
@@ -171,8 +172,9 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
    * kind of message. This is the board's counterpart to the setup screen's own warning, which
    * already teaches the player what a red-edged banner in the middle of the board means.
    */
-  /** Held for the capture beat, then dropped — see the 'king-captured' branch below. */
-  const [capturedKing, setCapturedKing] = useState<ClientPieceView | null>(null);
+  /** A king capture in progress: the attacker jumps to the King's tile, the King dissolves, and
+   *  the attacker poses for victory while the rest of the losing team fades. */
+  const [kingCaptureEvent, setKingCaptureEvent] = useState<KingCaptureEventInfo | null>(null);
 
   const [warning, setWarning] = useState<{ text: string; key: number } | null>(null);
   const warn = (text: string) => setWarning((prev) => ({ text, key: (prev?.key ?? 0) + 1 }));
@@ -294,24 +296,23 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
 
     if (event?.type === 'king-captured') {
       play('king.captured');
-      // The King dies in this same broadcast and the attacker takes its tile, so the tile would
-      // simply empty and the winner would never see who they took. The event carries only the
-      // winner, so find the piece: with the match decided, the server has revealed both Kings, and
-      // the dead one belongs to the loser.
       const loser: Team = event.winner === 'red' ? 'blue' : 'red';
-      // Timed to the crown's landing rather than its release — crownDrop reaches the head at 62%
-      // of 0.55s. Tracked like the fanfare so it can't outlive the board.
+      // Crown/fanfare plays at the victory pose moment (900ms) instead of the old crown-drop timing.
       const crown = setTimeout(() => {
         fanfareTimersRef.current.delete(crown);
         play('king.crown');
-      }, 340);
+      }, 900);
       fanfareTimersRef.current.add(crown);
 
+      const attacker = view.pieces.find((p) => p.id === event.attackerId);
       const king = view.pieces.find((p) => p.team === loser && p.kind === 'king' && !p.alive);
-      // Shown alive on purpose. It is dead, and .piece-dead greyscales a piece — which would drain
-      // the colour out of the one thing this beat exists to show. The same trick scorePieces uses
-      // to keep a dying fighter in the count until its cinematic has played.
-      setCapturedKing(king ? { ...king, alive: true } : null);
+      if (attacker && king) {
+        setKingCaptureEvent({
+          attacker,
+          king: { ...king, alive: true },
+          fadingTeam: loser,
+        });
+      }
     }
 
     if (event?.type === 'trap-triggered') {
@@ -546,7 +547,7 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
             isClickable={() => canMove}
             isLegalTarget={(actual) => legalTargets.some((t) => t.row === actual.row && t.col === actual.col)}
             isSelected={(piece) => piece.id === selectedId}
-            capturedKing={capturedKing}
+            kingCaptureEvent={kingCaptureEvent}
             onTileClick={handleTileClick}
             selectedPosition={selected?.position ?? null}
             trapEvent={trapEvent}

@@ -134,7 +134,7 @@ describe('applyMove: trap and king', () => {
 
     const event = applyMove(state, attacker, { row: 3, col: 4 });
 
-    expect(event).toEqual({ type: 'king-captured', winner: 'red' });
+    expect(event).toEqual({ type: 'king-captured', winner: 'red', attackerId: 'a' });
     expect(state.winner).toBe('red');
     expect(king.alive).toBe(false);
     expect(attacker.position).toEqual({ row: 3, col: 4 });
