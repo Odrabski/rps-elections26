@@ -31,6 +31,7 @@ wearing out.
 | `fight.win` | you won that fight | 5–12 |
 | `fight.lose` | you lost that fight | 5–12 |
 | `fight.tie` | same weapon, nothing decided | 3–8 |
+| `tie.pick` | you tap a weapon in the tie-break rematch picker | 0–3 |
 | `trap.spring` | a trap goes off | 0–2 |
 | `king.captured` | a king falls — the game is over | 0–1 |
 | `result.win` | the victory screen | 0–1 |

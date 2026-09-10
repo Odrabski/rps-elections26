@@ -85,8 +85,10 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
               className={`tiebreak-hand-btn${tieBreak.yourPick === hand ? ' tiebreak-hand-selected' : ''}`}
               onClick={() => {
                 // The pick is the one moment in a tie-break the player acts, and it had no sound
-                // at all — the panel just went quiet until the next cinematic.
-                play('ui.tap');
+                // at all — the panel just went quiet until the next cinematic. Its own cue rather
+                // than the generic ui.tap, since a weapon pick is a bigger moment than an
+                // ordinary button.
+                play('tie.pick');
                 setLocalPick({ round: tieBreak.round, hand });
                 onPick(hand, tieBreak.round);
               }}

@@ -41,6 +41,7 @@ const CUES = {
   'fight.win': 1,
   'fight.lose': 1,
   'fight.tie': 1,
+  'tie.pick': 1,
   'trap.spring': 1,
   'king.captured': 1,
   'king.crown': 1,

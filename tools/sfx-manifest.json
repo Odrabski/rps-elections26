@@ -61,6 +61,9 @@
     "fight.tie": [
       "__own__"
     ],
+    "tie.pick": [
+      "kenney_impact-sounds/Audio/impactBell_heavy_003.ogg"
+    ],
     "trap.spring": [
       "kenney_music-jingles/Audio/Sax jingles/jingles_SAX07.ogg"
     ],
