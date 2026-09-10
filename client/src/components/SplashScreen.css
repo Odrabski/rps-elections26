@@ -1,32 +1,50 @@
 .splash-screen {
   position: fixed;
   inset: 0;
-  /* 100lvh (the viewport at its *largest*, chrome fully collapsed) rather than a live-tracking unit
-     or inset:0's own implicit sizing — see the matching comment on .home-screen for why: real-device
-     testing showed the "should be live" mechanisms still landing short intermittently, while
-     oversizing a cover+center background is invisible, so pinning to the static upper bound trades
-     a non-issue for a guarantee. 100vh/svh/dvh first, as fallbacks for anything without lvh. */
+  /* Live-tracking (dvh), NOT the static 100lvh its own background uses (see ::before below) — this
+     box is also what .splash-controls' `bottom: 6%` positions against. Oversizing *this* element
+     the way the background is oversized pushed the play button and sound toggle below the actually
+     visible area whenever the toolbar is in its normal (expanded) state — which is most of the
+     time on a fresh load. The two need different sizing, so they're two different elements now. */
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  z-index: 1000;
+  background-color: #0a1330;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+/* The art itself, on its own layer rather than .splash-screen's own background — see the comment
+   above for why the container can't also be the thing that's safely oversized. `position: fixed`
+   (not absolute) so it sizes against the true viewport directly, independent of .splash-screen's
+   own (deliberately live-tracking, not oversized) box.
+   100lvh (the viewport at its *largest*, chrome fully collapsed) rather than a live-tracking unit:
+   real-device testing across iOS Safari, Android Chrome and in-app browsers showed the "should be
+   live" units still landing short intermittently. Oversizing a cover+center background is
+   invisible — it only crops further at the edges, never shifts — so pinning to the static upper
+   bound trades a non-issue for a guarantee. A background-image rather than an <img>, too: it's
+   never offered in a long-press/right-click "save image" menu at all (see main.tsx's contextmenu
+   handler, which only has to guard actual <img> elements because of exactly that gap). */
+.splash-screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   height: 100vh;
   height: 100svh;
   height: 100dvh;
   height: 100lvh;
-  z-index: 1000;
-  background-color: #0a1330;
-  /* The art itself, as a background rather than an <img> — a background-image is never offered in
-     a long-press/right-click "save image" menu at all (see main.tsx's contextmenu handler, which
-     only has to guard actual <img> elements because of exactly that gap). */
   background-image: url('/assets/splash3.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  opacity: 1;
-  transition: opacity 0.4s ease;
 }
 
 /* A wide crop of the same poster — without it `cover` would show a narrow vertical band: logo
    cropped, and none of the empty path the controls sit on. */
 @media (orientation: landscape) {
-  .splash-screen {
+  .splash-screen::before {
     background-image: url('/assets/splash-landscape.webp');
   }
 }

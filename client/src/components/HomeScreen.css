@@ -4,37 +4,53 @@
      exactly fills the visible viewport. */
   position: fixed;
   inset: 0;
-  /* 100lvh — the viewport at its *largest* (browser chrome fully collapsed), not 100dvh. dvh is
-     "live" in theory, tracking the toolbar as it collapses/expands, but real-device testing across
-     iOS Safari, Android Chrome and in-app browsers alike showed it still landing short
-     intermittently (a repaint/timing lag during the toolbar's own collapse animation, not
-     something fixable from this side). lvh sidesteps that by not tracking anything: it is a static
-     upper bound, so this box is always at least as tall as the viewport could ever be. Oversizing a
-     `cover`+`center` background is invisible — it only ever crops further at the edges, never
-     shifts or distorts — while undersizing is the entire bug, so the tradeoff is one-sided in
-     lvh's favour here. Static svh alone (an earlier attempt) had the opposite static-value problem:
-     right when the toolbar is expanded, wrong (a gap) the moment it collapses. lvh doesn't
-     reintroduce the keyboard jank --app-vh caused (see the removed main.tsx measurement): it is
-     pinned to browser chrome fully collapsed, which by definition isn't a keyboard-open state, and
-     the one place that *does* need keyboard-aware sizing (typing a room code) already takes over
-     via `.home-screen-typing`'s own --kb-vh measurement regardless.
-     100vh first, as a fallback for anything without svh/dvh/lvh. */
+  /* Live-tracking (dvh), NOT the static 100lvh its own background uses (see ::before below) — this
+     box is also what centres the menu panel (`align-items/justify-content: center`, right below).
+     Oversizing *this* element the way the background is oversized shifted that centring down past
+     the actually visible area whenever the toolbar is in its normal (expanded) state — which is
+     most of the time on a fresh load. The two need different sizing, so they're two different
+     elements now: this one stays accurate to what's really visible, the background can safely be
+     bigger. The keyboard-aware `.home-screen-typing` override below is unaffected either way — it
+     replaces this `height` outright while the code field has focus.
+     100vh first, as a fallback for anything without svh/dvh. */
   height: 100vh;
   height: 100svh;
   height: 100dvh;
-  height: 100lvh;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
+}
+
+/* The art itself, on its own layer rather than .home-screen's own background — see the comment
+   above for why the container can't also be the thing that's safely oversized. `position: fixed`
+   (not absolute) so it sizes against the true viewport directly, independent of .home-screen's own
+   (deliberately live-tracking, not oversized) box.
+   100lvh (the viewport at its *largest*, chrome fully collapsed) rather than a live-tracking unit:
+   real-device testing across iOS Safari, Android Chrome and in-app browsers showed the "should be
+   live" units still landing short intermittently. Oversizing a cover+center background is
+   invisible — it only crops further at the edges, never shifts — so pinning to the static upper
+   bound trades a non-issue for a guarantee. Doesn't reintroduce the keyboard jank --app-vh caused
+   (see the removed main.tsx measurement): pinned to chrome fully collapsed, which by definition
+   isn't a keyboard-open state, and the one place that *does* need keyboard-aware sizing (typing a
+   room code) only ever touches .home-screen's own height, never this. */
+.home-screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  height: 100lvh;
   background-image: linear-gradient(rgba(4, 10, 4, 0.35), rgba(4, 10, 4, 0.55)), url('/assets/background.webp');
   background-size: cover;
   background-position: center;
 }
 
 @media (orientation: landscape) {
-  .home-screen {
+  .home-screen::before {
     background-image: linear-gradient(rgba(4, 10, 4, 0.35), rgba(4, 10, 4, 0.55)), url('/assets/background-landscape.webp');
   }
 }
