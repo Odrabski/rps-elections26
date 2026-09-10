@@ -261,9 +261,9 @@
 .piece-victory-pose .piece-mask {
   top: -26%;
   left: 43.5%;
-  width: 80%;
+  width: 64%; /* 80% * 0.8 — 20% smaller */
   --mask-shift-x: -2px;
-  --mask-shift-y: -2px;
+  --mask-shift-y: -1px; /* -2px + 1px — 1px lower */
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
 }
 
