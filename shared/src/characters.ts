@@ -128,7 +128,7 @@ export const HIDDEN_HEAD_POOL: Record<Team, string[]> = {
     'op_efrat.webp',
     'op_gilad.webp',
     'op_ronen.webp',
-    'op_tibon.webp',
+    'op_yoaz.webp',
     'op_merav.webp',
   ],
 };
