@@ -1,5 +1,5 @@
 import type { ClientPieceView, Team } from 'shared';
-import { resolvePieceVisual, resolveVictoryPoseVisual } from '../data/characterAssets';
+import { resolvePieceVisual, resolveRevealedSoldierVisual, resolveVictoryPoseVisual } from '../data/characterAssets';
 import './PieceView.css';
 
 interface PieceViewProps {
@@ -14,6 +14,10 @@ interface PieceViewProps {
   mirrorAtEdge?: boolean;
   /** True when rendering the victory pose during a king-capture reveal. */
   victoryPose?: boolean;
+  /** True for the rest of the winning army during that same reveal — front and head, like an
+   *  opponent's soldier already looks once revealed, instead of its owner's usual back view.
+   *  Ignored (victoryPose wins) for the attacker itself. */
+  revealed?: boolean;
 }
 
 /** Only these two revealed-back sprites (per team) have the off-center weapon-arm that can spill
@@ -42,10 +46,12 @@ function boardSrcSet(asset: string): string {
   return `${small} 320w, ${asset} 512w`;
 }
 
-export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose }: PieceViewProps) {
+export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed }: PieceViewProps) {
   const { asset, maskAsset, maskId, crown, name } = victoryPose
     ? resolveVictoryPoseVisual(piece, seed)
-    : resolvePieceVisual(piece, team, seed);
+    : revealed && piece.kind === 'soldier' && piece.hand
+      ? resolveRevealedSoldierVisual(piece, seed)
+      : resolvePieceVisual(piece, team, seed);
   const isMine = piece.team === team;
   const mirrored = Boolean(mirrorAtEdge) && EDGE_MIRROR_ASSET_RE.test(asset);
 

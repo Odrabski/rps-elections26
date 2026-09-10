@@ -257,3 +257,19 @@ export function resolveVictoryPoseVisual(piece: ClientPieceView, seed: string): 
     name: 'חייל',
   };
 }
+
+/** The rest of the winning army at that same moment — every other living soldier on the
+ *  attacker's side (the attacker itself wears the victory pose instead, see above). Ordinarily a
+ *  player's own soldiers stay back-to-camera for the whole match (see resolvePieceVisual's isMine
+ *  branch) — this is the one moment that stops applying to them too: the match is over, the whole
+ *  board is revealed regardless of side, so there is no more fog of war left to preserve. Front
+ *  and head, exactly like an opponent's soldier already looks once revealed by a fight. */
+export function resolveRevealedSoldierVisual(piece: ClientPieceView, seed: string): PieceVisual {
+  const head = hiddenHeadAsset(piece.team, piece.id, seed);
+  return {
+    asset: soldierHandAsset(piece.team, piece.hand as RPSHand),
+    maskAsset: head.asset,
+    maskId: head.id,
+    name: 'חייל',
+  };
+}

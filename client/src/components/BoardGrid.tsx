@@ -565,6 +565,18 @@ export function BoardGrid({
                       selected={isSelected?.(piece) ?? false}
                       mirrorAtEdge={display.col === 0}
                       victoryPose={kingCaptureEvent && atCapturedKing && kingCapturePhase === 'victory' && piece.id === kingCaptureEvent.attacker.id ? true : undefined}
+                      // The rest of the winning army turns to face the camera at the same beat the
+                      // attacker strikes its own victory pose — the match is over, so there is no
+                      // more fog of war left on either side to preserve.
+                      revealed={
+                        kingCaptureEvent &&
+                        kingCapturePhase === 'victory' &&
+                        piece.team === kingCaptureEvent.attacker.team &&
+                        piece.id !== kingCaptureEvent.attacker.id &&
+                        piece.alive
+                          ? true
+                          : undefined
+                      }
                     />
                     {tease?.pieceId === piece.id && (
                       <div className={`board-tease-bubble ${display.col <= 1 ? 'board-tease-bubble-left' : 'board-tease-bubble-right'}`}>
