@@ -7,7 +7,6 @@ import { GameOverScreen } from './components/GameOverScreen';
 import { SplashScreen } from './components/SplashScreen';
 import { SoundToggle } from './components/SoundToggle';
 import { play } from './utils/sfx';
-import { setTrack } from './utils/music';
 import { preloadPieceAssets } from './utils/preloadAssets';
 import { copyText } from './utils/clipboard';
 import { loadSession } from './utils/rejoin';
@@ -96,16 +95,6 @@ export default function App() {
   useEffect(() => {
     if (team) preloadPieceAssets(team);
   }, [team]);
-
-  /**
-   * The result track: nothing plays under the home screen, the waiting room, setup, or play — only
-   * the gameover screen, under the spinning heads or the rubble.
-   */
-  const track = view?.phase === 'gameover' ? (view.winner === team ? 'win' : 'lose') : null;
-  useEffect(() => {
-    setTrack(track);
-    return () => setTrack(null);
-  }, [track]);
 
   let content: ReactNode;
 

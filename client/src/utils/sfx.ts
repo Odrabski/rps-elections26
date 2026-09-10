@@ -192,19 +192,33 @@ export function prefetchClip(stem: string): void {
 }
 
 /**
- * Plays a clip by filename stem. Returns false if it isn't loaded yet, so the caller can fall back
- * to an ordinary cue rather than have the moment pass in silence — the same "a late sound is worse
- * than none" rule play() follows.
+ * Warms one cue ahead of the moment it will actually be needed — for the one cue that is, itself,
+ * the very first thing any session ever plays (the splash's own play button, see SplashScreen).
+ * play() deliberately never sounds a cue on its first, uncached call (see there), which means that
+ * particular tap would otherwise be silent on every single visit: nothing has requested this cue
+ * before, so it can never be warm by the time of the very interaction that starts the game.
  */
-export function playClip(stem: string, gain = 1): boolean {
-  if (silenced()) return false;
+export function prefetch(name: Sfx): void {
+  if (silenced()) return;
+  for (const stem of fileStems(name)) void loadClip(stem);
+}
+
+/**
+ * Plays a clip by filename stem. Returns null if it isn't loaded yet, so the caller can fall back
+ * to an ordinary cue rather than have the moment pass in silence — the same "a late sound is worse
+ * than none" rule play() follows. Returns the playing node itself (truthy) on success, rather than
+ * a bare boolean, so a caller that needs to know when a long clip finishes (the result screen's own
+ * track, `.onended`) or stop it early (leaving mid-playback) can — see GameOverScreen.
+ */
+export function playClip(stem: string, gain = 1): AudioBufferSourceNode | null {
+  if (silenced()) return null;
   try {
     const a = audio();
-    if (!a) return false;
+    if (!a) return null;
     const buf = buffers.get(stem);
     if (!buf) {
       void loadClip(stem);
-      return false;
+      return null;
     }
     const src = a.ctx.createBufferSource();
     src.buffer = buf;
@@ -213,9 +227,9 @@ export function playClip(stem: string, gain = 1): boolean {
     src.connect(g);
     g.connect(a.master);
     src.start();
-    return true;
+    return src;
   } catch {
-    return false;
+    return null;
   }
 }
 

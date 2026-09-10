@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GameEvent, Team } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { GameOverEffects } from './GameOverEffects';
-import { setMusicEndedCallback } from '../utils/music';
-import { play } from '../utils/sfx';
+import { play, playClip } from '../utils/sfx';
 import './GameOverScreen.css';
 
 interface GameOverScreenProps {
@@ -15,38 +14,65 @@ interface GameOverScreenProps {
   onBackToLobby: () => void;
 }
 
+/** win/lose, as gain values on the shared sfx graph — same numbers the old <audio>-element
+ *  version used (see the removed music.ts). */
+const RESULT_GAIN = { win: 0.44, lose: 0.4 };
+
 export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }: GameOverScreenProps) {
   const theme = TEAM_THEME[winner];
   const won = winner === you;
-  // Whether the automatic loop (see music.ts) has played through once — the replay link stays
-  // reserved-but-invisible until then, on both the win and the lose screen alike, so there is
-  // never a moment where tapping it would double up on the loop still playing underneath.
-  const [musicEnded, setMusicEnded] = useState(false);
-  // While a manual replay is playing — disables the link so a second tap can't start a
-  // second, overlapping copy of the same clip.
+  const stem = won ? 'loop.win' : 'loop.lose';
+  const gain = won ? RESULT_GAIN.win : RESULT_GAIN.lose;
+  // Whether the automatic play-through has finished — the replay link stays reserved-but-invisible
+  // until then, on both the win and the lose screen alike, so there is never a moment where tapping
+  // it would double up on the copy still playing underneath.
+  const [ended, setEnded] = useState(false);
+  // While a manual replay is playing — disables the link so a second tap can't start a second,
+  // overlapping copy of the same clip.
   const [replaying, setReplaying] = useState(false);
-  const replayAudioRef = useRef<HTMLAudioElement | null>(null);
+  const nodeRef = useRef<AudioBufferSourceNode | null>(null);
 
+  // Treated as a sound effect (see sfx.ts's playClip), not the separate streamed <audio> element
+  // this used to be: GameBoard prefetches both loop.win and loop.lose the moment a match actually
+  // starts (see there), seconds to minutes before either could be needed, so by the time this
+  // screen mounts the clip is already decoded and this starts instantly — no fetch to wait on, and
+  // no separate "is autoplay allowed yet" question either, since the same AudioContext every other
+  // sfx cue already plays through was resumed by the match's very first tap.
   useEffect(() => {
-    setMusicEndedCallback(() => setMusicEnded(true));
-    return () => setMusicEndedCallback(null);
+    const node = playClip(stem, gain);
+    if (!node) return;
+    nodeRef.current = node;
+    node.onended = () => {
+      setEnded(true);
+      nodeRef.current = null;
+    };
+    return () => {
+      // Only stop a copy still genuinely playing — calling stop() on one that already finished
+      // (onended already fired, nodeRef cleared) throws.
+      nodeRef.current?.stop();
+      nodeRef.current = null;
+    };
+    // Deliberately once per mount: `winner` is fixed for the life of this screen (a rematch/new
+    // game unmounts it entirely), so there is nothing to re-run this for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Stops a replay left running if the player leaves the screen mid-playback (rematch, home).
-  useEffect(() => () => replayAudioRef.current?.pause(), []);
 
   const replay = () => {
     if (replaying) return;
     setReplaying(true);
-    const audio = new Audio(won ? '/sfx/loop.win.mp3' : '/sfx/loop.lose.mp3');
-    audio.volume = won ? 0.44 : 0.4;
-    audio.addEventListener('ended', () => setReplaying(false));
-    replayAudioRef.current = audio;
-    void audio.play();
+    const node = playClip(stem, gain);
+    if (!node) {
+      // Didn't have the gesture/buffer this instant — don't leave the link stuck disabled forever.
+      setReplaying(false);
+      return;
+    }
+    nodeRef.current = node;
+    node.onended = () => {
+      setReplaying(false);
+      nodeRef.current = null;
+    };
   };
 
-  // No sting here any more: the result screen has its own looping track (see music.ts), and a
-  // one-shot on top of it fired at exactly the moment the loop started.
   const detail =
     // Only the opponent ever sees a resignation: exiting resigns and then leaves, which clears the
     // room and puts the resigner on the home screen before this could render. If exit ever stops
@@ -97,16 +123,16 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }
             <span>סבב נוסף?</span>
           </button>
         </div>
-        {/* Always mounted, not just once musicEnded — a link that pops in out of nowhere shifts
-            the panel taller under it; reserving the line from the start keeps the buttons above
-            it still. Invisible rather than unusable until the loop actually finishes, then a
-            plain text link (not another button — this is a minor, optional replay, not a third
-            action competing with "לך הביתה"/"סבב נוסף?" above it), disabled again for as long as
-            a replay it started is still playing. */}
+        {/* Always mounted, not just once ended — a link that pops in out of nowhere shifts the
+            panel taller under it; reserving the line from the start keeps the buttons above it
+            still. Invisible rather than unusable until the loop actually finishes, then a plain
+            text link (not another button — this is a minor, optional replay, not a third action
+            competing with "לך הביתה"/"סבב נוסף?" above it), disabled again for as long as a replay
+            it started is still playing. */}
         <button
           type="button"
-          className={`gameover-replay-link${musicEnded ? '' : ' gameover-replay-link-hidden'}`}
-          disabled={!musicEnded || replaying}
+          className={`gameover-replay-link${ended ? '' : ' gameover-replay-link-hidden'}`}
+          disabled={!ended || replaying}
           onClick={replay}
         >
           לשמוע שוב?

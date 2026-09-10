@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { currentSfxOn } from '../utils/audioPrefs';
-import { play, preload, setSfxOn } from '../utils/sfx';
+import { play, preload, prefetch, setSfxOn } from '../utils/sfx';
 import { trackSoundOff } from '../utils/analytics';
 import { AudioToggle } from './AudioToggle';
 import './SplashScreen.css';
@@ -56,6 +56,14 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     const ceiling = setTimeout(finish, MAX_LOADING_MS);
     return () => clearTimeout(ceiling);
   }, []);
+
+  // Warms the play button's own click cue as soon as it's about to appear — not on the click
+  // itself. play() never sounds a cue's first, uncached play (see sfx.ts), and this button's tap
+  // is structurally the very first thing any session ever plays: nothing could have warmed it
+  // before now, so without this the button was reliably silent on every visit.
+  useEffect(() => {
+    if (ready) prefetch('team.pick');
+  }, [ready]);
 
   useEffect(() => {
     if (!fadingOut) return;

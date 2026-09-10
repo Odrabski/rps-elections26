@@ -3,7 +3,7 @@ import type { ClientGameView, ClientPieceView, GameEvent, Position, RPSHand, Tea
 import { BOARD_COLS, BOARD_ROWS, TURN_SECONDS } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { gameSeed } from '../data/characterAssets';
-import { play } from '../utils/sfx';
+import { play, prefetchClip } from '../utils/sfx';
 import { useOpponentTease } from '../hooks/useOpponentTease';
 import { CountdownRing } from './CountdownRing';
 import { ExitButton } from './ExitButton';
@@ -153,6 +153,19 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
     announcedStart.current = true;
     play('setup.begin');
   }, [view.lastMove]);
+
+  // Warms both result clips the moment a match actually begins — minutes, in the typical case,
+  // before either could be needed. Every match reaches 'playing' exactly once (this component's
+  // own mount), unlike the king-capture reveal specifically, which is only one of several ways a
+  // match can end — prefetching here rather than there covers a no-moves-left or a resignation
+  // too, not just a captured king. Whichever one the match doesn't end up needing just sits decoded
+  // and unused; both together are a few hundred KB, a cost worth paying once per match for the
+  // result screen's own track to start the instant it mounts (see GameOverScreen) instead of
+  // waiting on a fetch.
+  useEffect(() => {
+    prefetchClip('loop.win');
+    prefetchClip('loop.lose');
+  }, []);
 
   useEffect(() => {
     // `resolving` is already exactly "a fight, tie-break or trap is playing out", so its falling

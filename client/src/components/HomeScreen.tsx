@@ -4,7 +4,6 @@ import { HIDDEN_HEAD_POOL } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { currentSfxOn } from '../utils/audioPrefs';
 import { play, preload, setSfxOn } from '../utils/sfx';
-import { setMusicOn } from '../utils/music';
 import { trackSoundOff } from '../utils/analytics';
 import { LogoPeeker, MenuPeekers } from './MenuPeekers';
 import { Modal, HowToPlayModal } from './HowToPlayModal';
@@ -88,7 +87,6 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
   const toggleSound = () => {
     const next = !soundOn;
     setSfxOn(next);
-    setMusicOn(next);
     setSoundOn(next);
     play('team.pick');
     if (!next) trackSoundOff();
