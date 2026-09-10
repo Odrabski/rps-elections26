@@ -4,16 +4,20 @@
      exactly fills the visible viewport. */
   position: fixed;
   inset: 0;
-  /* `svh` — the viewport at its *smallest*, with the browser's chrome fully expanded — rather than
-     the measured --app-vh this used to take. Two reasons, and the second is the whole point:
-     it is a static value, so it cannot arrive stale on a cold load while a dynamic toolbar is still
-     settling (which is why --app-vh existed); and by spec an on-screen keyboard does not affect it.
-     --app-vh follows visualViewport.height, which the keyboard *does* shrink — so this container
-     used to resize underneath the keyboard, re-centring its contents mid-tap. Now the keyboard
-     simply overlays a container that holds still, and the layout below decides what stays visible.
+  /* svh (the viewport at its *smallest*, chrome fully expanded) as the floor, dvh (the *live*
+     viewport, which grows back as the browser's toolbar auto-collapses on scroll) as the ceiling
+     wherever it's supported. Static svh alone used to leave a gap below this screen — its own
+     background is `cover`-sized to a box that stops growing once the toolbar hides, while body's
+     background (plain dvh) keeps growing, exposing body's background-color underneath. dvh doesn't
+     reintroduce the keyboard jank --app-vh caused (see the removed main.tsx measurement): by spec
+     an on-screen keyboard doesn't affect a `position: fixed` element's viewport basis the way it
+     affected visualViewport.height, and the one place that *does* need keyboard-aware sizing
+     (typing a room code) already takes over via `.home-screen-typing`'s own --kb-vh measurement
+     before dvh's keyboard behaviour, if any on a given browser, would matter.
      100vh first, as a fallback for anything without svh. */
   height: 100vh;
   height: 100svh;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;
