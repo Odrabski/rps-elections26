@@ -1,26 +1,39 @@
 .splash-screen {
   position: fixed;
-  /* inset:0 alone sizes this to the live viewport — no explicit height needed, and no JS-measured
-     one wanted: a fixed element with inset:0 already tracks the browser's dynamic toolbar natively,
-     with none of the staleness risk a measured value carries (see main.tsx's removal). */
   inset: 0;
+  /* 100lvh (the viewport at its *largest*, chrome fully collapsed) rather than a live-tracking unit
+     or inset:0's own implicit sizing — see the matching comment on .home-screen for why: real-device
+     testing showed the "should be live" mechanisms still landing short intermittently, while
+     oversizing a cover+center background is invisible, so pinning to the static upper bound trades
+     a non-issue for a guarantee. 100vh/svh/dvh first, as fallbacks for anything without lvh. */
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  height: 100lvh;
   z-index: 1000;
-  background: #0a1330;
+  background-color: #0a1330;
+  /* The art itself, as a background rather than an <img> — a background-image is never offered in
+     a long-press/right-click "save image" menu at all (see main.tsx's contextmenu handler, which
+     only has to guard actual <img> elements because of exactly that gap). */
+  background-image: url('/assets/splash3.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   opacity: 1;
   transition: opacity 0.4s ease;
+}
+
+/* A wide crop of the same poster — without it `cover` would show a narrow vertical band: logo
+   cropped, and none of the empty path the controls sit on. */
+@media (orientation: landscape) {
+  .splash-screen {
+    background-image: url('/assets/splash-landscape.webp');
+  }
 }
 
 .splash-screen-fading {
   opacity: 0;
   pointer-events: none;
-}
-
-.splash-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* The artwork leaves the path below the logo deliberately empty; this is that space. Anchored from

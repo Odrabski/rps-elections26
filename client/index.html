@@ -17,6 +17,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/favicon-180.png" />
+    <!-- The splash's own art moved from an <img> (which the HTML preloader picks up automatically)
+         to a CSS background-image (see SplashScreen.css) — a background isn't discovered until the
+         stylesheet is parsed, which would otherwise delay the very first thing the page paints.
+         Portrait only: orientation isn't knowable this early, and portrait is the overwhelming
+         majority of a cold mobile load. -->
+    <link rel="preload" as="image" href="/assets/splash3.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

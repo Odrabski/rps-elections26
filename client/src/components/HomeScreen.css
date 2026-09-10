@@ -4,20 +4,25 @@
      exactly fills the visible viewport. */
   position: fixed;
   inset: 0;
-  /* svh (the viewport at its *smallest*, chrome fully expanded) as the floor, dvh (the *live*
-     viewport, which grows back as the browser's toolbar auto-collapses on scroll) as the ceiling
-     wherever it's supported. Static svh alone used to leave a gap below this screen — its own
-     background is `cover`-sized to a box that stops growing once the toolbar hides, while body's
-     background (plain dvh) keeps growing, exposing body's background-color underneath. dvh doesn't
-     reintroduce the keyboard jank --app-vh caused (see the removed main.tsx measurement): by spec
-     an on-screen keyboard doesn't affect a `position: fixed` element's viewport basis the way it
-     affected visualViewport.height, and the one place that *does* need keyboard-aware sizing
-     (typing a room code) already takes over via `.home-screen-typing`'s own --kb-vh measurement
-     before dvh's keyboard behaviour, if any on a given browser, would matter.
-     100vh first, as a fallback for anything without svh. */
+  /* 100lvh — the viewport at its *largest* (browser chrome fully collapsed), not 100dvh. dvh is
+     "live" in theory, tracking the toolbar as it collapses/expands, but real-device testing across
+     iOS Safari, Android Chrome and in-app browsers alike showed it still landing short
+     intermittently (a repaint/timing lag during the toolbar's own collapse animation, not
+     something fixable from this side). lvh sidesteps that by not tracking anything: it is a static
+     upper bound, so this box is always at least as tall as the viewport could ever be. Oversizing a
+     `cover`+`center` background is invisible — it only ever crops further at the edges, never
+     shifts or distorts — while undersizing is the entire bug, so the tradeoff is one-sided in
+     lvh's favour here. Static svh alone (an earlier attempt) had the opposite static-value problem:
+     right when the toolbar is expanded, wrong (a gap) the moment it collapses. lvh doesn't
+     reintroduce the keyboard jank --app-vh caused (see the removed main.tsx measurement): it is
+     pinned to browser chrome fully collapsed, which by definition isn't a keyboard-open state, and
+     the one place that *does* need keyboard-aware sizing (typing a room code) already takes over
+     via `.home-screen-typing`'s own --kb-vh measurement regardless.
+     100vh first, as a fallback for anything without svh/dvh/lvh. */
   height: 100vh;
   height: 100svh;
   height: 100dvh;
+  height: 100lvh;
   overflow: hidden;
   display: flex;
   align-items: center;

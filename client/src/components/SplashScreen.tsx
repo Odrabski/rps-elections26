@@ -75,13 +75,6 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
 
   return (
     <div className={`splash-screen${fadingOut ? ' splash-screen-fading' : ''}`}>
-      <picture>
-        {/* A wide crop of the same poster. Without it `cover` would show a narrow vertical band of
-            the portrait art — logo cropped, and none of the empty path the controls sit on. */}
-        <source media="(orientation: landscape)" srcSet="/assets/splash-landscape.webp" />
-        <img src="/assets/splash3.webp" alt="" className="splash-image" />
-      </picture>
-
       {/* Sits in the open stretch of path below the logo, where the art is deliberately empty. */}
       <div className="splash-controls">
         {ready ? (
