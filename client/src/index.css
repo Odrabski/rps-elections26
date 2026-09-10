@@ -42,7 +42,14 @@ body {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-attachment: fixed;
+  /* Not `fixed`: mobile browsers are known to repaint a fixed-attachment background unreliably
+     when the viewport itself resizes (the same dynamic-toolbar collapse/expand behind the gap
+     fixed elsewhere) — the cover-sized image can go stale relative to body's own (correctly
+     dvh-sized) box, exposing background-color at the edge. Four screens (setup, the board,
+     gameover, the lobby) have no background of their own and rely entirely on this one showing
+     through behind them, so it has to repaint reliably. `scroll` (the default) doesn't have that
+     bug, and looks identical here since the page itself never actually scrolls (see
+     overscroll-behavior-y/overflow-x below). */
   min-height: 100svh;
   min-height: 100dvh;
   overscroll-behavior-y: none;
