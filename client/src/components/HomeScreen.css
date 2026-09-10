@@ -166,13 +166,6 @@
   height: 1.9em;
 }
 
-/* Its own row below the two — a settings toggle, not a third way to start a game, so it reads as
-   secondary (bordered, not filled) and full-width like the join/footer controls beneath it rather
-   than sharing the primary pair's row. */
-.home-sound-btn {
-  width: 100%;
-}
-
 .home-divider {
   display: flex;
   align-items: center;

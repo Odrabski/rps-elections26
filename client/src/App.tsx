@@ -219,15 +219,14 @@ export default function App() {
     );
   }
 
-  // Only once there's an actual match to mute — the home screen and the waiting room have their
-  // own sound button in the main menu (see HomeScreen), and a second control for the same one
-  // preference there would just be clutter.
-  const inGame = Boolean(view && view.phase !== 'lobby');
-
   return (
     <>
       {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
-      {inGame && <SoundToggle />}
+      {/* Everywhere but the splash — the home screen included now, which used to have its own
+          dedicated sound button in the main menu but now shares this one corner icon with every
+          other screen instead. The splash has its own way to enter muted (see there), which needs
+          no toggle at all. */}
+      {!showSplash && <SoundToggle />}
       {content}
       <div className="app-version">v{APP_VERSION}</div>
     </>

@@ -35,14 +35,14 @@
   height: 100svh;
   height: 100dvh;
   height: 100lvh;
-  background-image: url('/assets/splash3.webp');
+  background-image: url('/assets/splash4.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-/* A wide crop of the same poster — without it `cover` would show a narrow vertical band: logo
-   cropped, and none of the empty path the controls sit on. */
+/* No bespoke landscape crop for the new art yet — falls back to the old poster's, which at least
+   keeps the logo/path composition landscape-goers had before, rather than showing nothing. */
 @media (orientation: landscape) {
   .splash-screen::before {
     background-image: url('/assets/splash-landscape.webp');
@@ -52,6 +52,34 @@
 .splash-screen-fading {
   opacity: 0;
   pointer-events: none;
+}
+
+/* Same art, same floating idle motion as the home screen's own logo (see HomeScreen.css's
+   homeLogoFloat) — kept as its own keyframe rather than shared cross-file, so this component
+   doesn't depend on another one's stylesheet surviving unchanged. Anchored from the top: the new
+   poster's own subject (the clashing hands) sits in the upper half of the frame, so the logo reads
+   as floating in the open sky above it rather than fighting it for the same space. */
+.splash-logo {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 74%;
+  max-width: 300px;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
+  z-index: 2;
+  pointer-events: none;
+  animation: splashLogoFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes splashLogoFloat {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-10px) rotate(1deg);
+  }
 }
 
 /* The artwork leaves the path below the logo deliberately empty; this is that space. Anchored from
@@ -66,12 +94,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 14px;
   width: max-content;
   max-width: 92vw;
-  /* Height of the loaded state (play button + gap + toggles), reserved up front so the loader sits
-     roughly where the play button will appear rather than jumping when it swaps in. */
-  min-height: 188px;
+  /* Height of the loaded state (start button + gap + the no-sound link), reserved up front so the
+     loader sits roughly where the button will appear rather than jumping when it swaps in. */
+  min-height: 130px;
 }
 
 /* ── while loading ───────────────────────────────────────────────────────── */
@@ -82,8 +110,8 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  /* Matches .splash-play, so the loader is already standing where the button appears. */
-  height: 138px;
+  /* Matches .splash-start-btn, so the loader is already standing where the button appears. */
+  height: 84px;
 }
 
 .splash-spinner {
@@ -110,28 +138,29 @@
 
 /* ── once loaded ─────────────────────────────────────────────────────────── */
 
-/* The art carries the whole button — frame, gloss and all — so this is only a hit target. It has no
-   resting transform of its own, which lets the float keyframes own `transform` outright instead of
-   having to restate a base value in every frame. */
-.splash-play {
+/* The art carries the whole button — plaque, crown and all — so this is only a hit target. It has
+   no resting transform of its own, which lets the float keyframes own `transform` outright instead
+   of having to restate a base value in every frame. Sized to the art's own 1590:676 ratio (width
+   drives it; height follows from the image). Small and bottom-anchored, not the large centred
+   circle it replaced — this is a badge sitting on the poster, not a standalone control. */
+.splash-start-btn {
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
-  width: 138px;
-  height: 138px;
+  width: 190px;
   -webkit-tap-highlight-color: transparent;
   animation: splashPlayFloat 2.8s ease-in-out infinite;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
 }
 
-.splash-play img {
+.splash-start-btn img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
-.splash-play:active {
+.splash-start-btn:active {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)) brightness(1.06);
 }
 
@@ -145,14 +174,31 @@
   }
 }
 
-.splash-toggles {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* The other way in — a plain text link, not a second button: this is the option for someone who
+   already knows they want it quiet, not a decision competing with the badge above it for
+   attention. Same convention as the result screen's own "לשמוע שוב?" (see GameOverScreen.css). */
+.splash-no-sound-link {
+  font-family: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.splash-no-sound-link:hover {
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-play {
+  .splash-start-btn,
+  .splash-logo {
     animation: none;
   }
 }
@@ -161,53 +207,40 @@
    controls sit in that plaza — centred and bottom-anchored, exactly as they are in portrait. Only
    the sizes differ, which is why these blocks override so little. */
 @media (orientation: landscape) {
-  .splash-controls {
-    bottom: 5%;
-    gap: 12px;
-    min-height: 97px; /* button + gap + one row of toggles */
+  .splash-logo {
+    top: 4%;
+    width: 40%;
+    max-width: 220px;
   }
 
-  .splash-play,
-  .splash-loader {
-    width: 50px;
-    height: 50px;
+  .splash-controls {
+    bottom: 5%;
+    gap: 10px;
+    min-height: 80px;
+  }
+
+  .splash-start-btn {
+    width: 130px;
   }
 }
 
-/* Desktop. Room for a much larger button, still clear of the logo above it. */
+/* Desktop. Room for a larger badge, still clear of the logo above it. */
 @media (min-width: 900px) and (orientation: landscape) {
+  .splash-logo {
+    max-width: 260px;
+  }
+
   .splash-controls {
     bottom: 5%;
-    gap: 18px;
-    min-height: 236px;
+    gap: 14px;
+    min-height: 110px;
   }
 
-  .splash-play,
-  .splash-loader {
-    width: 165px;
-    height: 165px;
+  .splash-start-btn {
+    width: 220px;
   }
 
-  /* Half again as large — at this distance the phone sizing reads as an afterthought. */
-  .audio-toggle {
-    gap: 12px;
-    padding: 11px 18px;
-    font-size: 1.23rem;
-  }
-
-  .audio-toggle-track {
-    width: 48px;
-    height: 27px;
-  }
-
-  .audio-toggle-knob {
-    top: 3px;
-    inset-inline-start: 3px;
-    width: 21px;
-    height: 21px;
-  }
-
-  .audio-toggle-on .audio-toggle-knob {
-    inset-inline-start: 24px;
+  .splash-no-sound-link {
+    font-size: 1.05rem;
   }
 }

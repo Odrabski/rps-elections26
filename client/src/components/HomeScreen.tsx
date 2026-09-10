@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BotDifficulty, Team } from 'shared';
 import { HIDDEN_HEAD_POOL } from 'shared';
 import { TEAM_THEME } from '../data/theme';
-import { currentSfxOn } from '../utils/audioPrefs';
-import { play, preload, setSfxOn } from '../utils/sfx';
-import { trackSoundOff } from '../utils/analytics';
+import { play, preload } from '../utils/sfx';
 import { LogoPeeker, MenuPeekers } from './MenuPeekers';
 import { Modal, HowToPlayModal } from './HowToPlayModal';
 import './HomeScreen.css';
@@ -82,15 +80,6 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
   const [vsBotFlow, setVsBotFlow] = useState(false);
   const [chosenTeam, setChosenTeam] = useState<Team | null>(null);
   const [modal, setModal] = useState<ModalKind>(null);
-  const [soundOn, setSoundOn] = useState(currentSfxOn);
-
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSfxOn(next);
-    setSoundOn(next);
-    play('team.pick');
-    if (!next) trackSoundOff();
-  };
   /**
    * Code-entry mode: while the field has focus, the menu gets out of the way and the field alone
    * sits in the middle of the screen, clear of a keyboard, on any browser.
@@ -318,28 +307,6 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
               <span>משחק מול חבר</span>
             </button>
           </div>
-
-          <button type="button" className="btn-secondary btn-with-icon home-sound-btn" onClick={toggleSound}>
-            {/* Same stroke-only convention as every other .btn-icon here — a speaker rather than
-                an emoji, so it takes the button's own ink instead of whatever the device's font
-                draws for 🔊/🔇 (see the vs-bot icon above). Two full glyphs instead of one glyph
-                plus a conditionally-rendered "off" overlay: the wave arcs and the cross both need
-                to occupy the exact space where the other would go, and swapping the whole icon is
-                simpler than positioning them to coincide. */}
-            {soundOn ? (
-              <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9.5v5h4l5 4.2V5.3l-5 4.2H4z" />
-                <path d="M16.3 8.3a5.2 5.2 0 0 1 0 7.4" />
-                <path d="M19 5.8a8.9 8.9 0 0 1 0 12.4" />
-              </svg>
-            ) : (
-              <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9.5v5h4l5 4.2V5.3l-5 4.2H4z" />
-                <path d="M16 9.5l4.4 5M20.4 9.5 16 14.5" />
-              </svg>
-            )}
-            <span>{soundOn ? 'סאונד: פעיל' : 'סאונד: ללא'}</span>
-          </button>
 
           <div className="home-divider">
             <span>או</span>

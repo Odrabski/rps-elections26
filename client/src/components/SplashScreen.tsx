@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { currentSfxOn } from '../utils/audioPrefs';
 import { play, preload, prefetch, setSfxOn } from '../utils/sfx';
 import { trackSoundOff } from '../utils/analytics';
-import { AudioToggle } from './AudioToggle';
 import './SplashScreen.css';
 
 /** The art deserves a beat even on a fast connection, so the loader never flashes past. */
@@ -34,13 +32,12 @@ function loadImage(src: string): Promise<void> {
  *
  * The press matters beyond navigation: browsers refuse to start an AudioContext until the user has
  * interacted, so this is the gesture that lets the game make any sound at all. That is why the
- * sound toggle lives here rather than in a settings screen — the moment the player says "start" is
- * the only moment their choice can actually be acted on.
+ * choice between the two ways in below lives here rather than in a settings screen — the moment
+ * the player picks one is the only moment it can actually be acted on.
  */
 export function SplashScreen({ onDone }: SplashScreenProps) {
   const [ready, setReady] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const [soundOn, setSoundOn] = useState(currentSfxOn);
 
   useEffect(() => {
     let done = false;
@@ -57,7 +54,7 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     return () => clearTimeout(ceiling);
   }, []);
 
-  // Warms the play button's own click cue as soon as it's about to appear — not on the click
+  // Warms the start button's own click cue as soon as it's about to appear — not on the click
   // itself. play() never sounds a cue's first, uncached play (see sfx.ts), and this button's tap
   // is structurally the very first thing any session ever plays: nothing could have warmed it
   // before now, so without this the button was reliably silent on every visit.
@@ -71,11 +68,11 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     return () => clearTimeout(timer);
   }, [fadingOut, onDone]);
 
-  const start = () => {
+  const startWithSound = () => {
     if (fadingOut) return;
-    // All three inside the click: the browser grants audio permission to the gesture itself, not
-    // to code that runs a moment later.
-    setSfxOn(soundOn);
+    // Both inside the click: the browser grants audio permission to the gesture itself, not to
+    // code that runs a moment later.
+    setSfxOn(true);
     preload();
     // Same click sound every main-menu button uses (see HomeScreen's startTeamPick), not the
     // generic ui.tap — this is the first of those buttons a player ever presses.
@@ -83,25 +80,26 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     setFadingOut(true);
   };
 
+  const startWithoutSound = () => {
+    if (fadingOut) return;
+    setSfxOn(false);
+    trackSoundOff();
+    setFadingOut(true);
+  };
+
   return (
     <div className={`splash-screen${fadingOut ? ' splash-screen-fading' : ''}`}>
+      <img src="/assets/logo.webp" alt="אבניהו - מהדורת בחירות 2026" className="splash-logo" />
       {/* Sits in the open stretch of path below the logo, where the art is deliberately empty. */}
       <div className="splash-controls">
         {ready ? (
           <>
-            <button type="button" className="splash-play" onClick={start} aria-label="התחילו לשחק">
-              <img src="/assets/play.webp" alt="" />
+            <button type="button" className="splash-start-btn" onClick={startWithSound} aria-label="כניסה עם סאונד">
+              <img src="/assets/yalla.webp" alt="" />
             </button>
-            <div className="splash-toggles">
-              <AudioToggle
-                label="סאונד"
-                on={soundOn}
-                onToggle={() => {
-                  if (soundOn) trackSoundOff();
-                  setSoundOn(!soundOn);
-                }}
-              />
-            </div>
+            <button type="button" className="splash-no-sound-link" onClick={startWithoutSound}>
+              כניסה ללא סאונד
+            </button>
           </>
         ) : (
           <div className="splash-loader">
@@ -113,4 +111,3 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     </div>
   );
 }
-
