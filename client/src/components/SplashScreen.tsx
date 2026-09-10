@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { currentSfxOn } from '../utils/audioPrefs';
 import { play, preload, setSfxOn } from '../utils/sfx';
+import { trackSoundOff } from '../utils/analytics';
 import { AudioToggle } from './AudioToggle';
 import './SplashScreen.css';
 
@@ -89,7 +90,14 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
               <img src="/assets/play.webp" alt="" />
             </button>
             <div className="splash-toggles">
-              <AudioToggle label="סאונד" on={soundOn} onToggle={() => setSoundOn((v) => !v)} />
+              <AudioToggle
+                label="סאונד"
+                on={soundOn}
+                onToggle={() => {
+                  if (soundOn) trackSoundOff();
+                  setSoundOn(!soundOn);
+                }}
+              />
             </div>
           </>
         ) : (

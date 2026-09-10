@@ -5,6 +5,7 @@ import { TEAM_THEME } from '../data/theme';
 import { currentSfxOn } from '../utils/audioPrefs';
 import { play, preload, setSfxOn } from '../utils/sfx';
 import { setMusicOn } from '../utils/music';
+import { trackSoundOff } from '../utils/analytics';
 import { LogoPeeker, MenuPeekers } from './MenuPeekers';
 import { Modal, HowToPlayModal } from './HowToPlayModal';
 import './HomeScreen.css';
@@ -90,6 +91,7 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
     setMusicOn(next);
     setSoundOn(next);
     play('team.pick');
+    if (!next) trackSoundOff();
   };
   /**
    * Code-entry mode: while the field has focus, the menu gets out of the way and the field alone

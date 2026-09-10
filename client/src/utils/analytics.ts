@@ -105,3 +105,14 @@ export function trackGameEnded(opts: { won: boolean; reason: string; seconds: nu
   tag('length', opts.seconds < 120 ? 'under_2m' : opts.seconds < 300 ? '2_5m' : 'over_5m');
   track('game_ended');
 }
+
+export function trackRematch(): void {
+  track('rematch_clicked');
+}
+
+/** Fired from any of the three places sound can be switched off — the splash, the main menu
+ *  button, or the in-game corner icon — as one event, since it's the same action wherever it
+ *  happens. Switching it back on isn't tracked; only the "someone wanted quiet" moment matters. */
+export function trackSoundOff(): void {
+  track('sound_off');
+}

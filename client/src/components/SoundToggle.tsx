@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { currentSfxOn } from '../utils/audioPrefs';
 import { play, setSfxOn } from '../utils/sfx';
 import { setMusicOn } from '../utils/music';
+import { trackSoundOff } from '../utils/analytics';
 import './SoundToggle.css';
 
 /**
@@ -20,6 +21,7 @@ export function SoundToggle() {
     // Switching on confirms itself with the very sound it just enabled; switching off can't, and
     // doesn't need to.
     if (next) play('ui.tap');
+    else trackSoundOff();
   };
 
   return (

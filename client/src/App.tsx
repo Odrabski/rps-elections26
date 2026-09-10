@@ -10,7 +10,14 @@ import { setTrack } from './utils/music';
 import { preloadPieceAssets } from './utils/preloadAssets';
 import { copyText } from './utils/clipboard';
 import { loadSession } from './utils/rejoin';
-import { initAnalytics, trackGameEnded, trackGameStarted, trackTeamPicked, type GameMode } from './utils/analytics';
+import {
+  initAnalytics,
+  trackGameEnded,
+  trackGameStarted,
+  trackRematch,
+  trackTeamPicked,
+  type GameMode,
+} from './utils/analytics';
 import { APP_VERSION } from './version';
 import './App.css';
 
@@ -203,7 +210,10 @@ export default function App() {
             winner={view.winner}
             you={team}
             reason={view.lastEvent}
-            onRematch={rematch}
+            onRematch={() => {
+              trackRematch();
+              rematch();
+            }}
             onBackToLobby={leave}
           />
         )}
