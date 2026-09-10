@@ -54,52 +54,6 @@
   pointer-events: none;
 }
 
-/* Dead centre of the frame. Drops in once from off-screen above, then settles into the same idle
-   float the home screen's own logo has (see HomeScreen.css's homeLogoFloat) — two animations on the
-   same element, `animation-delay` on the float matched to the drop's own duration so it only takes
-   over once the drop has actually landed (CSS composites same-property animations by listed order,
-   so the later-listed float wins the instant both are "live"). Kept as its own keyframes rather than
-   shared cross-file, so this component doesn't depend on another one's stylesheet surviving
-   unchanged. */
-.splash-logo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 74%;
-  max-width: 300px;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
-  z-index: 2;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  animation:
-    splashLogoDropIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
-    splashLogoFloat 3.6s ease-in-out 0.9s infinite;
-}
-
-@keyframes splashLogoDropIn {
-  0% {
-    transform: translate(-50%, -50%) translateY(-120vh) rotate(-8deg);
-    opacity: 0;
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -50%) translateY(0) rotate(-1deg);
-    opacity: 1;
-  }
-}
-
-@keyframes splashLogoFloat {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) translateY(0) rotate(-1deg);
-  }
-  50% {
-    transform: translate(-50%, -50%) translateY(-10px) rotate(1deg);
-  }
-}
-
 /* The artwork leaves the path below the logo deliberately empty; this is that space. Anchored from
    the bottom rather than the top so it stays in the clear on a short screen, where `cover` crops
    the top of the image rather than the bottom. */
@@ -219,21 +173,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-start-btn,
-  .splash-logo {
+  .splash-start-btn {
     animation: none;
   }
 }
 
-/* Landscape art sets the logo in the middle of the frame with an open plaza beneath it, so the
-   controls sit in that plaza — centred and bottom-anchored, exactly as they are in portrait. Only
-   the sizes differ, which is why these blocks override so little. */
+/* Landscape art has an open plaza in the middle of the frame, so the controls sit in that plaza —
+   centred and bottom-anchored, exactly as they are in portrait. Only the sizes differ, which is why
+   this block overrides so little. */
 @media (orientation: landscape) {
-  .splash-logo {
-    width: 40%;
-    max-width: 220px;
-  }
-
   .splash-controls {
     bottom: 5%;
     gap: 10px;
@@ -245,12 +193,8 @@
   }
 }
 
-/* Desktop. Room for a larger badge, still clear of the logo above it. */
+/* Desktop. Room for a larger badge. */
 @media (min-width: 900px) and (orientation: landscape) {
-  .splash-logo {
-    max-width: 260px;
-  }
-
   .splash-controls {
     bottom: 5%;
     gap: 14px;

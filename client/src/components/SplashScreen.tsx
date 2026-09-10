@@ -89,8 +89,7 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
 
   return (
     <div className={`splash-screen${fadingOut ? ' splash-screen-fading' : ''}`}>
-      <img src="/assets/logo.webp" alt="אבניהו - מהדורת בחירות 2026" className="splash-logo" />
-      {/* Sits in the open stretch of path below the logo, where the art is deliberately empty. */}
+      {/* Sits in the open stretch of path where the art is deliberately empty. */}
       <div className="splash-controls">
         {ready ? (
           <>
