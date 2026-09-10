@@ -49,18 +49,27 @@ function element(): HTMLAudioElement | null {
 function playWhenAllowed(a: HTMLAudioElement): void {
   void a.play().catch(() => {
     // Expected, not exceptional on a rejoin or a fast rematch: the browser may not have seen a
-    // gesture yet in this particular tab lifetime. Retry on the first one — without this the
-    // track never starts for whoever hits that case.
+    // gesture yet in this particular tab lifetime. Retries on every gesture from here, not just
+    // the next one — a single retry that also gets rejected (a stricter in-app browser, one that
+    // needs more than one gesture to grant it) used to give up silently for the rest of that
+    // playthrough, with nothing left watching for the gesture that would have unlocked it.
     if (awaitingGesture) return;
     awaitingGesture = true;
     const retry = () => {
-      awaitingGesture = false;
-      window.removeEventListener('pointerdown', retry);
-      window.removeEventListener('keydown', retry);
-      if (current && !muted()) void a.play().catch(() => {});
+      if (!current || muted()) return;
+      void a
+        .play()
+        .then(() => {
+          awaitingGesture = false;
+          window.removeEventListener('pointerdown', retry);
+          window.removeEventListener('keydown', retry);
+        })
+        .catch(() => {
+          // Still no good — stay armed and wait for the next one.
+        });
     };
-    window.addEventListener('pointerdown', retry, { once: true });
-    window.addEventListener('keydown', retry, { once: true });
+    window.addEventListener('pointerdown', retry);
+    window.addEventListener('keydown', retry);
   });
 }
 
