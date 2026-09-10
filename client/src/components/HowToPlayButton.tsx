@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { play } from '../utils/sfx';
 import { HowToPlayModal } from './HowToPlayModal';
 import './HowToPlayButton.css';
 
@@ -23,7 +24,10 @@ export function HowToPlayButton({ compact = false }: HowToPlayButtonProps) {
       <button
         type="button"
         className={`howto-link${compact ? ' howto-link-compact' : ''}`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          play('piece.select');
+          setOpen(true);
+        }}
         aria-label="איך משחקים?"
       >
         <span className="howto-mark" aria-hidden="true">

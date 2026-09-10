@@ -18,9 +18,9 @@ export function SoundToggle() {
     setSfxOn(next);
     setMusicOn(next);
     setOn(next);
-    // Switching on confirms itself with the very sound it just enabled; switching off can't, and
-    // doesn't need to.
-    if (next) play('ui.tap');
+    // Switching on confirms itself with the very sound it just enabled (the same click every
+    // board piece uses); switching off can't, and doesn't need to.
+    if (next) play('piece.select');
     else trackSoundOff();
   };
 

@@ -6,6 +6,7 @@ import { GameBoard } from './components/GameBoard';
 import { GameOverScreen } from './components/GameOverScreen';
 import { SplashScreen } from './components/SplashScreen';
 import { SoundToggle } from './components/SoundToggle';
+import { play } from './utils/sfx';
 import { setTrack } from './utils/music';
 import { preloadPieceAssets } from './utils/preloadAssets';
 import { copyText } from './utils/clipboard';
@@ -156,10 +157,18 @@ export default function App() {
             )}`}
             target="_blank"
             rel="noreferrer"
+            onClick={() => play('piece.select')}
           >
             שיתוף בוואטסאפ
           </a>
-          <button type="button" className="btn-secondary lobby-back btn-with-icon" onClick={leave}>
+          <button
+            type="button"
+            className="btn-secondary lobby-back btn-with-icon"
+            onClick={() => {
+              play('piece.select');
+              leave();
+            }}
+          >
             <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3.2 11.2 12 4l8.8 7.2" />
               <path d="M5.6 9.8V20h12.8V9.8" />

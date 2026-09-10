@@ -3,6 +3,7 @@ import type { GameEvent, Team } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { GameOverEffects } from './GameOverEffects';
 import { setMusicEndedCallback } from '../utils/music';
+import { play } from '../utils/sfx';
 import './GameOverScreen.css';
 
 interface GameOverScreenProps {
@@ -70,7 +71,14 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }
           {detail}
         </p>
         <div className="gameover-actions">
-          <button type="button" className="btn-secondary btn-with-icon" onClick={onBackToLobby}>
+          <button
+            type="button"
+            className="btn-secondary btn-with-icon"
+            onClick={() => {
+              play('piece.select');
+              onBackToLobby();
+            }}
+          >
             {/* First in the DOM, which in this RTL layout puts it at the start of the words. */}
             <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3.2 11.2 12 4l8.8 7.2" />

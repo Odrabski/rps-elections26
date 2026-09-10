@@ -69,7 +69,9 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
     // to code that runs a moment later.
     setSfxOn(soundOn);
     preload();
-    play('ui.tap');
+    // Same click sound every main-menu button uses (see HomeScreen's startTeamPick), not the
+    // generic ui.tap — this is the first of those buttons a player ever presses.
+    play('team.pick');
     setFadingOut(true);
   };
 
