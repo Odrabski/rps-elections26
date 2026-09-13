@@ -147,13 +147,20 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
         <div className="fight-comic-bg" />
         <div className="fight-comic-side fight-comic-side-left">
           <div className="fight-comic-anim fight-comic-anim-left">
-            <img src={leftVisual.headAsset} alt="" className="fight-comic-head" />
+            {/* Left is always the viewer's own soldier (see leftVisual above), so its team is
+                always viewerTeam — a team-specific class here (e.g. for opacity) doesn't need its
+                own lookup. */}
+            <img src={leftVisual.headAsset} alt="" className={`fight-comic-head team-${viewerTeam}`} />
             <div className="fight-comic-name">{leftVisual.headName}</div>
           </div>
         </div>
         <div className="fight-comic-side fight-comic-side-right">
           <div className="fight-comic-anim fight-comic-anim-right">
-            <img src={rightVisual.headAsset} alt="" className="fight-comic-head" />
+            <img
+              src={rightVisual.headAsset}
+              alt=""
+              className={`fight-comic-head team-${viewerTeam === 'red' ? 'blue' : 'red'}`}
+            />
             <div className="fight-comic-name">{rightVisual.headName}</div>
           </div>
         </div>

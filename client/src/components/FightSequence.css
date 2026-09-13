@@ -133,6 +133,12 @@
   filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
 }
 
+/* Blue reads a touch murkier than red at the same opacity over its own darker background —
+   nudged up slightly rather than changing the shared default both sides use. */
+.fight-comic-head.team-blue {
+  opacity: 0.92;
+}
+
 /* Placed *after* the base rule above deliberately — an earlier attempt at this put a landscape
    override for the same `width` property ahead of the base declaration instead, and at equal
    specificity a same-property redeclaration later in the file always wins regardless of whether
