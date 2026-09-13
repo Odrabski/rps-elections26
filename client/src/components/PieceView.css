@@ -170,8 +170,8 @@
    per-portrait width * 1.1). */
 .piece-mask-op_lazimi {
   width: 59.77%; /* 62.92% * 0.95 */
-  --mask-shift-x: -4px; /* -2px - 2px */
-  --mask-shift-y: -3.5px; /* 5px shared baseline + 8px - 4px - 1px - 1px - 2px - 1px - 2px - 2.5px - 2px - 1px */
+  --mask-shift-x: -6px; /* -2px - 2px - 2px */
+  --mask-shift-y: -5.5px; /* 5px shared baseline + 8px - 4px - 1px - 1px - 2px - 1px - 2px - 2.5px - 2px - 1px - 2px */
 }
 
 .piece-mask-op_yairgolan {
@@ -210,8 +210,8 @@
 
 .piece-mask-co_miriregev {
   width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -6px; /* 0px base - 2px - 2px - 2px - 1px + 1px */
-  --mask-shift-y: -9.5px; /* -0.5px base - 2px - 2px (coalition 2px up) - 2px - 3px */
+  --mask-shift-x: -4px; /* 0px base - 2px - 2px - 2px - 1px + 1px + 2px */
+  --mask-shift-y: -11.5px; /* -0.5px base - 2px - 2px (coalition 2px up) - 2px - 3px - 2px */
 }
 
 .piece-mask-co_levin {
@@ -306,8 +306,8 @@
 
 .piece-mask-co_rottman {
   width: 51.788%; /* (44% + 7%) * 1.1 */
-  --mask-shift-x: -1px;
-  --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px (coalition 2px up) */
+  --mask-shift-x: -3px; /* -1px - 2px */
+  --mask-shift-y: -5.9px; /* -0.5px shared baseline - 2px (coalition 2px up) - 3.4px */
 }
 
 .piece-mask-op_efrat {
@@ -355,5 +355,5 @@
 }
 
 .piece-mask-co_strook {
-  --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px (coalition 2px up) */
+  --mask-shift-y: -5.5px; /* -0.5px shared baseline - 2px (coalition 2px up) - 3px */
 }
