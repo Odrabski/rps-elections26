@@ -12,12 +12,16 @@
 }
 
 .tiebreak-card {
+  position: relative;
   width: min(92vw, 380px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   text-align: center;
+  /* Extra room up top, past .panel's own 24px, so the title clears the timer ring straddling the
+     card's border above it (see .tiebreak-timer) instead of sitting under it. */
+  padding-top: 60px;
   animation: tiebreakPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -26,8 +30,9 @@
   color: var(--gold);
 }
 
-/* The page is RTL (index.html dir="rtl"), so the Hebrew text flows right-to-left and the
- * trailing number naturally lands at the sentence's visual left/end — no extra markup needed. */
+/* The instruction line under "תיקו!" — deliberately smaller than the title above it, the same way
+ * a subheading reads quieter than its heading. The round number used to live here; it moved down
+ * to .tiebreak-status, which otherwise sits empty until a pick is actually made. */
 .tiebreak-subheader {
   margin: -6px 0 0;
   font-size: 0.9rem;
@@ -46,12 +51,16 @@
   height: 96px;
 }
 
-/* Same reservation for the ring, which unmounts itself once the countdown runs out. */
+/* Centered on the card's own top edge — half in, half out — rather than sitting inline with
+   everything else: the clock is the one thing on this panel urgent enough to earn a spot ordinary
+   content doesn't get. Unmounts itself once the countdown runs out (CountdownRing), same as
+   before; nothing else needs to reflow when it does, since it was never part of that flow. */
 .tiebreak-timer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
 }
 
 /* Sized wrapper for the shared .piece-view body+head layering (see PieceView.css) — gives it a

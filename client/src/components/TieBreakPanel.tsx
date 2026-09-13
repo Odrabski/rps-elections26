@@ -52,15 +52,19 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
   return (
     <div className="tiebreak-overlay">
       <div className="tiebreak-card panel">
-        <h2 className="tiebreak-title">תיקו, בחרו נשק לקרב חוזר</h2>
-        {/* round=1 marks the original tie (its own reveal already happened before this picker
-            ever appears) — the picker itself is always for the *next* pick attempt, so it reads
-            one higher: round 1's picker is attempt #2, the first actual rematch. */}
-        <p className="tiebreak-subheader">קרב מספר {tieBreak.round + 1}</p>
+        {/* Straddles the card's own top edge rather than sitting in the flex flow with everything
+            else — the one element on this panel urgent enough to earn a spot ordinary content
+            doesn't get. .tiebreak-card's extra padding-top (see CSS) is what keeps the title clear
+            of the half that dips back inside. */}
+        <div className="tiebreak-timer">
+          <CountdownRing deadline={tieBreak.deadline} totalSeconds={TIE_BREAK_SECONDS} color="var(--gold)" size={88} />
+        </div>
 
-        {/* Both of these keep their (fixed, CSS-reserved) slot whether or not there's anything to
-            put in it — the portraits can be missing entirely and the ring unmounts itself when the
-            countdown runs out, either of which would otherwise resize the whole card mid-pick.
+        <h2 className="tiebreak-title">תיקו!</h2>
+        <p className="tiebreak-subheader">בחרו נשק לקרב חוזר</p>
+
+        {/* Keeps its (fixed, CSS-reserved) slot whether or not there's anything to put in it — the
+            portraits can be missing entirely, which would otherwise resize the whole card mid-pick.
             DOM order [opponent, vs, mine]: the page is RTL, where the first flex child lands on
             the right — so this order is what actually puts your own soldier on the left. */}
         <div className="tiebreak-portraits">
@@ -71,10 +75,6 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
               <TieFighter bodyAsset={mineBody} headAsset={mineVisual.headAsset} headId={mineVisual.headId} />
             </>
           )}
-        </div>
-
-        <div className="tiebreak-timer">
-          <CountdownRing deadline={tieBreak.deadline} totalSeconds={TIE_BREAK_SECONDS} color="var(--gold)" size={56} />
         </div>
 
         <div className="tiebreak-hand-row">
@@ -103,8 +103,11 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
         <p className="tiebreak-status">
           {/* No third "both picked" state: every path that records a pick calls
               resolveTieBreakIfReady() before it broadcasts, so a view carrying both picks never
-              reaches a client. */}
-          {!picked ? 'בחרו יד לקרב ההכרעה' : `נעלת ${pickedLabel}, ממתין לצד השני`}
+              reaches a client. round=1 marks the original tie (its own reveal already happened
+              before this picker ever appears) — the picker itself is always for the *next* pick
+              attempt, so it reads one higher: round 1's picker is attempt #2, the first actual
+              rematch. */}
+          {!picked ? `קרב מספר ${tieBreak.round + 1}` : `נעלת ${pickedLabel}, ממתין לצד השני`}
         </p>
       </div>
     </div>
