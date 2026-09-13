@@ -20,6 +20,7 @@ function makeState(pieces: Piece[]): GameState {
     lastMove: null,
     resolvingUntil: null,
     sprungTrapTiles: [],
+    rematchOffer: null,
   };
 }
 

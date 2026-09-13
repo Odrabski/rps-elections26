@@ -20,6 +20,7 @@ function makeState(pieces: Piece[], turn: Team = 'red'): GameState {
     lastMove: null,
     resolvingUntil: null,
     sprungTrapTiles: [],
+    rematchOffer: null,
   };
 }
 

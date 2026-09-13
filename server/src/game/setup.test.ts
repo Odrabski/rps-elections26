@@ -27,6 +27,7 @@ function freshState(): GameState {
     lastMove: null,
     resolvingUntil: null,
     sprungTrapTiles: [],
+    rematchOffer: null,
   };
 }
 

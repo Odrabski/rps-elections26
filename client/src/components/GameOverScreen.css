@@ -54,6 +54,20 @@
   min-height: 48px;
 }
 
+/* The rematch negotiation's own status line — sits between the action row and the replay link,
+   same sizing/dimness as that link since neither is a primary action. */
+.gameover-rematch-status {
+  margin: -4px 0 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-height: 1.2em;
+}
+
+.gameover-rematch-status-hidden {
+  visibility: hidden;
+}
+
 /* A plain text link, not another button — see the comment above it in GameOverScreen.tsx.
    Always takes up its line (see -hidden below); only its own visibility toggles. */
 .gameover-replay-link {

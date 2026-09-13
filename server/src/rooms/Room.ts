@@ -131,6 +131,16 @@ export class Room {
     if (socket && this.players[team].socket !== socket) return;
     this.players[team].socket = null;
     this.sendTo(OTHER_TEAM[team], { type: 'opponent-disconnected' });
+    // A pending rematch offer can't be left standing once either side is gone — the game-over
+    // screen's "לך הביתה" is just this same socket close, not a distinct message, so this is the
+    // only place that ever learns the offer needs cancelling. Broadcast (not sendTo) even though
+    // only one seat can still be listening: the departing side's own socket is already null, so
+    // sendTo would no-op for them anyway, and broadcast is what actually updates state.rematchOffer
+    // for whoever's left.
+    if (this.state.rematchOffer !== null) {
+      this.state.rematchOffer = null;
+      this.broadcast();
+    }
   }
 
   /**
@@ -527,7 +537,18 @@ export class Room {
       }
       case 'rematch': {
         if (this.state.phase !== 'gameover') return this.sendTo(team, { type: 'error', message: 'not-game-over' });
-        this.resetForRematch();
+        // A bot has nobody to ask — rematches immediately, same as always. Two humans negotiate:
+        // the first 'rematch' proposes and waits, the second (from the *other* side) accepts and
+        // actually starts it. A repeat from the same side that already offered is a no-op — the
+        // button is disabled client-side the moment the offer lands, so this only guards a stale
+        // click already in flight.
+        if (this.isVsBot) {
+          this.resetForRematch();
+        } else if (this.state.rematchOffer === null) {
+          this.state.rematchOffer = team;
+        } else if (this.state.rematchOffer === OTHER_TEAM[team]) {
+          this.resetForRematch();
+        }
         break;
       }
       default:
@@ -598,5 +619,6 @@ function freshState(code: string): GameState {
     lastMove: null,
     resolvingUntil: null,
     sprungTrapTiles: [],
+    rematchOffer: null,
   };
 }

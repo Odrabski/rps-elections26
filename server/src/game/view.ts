@@ -50,5 +50,6 @@ export function toClientView(state: GameState, team: Team): ClientGameView {
     lastEvent: state.lastEvent,
     lastMove: state.lastMove,
     resolvingUntil: state.resolvingUntil,
+    rematchOffer: state.rematchOffer,
   };
 }

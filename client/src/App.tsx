@@ -213,6 +213,8 @@ export default function App() {
               rematch();
             }}
             onBackToLobby={leave}
+            vsBot={vsBot}
+            rematchOffer={view.rematchOffer}
           />
         )}
       </>

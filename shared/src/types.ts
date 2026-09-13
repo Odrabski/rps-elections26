@@ -80,6 +80,12 @@ export interface GameState {
    * memory a human has of watching a soldier die on that square (see bot.ts). Server-only:
    * deliberately absent from ClientGameView, which builds its output field by field. */
   sprungTrapTiles: Position[];
+  /** The team that has proposed a rematch and is waiting on the other side to accept — set the
+   * instant a 'rematch' message arrives during 'gameover' in a human-vs-human room (a bot match
+   * has nobody to ask, so it rematches immediately instead of ever setting this). Cleared the
+   * moment the other side accepts (which starts the rematch itself) or either side leaves. Not
+   * fogged: both players are meant to see who's waiting on whom. */
+  rematchOffer: Team | null;
 }
 
 /** Fog-of-war-filtered view of a single piece, as seen by one recipient. */
@@ -122,4 +128,6 @@ export interface ClientGameView {
   /** See GameState.resolvingUntil — mirrored so the client can keep the board unclickable for
    * exactly as long as the server will keep rejecting moves. */
   resolvingUntil: number | null;
+  /** See GameState.rematchOffer. */
+  rematchOffer: Team | null;
 }

@@ -17,6 +17,7 @@ function baseState(overrides: Partial<GameState> = {}): GameState {
     lastMove: null,
     resolvingUntil: null,
     sprungTrapTiles: [],
+    rematchOffer: null,
     ...overrides,
   };
 }

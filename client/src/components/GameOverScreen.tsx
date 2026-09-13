@@ -12,15 +12,44 @@ interface GameOverScreenProps {
   reason: GameEvent | null;
   onRematch: () => void;
   onBackToLobby: () => void;
+  /** A bot has nobody to negotiate with — rematch stays the one-click action it always was.
+   *  Only a human-vs-human room ever sets rematchOffer at all (see Room.ts). */
+  vsBot: boolean;
+  /** The team currently waiting on the other side to accept a rematch, or null when no offer is
+   *  outstanding. Mirrors GameState.rematchOffer. */
+  rematchOffer: Team | null;
 }
 
 /** win/lose, as gain values on the shared sfx graph — same numbers the old <audio>-element
  *  version used (see the removed music.ts). */
 const RESULT_GAIN = { win: 0.44, lose: 0.4 };
 
-export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }: GameOverScreenProps) {
+export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby, vsBot, rematchOffer }: GameOverScreenProps) {
   const theme = TEAM_THEME[winner];
   const won = winner === you;
+  const opponent: Team = you === 'red' ? 'blue' : 'red';
+  const iOffered = !vsBot && rematchOffer === you;
+  const theyOffered = !vsBot && rematchOffer === opponent;
+
+  // A negotiation that was live and then wasn't — either side leaving cancels it (see Room.ts's
+  // detach) — reads as "cancelled" rather than silently reverting to the plain button. Once shown,
+  // it stays: whoever left is gone for good, there's no third offer coming to un-cancel it.
+  const [cancelled, setCancelled] = useState(false);
+  const prevOfferRef = useRef(rematchOffer);
+  useEffect(() => {
+    if (prevOfferRef.current !== null && rematchOffer === null) setCancelled(true);
+    prevOfferRef.current = rematchOffer;
+  }, [rematchOffer]);
+
+  // The waiting side's own ellipsis loader (". / .. / ...") — CSS alone can't cycle discrete text
+  // content smoothly across browsers, so this just ticks a small counter on an interval that only
+  // ever runs while actually waiting.
+  const [dotCount, setDotCount] = useState(1);
+  useEffect(() => {
+    if (!iOffered) return;
+    const id = setInterval(() => setDotCount((d) => (d % 3) + 1), 500);
+    return () => clearInterval(id);
+  }, [iOffered]);
   // Two different victory tracks, one coin-flip pick per game-over screen — rolled once via a lazy
   // initializer (not on every render) so a re-render never swaps the track out from under a replay
   // already in progress. Losing still only has the one track.
@@ -116,16 +145,38 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }
             </svg>
             <span>לך הביתה</span>
           </button>
-          <button type="button" className="btn-primary btn-with-icon" onClick={onRematch}>
+          <button
+            type="button"
+            className="btn-primary btn-with-icon"
+            onClick={onRematch}
+            disabled={iOffered}
+          >
             {/* Replaces a 🔁, which rendered as a coloured emoji at whatever the device's font
                 decided — this takes the button's own near-black ink like every other button glyph. */}
             <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.4 12a8.4 8.4 0 1 1-2.7-6.2" />
               <path d="M20.7 4.3v4.4h-4.4" />
             </svg>
-            <span>סבב נוסף?</span>
+            {/* The opponent's own offer is standing there waiting on this exact click to accept
+                it — "יאללה" says that plainly, instead of leaving up the same "סבב נוסף?" a fresh
+                proposal would show. */}
+            <span>{theyOffered ? 'יאללה' : 'סבב נוסף?'}</span>
           </button>
         </div>
+        {/* Reserves its line the same way the replay link below does, so the panel doesn't jump
+            as this text comes and goes between the four states: nothing pending, I'm waiting on
+            them, they're waiting on me, or whoever was waiting left. */}
+        {!vsBot && (
+          <p className={`gameover-rematch-status${iOffered || theyOffered || cancelled ? '' : ' gameover-rematch-status-hidden'}`}>
+            {cancelled
+              ? 'הצד השני ביטל את ההזמנה'
+              : iOffered
+                ? `ממתין לאישור הצד השני למשחק חוזר${'.'.repeat(dotCount)}`
+                : theyOffered
+                  ? 'הצד השני מציע משחק חוזר'
+                  : ''}
+          </p>
+        )}
         {/* Always mounted, not just once ended — a link that pops in out of nowhere shifts the
             panel taller under it; reserving the line from the start keeps the buttons above it
             still. Invisible rather than unusable until the loop actually finishes, then a plain

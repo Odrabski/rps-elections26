@@ -31,6 +31,7 @@ function makeState(attacker: Piece, defender: Piece): GameState {
     lastMove: null,
     resolvingUntil: null,
     sprungTrapTiles: [],
+    rematchOffer: null,
   };
 }
 
