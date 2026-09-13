@@ -45,16 +45,6 @@ export function GameOverScreen({
   const iOffered = !vsBot && !opponentGone && rematchOffer === you;
   const theyOffered = !vsBot && !opponentGone && rematchOffer === opponent;
 
-  // A negotiation that was live and then wasn't — either side leaving cancels it (see Room.ts's
-  // detach) — reads as "cancelled" rather than silently reverting to the plain button. Once shown,
-  // it stays: whoever left is gone for good, there's no third offer coming to un-cancel it.
-  const [cancelled, setCancelled] = useState(false);
-  const prevOfferRef = useRef(rematchOffer);
-  useEffect(() => {
-    if (prevOfferRef.current !== null && rematchOffer === null) setCancelled(true);
-    prevOfferRef.current = rematchOffer;
-  }, [rematchOffer]);
-
   // The waiting side's own ellipsis loader (". / .. / ...") — CSS alone can't cycle discrete text
   // content smoothly across browsers, so this just ticks a small counter on an interval that only
   // ever runs while actually waiting.
@@ -89,14 +79,22 @@ export function GameOverScreen({
     if (!node) return;
     nodeRef.current = node;
     node.onended = () => {
+      // stop() fires 'ended' exactly the same as actually reaching the end of the buffer does —
+      // there is no way to tell the two apart from the event itself. Comparing against nodeRef is
+      // what tells them apart: an intentional stop (below, or stopSong) clears it *before* calling
+      // stop(), so by the time this fires the node it belongs to is no longer the current one, and
+      // a stray "finished" is never mistaken for a real one. Without this, React StrictMode's
+      // dev-only double-invoke (mount → cleanup → mount) called stop() on the first copy, which
+      // fired 'ended' immediately and showed the replay link the instant the screen opened.
+      if (nodeRef.current !== node) return;
       setEnded(true);
       nodeRef.current = null;
     };
     return () => {
-      // Only stop a copy still genuinely playing — calling stop() on one that already finished
-      // (onended already fired, nodeRef cleared) throws.
-      nodeRef.current?.stop();
-      nodeRef.current = null;
+      if (nodeRef.current === node) {
+        nodeRef.current = null;
+        node.stop();
+      }
     };
     // Deliberately once per mount: `winner` is fixed for the life of this screen (a rematch/new
     // game unmounts it entirely), so there is nothing to re-run this for.
@@ -106,10 +104,13 @@ export function GameOverScreen({
   // Stopped the instant either action is taken, rather than waiting on the unmount this screen is
   // about to get anyway: "back to lobby" unmounts locally right away regardless, but a rematch
   // (propose or accept) only unmounts once the server round-trip actually lands — without this the
-  // song would keep playing audibly for that gap instead of cutting the moment you act.
+  // song would keep playing audibly for that gap instead of cutting the moment you act. Clearing
+  // nodeRef before stop() is what keeps this from being mistaken for a natural finish (see above).
   const stopSong = () => {
-    nodeRef.current?.stop();
+    const node = nodeRef.current;
+    if (!node) return;
     nodeRef.current = null;
+    node.stop();
   };
 
   const replay = () => {
@@ -123,6 +124,7 @@ export function GameOverScreen({
     }
     nodeRef.current = node;
     node.onended = () => {
+      if (nodeRef.current !== node) return;
       setReplaying(false);
       nodeRef.current = null;
     };
@@ -151,69 +153,96 @@ export function GameOverScreen({
         <p className="gameover-detail" style={{ color: theme.text }}>
           {detail}
         </p>
+        {/* An incoming offer replaces the ordinary action row outright rather than just relabeling
+            one button — accepting and declining are both full decisions here, not a rematch attempt
+            and an unrelated exit that happen to be sitting next to each other. */}
+        {theyOffered && <p className="gameover-invite-heading">הוזמנת למשחק חוזר!</p>}
         <div className="gameover-actions">
-          <button
-            type="button"
-            className="btn-secondary btn-with-icon"
-            onClick={() => {
-              stopSong();
-              play('piece.select');
-              onBackToLobby();
-            }}
-          >
-            {/* First in the DOM, which in this RTL layout puts it at the start of the words. */}
-            <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3.2 11.2 12 4l8.8 7.2" />
-              <path d="M5.6 9.8V20h12.8V9.8" />
-              <path d="M9.8 20v-5.2h4.4V20" />
-            </svg>
-            <span>לך הביתה</span>
-          </button>
-          <button
-            type="button"
-            className="btn-primary btn-with-icon"
-            onClick={() => {
-              stopSong();
-              onRematch();
-            }}
-            disabled={iOffered || cancelled || opponentGone}
-          >
-            {/* Replaces a 🔁, which rendered as a coloured emoji at whatever the device's font
-                decided — this takes the button's own near-black ink like every other button glyph. */}
-            <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20.4 12a8.4 8.4 0 1 1-2.7-6.2" />
-              <path d="M20.7 4.3v4.4h-4.4" />
-            </svg>
-            {/* The opponent's own offer is standing there waiting on this exact click to accept
-                it — "יאללה" says that plainly, instead of leaving up the same "סבב נוסף?" a fresh
-                proposal would show. */}
-            <span>{theyOffered ? 'יאללה' : 'סבב נוסף?'}</span>
-          </button>
+          {theyOffered ? (
+            <>
+              {/* First in the DOM, which in this RTL layout puts it at the start of the words —
+                  same slot "לך הביתה" holds below, since declining is also a way out of this
+                  screen. Sends the same onBackToLobby a plain exit does: the server's own detach
+                  is what actually clears the offer and tells the other side, so declining needs no
+                  message of its own. */}
+              <button
+                type="button"
+                className="gameover-decline-btn btn-with-icon"
+                onClick={() => {
+                  stopSong();
+                  play('piece.select');
+                  onBackToLobby();
+                }}
+              >
+                <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                <span>לסרב</span>
+              </button>
+              <button
+                type="button"
+                className="gameover-accept-btn btn-with-icon"
+                onClick={() => {
+                  stopSong();
+                  onRematch();
+                }}
+              >
+                <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7" />
+                </svg>
+                <span>לאשר</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn-secondary btn-with-icon"
+                onClick={() => {
+                  stopSong();
+                  play('piece.select');
+                  onBackToLobby();
+                }}
+              >
+                {/* First in the DOM, which in this RTL layout puts it at the start of the words. */}
+                <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3.2 11.2 12 4l8.8 7.2" />
+                  <path d="M5.6 9.8V20h12.8V9.8" />
+                  <path d="M9.8 20v-5.2h4.4V20" />
+                </svg>
+                <span>לך הביתה</span>
+              </button>
+              <button
+                type="button"
+                className="btn-primary btn-with-icon"
+                onClick={() => {
+                  stopSong();
+                  onRematch();
+                }}
+                disabled={iOffered || opponentGone}
+              >
+                {/* Replaces a 🔁, which rendered as a coloured emoji at whatever the device's font
+                    decided — this takes the button's own near-black ink like every other button glyph. */}
+                <svg className="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.4 12a8.4 8.4 0 1 1-2.7-6.2" />
+                  <path d="M20.7 4.3v4.4h-4.4" />
+                </svg>
+                <span>סבב נוסף?</span>
+              </button>
+            </>
+          )}
         </div>
-        {/* Reserves its line the same way the replay link below does, so the panel doesn't jump
-            as this text comes and goes between the four states: nothing pending, I'm waiting on
-            them, they're waiting on me, or whoever was waiting left. */}
-        {!vsBot && (
-          <p
-            className={[
-              'gameover-rematch-status',
-              iOffered || theyOffered || cancelled || opponentGone ? '' : 'gameover-rematch-status-hidden',
-              // Only the live incoming offer blinks — it's the one state that's actually asking
-              // for a click, the others (waiting, cancelled, gone) are just status to read.
-              theyOffered ? 'gameover-rematch-status-blink' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {cancelled
-              ? 'הצד השני ביטל את ההזמנה'
-              : opponentGone
-                ? 'הצד השני פרש מהזירה הפוליטית'
-                : iOffered
-                  ? `ממתין לאישור הצד השני למשחק חוזר${'.'.repeat(dotCount)}`
-                  : theyOffered
-                    ? 'הצד השני מציע משחק חוזר'
-                    : ''}
+        {/* Reserves its line the same way the replay link below does, so the panel doesn't jump as
+            this text comes and goes between its states: nothing pending, I'm waiting on them, or
+            whoever was waiting on (or invited by) is simply gone. theyOffered has its own heading
+            above instead of a line here — it's a decision, not a status to read. */}
+        {!vsBot && !theyOffered && (
+          <p className={`gameover-rematch-status${iOffered || opponentGone ? '' : ' gameover-rematch-status-hidden'}`}>
+            {opponentGone
+              ? 'הצד השני פרש מהזירה הפוליטית'
+              : iOffered
+                ? `ממתין לאישור הצד השני למשחק חוזר${'.'.repeat(dotCount)}`
+                : ''}
           </p>
         )}
         {/* Always mounted, not just once ended — a link that pops in out of nowhere shifts the
