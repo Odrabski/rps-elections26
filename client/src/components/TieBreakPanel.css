@@ -109,8 +109,11 @@
   opacity: 1 !important;
 }
 
-.tiebreak-hand-emoji {
-  font-size: 1.8rem;
+.tiebreak-hand-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 /* Two lines' worth: the locked-in message ("נעלת מספריים, ממתין ליריב") is long enough to wrap

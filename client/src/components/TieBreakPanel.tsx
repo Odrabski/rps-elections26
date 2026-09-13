@@ -15,10 +15,10 @@ interface TieBreakPanelProps {
   onPick: (hand: RPSHand, round: number) => void;
 }
 
-const HAND_OPTIONS: Array<{ hand: RPSHand; label: string; emoji: string }> = [
-  { hand: 'rock', label: 'אבן', emoji: '🪨' },
-  { hand: 'paper', label: 'נייר', emoji: '📄' },
-  { hand: 'scissors', label: 'מספריים', emoji: '✂️' },
+const HAND_OPTIONS: Array<{ hand: RPSHand; label: string; icon: string }> = [
+  { hand: 'rock', label: 'אבן', icon: '/assets/tie-rock.webp' },
+  { hand: 'paper', label: 'נייר', icon: '/assets/tie-paper.webp' },
+  { hand: 'scissors', label: 'מספריים', icon: '/assets/tie-scissors.webp' },
 ];
 
 export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreakPanelProps) {
@@ -78,7 +78,7 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
         </div>
 
         <div className="tiebreak-hand-row">
-          {HAND_OPTIONS.map(({ hand, label, emoji }) => (
+          {HAND_OPTIONS.map(({ hand, label, icon }) => (
             <button
               key={hand}
               type="button"
@@ -94,7 +94,7 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
               }}
               disabled={picked}
             >
-              <span className="tiebreak-hand-emoji">{emoji}</span>
+              <img src={icon} alt="" className="tiebreak-hand-icon" draggable={false} />
               {label}
             </button>
           ))}
