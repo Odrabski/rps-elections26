@@ -80,22 +80,19 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 14px 8px;
-  border-radius: 12px;
-  border: 1px solid var(--panel-border);
-  background: rgba(255, 255, 255, 0.06);
+  padding: 6px 4px;
+  border: none;
+  border-radius: 0;
+  background: none;
   color: var(--text);
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .tiebreak-hand-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px) scale(1.05);
 }
 
 .tiebreak-hand-btn:disabled {
@@ -104,14 +101,18 @@
 }
 
 .tiebreak-hand-selected {
-  border-color: var(--gold);
-  background: rgba(212, 175, 55, 0.2);
   opacity: 1 !important;
 }
 
+/* Selected reads through a gold glow on the icon itself rather than a border/background box —
+   there's no frame here at all for any state, just the artwork. */
+.tiebreak-hand-selected .tiebreak-hand-icon {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 10px rgba(212, 175, 55, 0.85));
+}
+
 .tiebreak-hand-icon {
-  width: 34px;
-  height: 34px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
