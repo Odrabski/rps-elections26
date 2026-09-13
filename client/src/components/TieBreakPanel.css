@@ -68,7 +68,7 @@
   align-items: flex-end;
   justify-content: center;
   gap: 14px;
-  height: 126px;
+  height: 158px; /* 126px * 1.25, matching .tiebreak-fighter's own scale-up */
 }
 
 /* Centered on the card's own top edge — half in, half out — rather than sitting inline with
@@ -86,7 +86,7 @@
 /* Sized wrapper for the shared .piece-view body+head layering (see PieceView.css) — gives it a
  * fixed width to size against, same as every other place that pattern is reused. */
 .tiebreak-fighter {
-  width: 90px;
+  width: 112px; /* 90px * 1.25 — bigger */
 }
 
 /* Matches .fight-vs on the collision-cinematic intro screen (FightSequence.css). align-self
