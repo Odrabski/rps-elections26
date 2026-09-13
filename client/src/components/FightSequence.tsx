@@ -145,8 +145,14 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
     return (
       <div className="fight-comic-intro">
         <img src="/assets/fight-vs-comic-bg.webp" alt="" className="fight-comic-bg" />
-        <img src={redVisual.headAsset} alt="" className="fight-comic-head fight-comic-head-red" />
-        <img src={blueVisual.headAsset} alt="" className="fight-comic-head fight-comic-head-blue" />
+        <div className="fight-comic-side fight-comic-side-red">
+          <img src={redVisual.headAsset} alt="" className="fight-comic-head" />
+          <div className="fight-comic-name">{redVisual.headName}</div>
+        </div>
+        <div className="fight-comic-side fight-comic-side-blue">
+          <img src={blueVisual.headAsset} alt="" className="fight-comic-head" />
+          <div className="fight-comic-name">{blueVisual.headName}</div>
+        </div>
         <div className="fight-comic-countdown">{COUNT_LABELS[beat]}</div>
       </div>
     );

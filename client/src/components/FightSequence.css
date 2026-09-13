@@ -27,62 +27,75 @@
   object-fit: cover;
 }
 
-/* Sat right on top of the background rather than composited some cleverer way — the requested
-   look is literally the portrait showing through partially transparent over its own team's solid
-   colour, not a hue-shifted filter, so plain opacity already gets there on its own. */
-.fight-comic-head {
+/* One wrapper per side, carrying both the head and its name — flies/shakes as a single unit
+   rather than syncing two separately-animated elements. Flies in once from off-screen on its own
+   side, then hands off to a continuous small shake — same two-animation handoff as the splash
+   logo's drop-in (SplashScreen.css): the shake is listed second and delayed to start exactly when
+   the fly-in's `forwards` hold would otherwise freeze it, so the transform baton passes cleanly
+   with no jump. */
+.fight-comic-side {
   position: absolute;
-  top: 40%;
+  top: 38%;
   width: 50%;
-  height: auto;
-  object-fit: contain;
-  opacity: 0.86;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
-/* Flies in once, from off-screen on its own side, then hands off to a continuous small shake —
-   same two-animation handoff as the splash logo's drop-in (SplashScreen.css): the shake is listed
-   second and delayed to start exactly when the fly-in's `forwards` hold would otherwise freeze it,
-   so the transform baton passes cleanly with no jump. */
-.fight-comic-head-red {
+.fight-comic-side-red {
   left: 2%;
   animation:
     fightComicFlyInRed 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
     fightComicShake 0.32s ease-in-out 0.65s infinite;
 }
 
-.fight-comic-head-blue {
+.fight-comic-side-blue {
   right: 2%;
   animation:
     fightComicFlyInBlue 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
     fightComicShake 0.32s ease-in-out 0.65s infinite;
 }
 
+/* Sat right on top of the background rather than composited some cleverer way — the requested
+   look is literally the portrait showing through partially transparent over its own team's solid
+   colour, not a hue-shifted filter, so plain opacity already gets there on its own. Constant, not
+   part of the fly-in keyframes: the head is already off-screen (and so invisible) for the start of
+   that animation regardless, so there was nothing for a fade-in to add. */
+.fight-comic-head {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.86;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
+}
+
+.fight-comic-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.85),
+    0 0 4px rgba(0, 0, 0, 0.6);
+}
+
 @keyframes fightComicFlyInRed {
   0% {
     transform: translateX(-160%) rotate(-10deg);
-    opacity: 0;
-  }
-  60% {
-    opacity: 0.86;
   }
   100% {
     transform: translateX(0) rotate(0deg);
-    opacity: 0.86;
   }
 }
 
 @keyframes fightComicFlyInBlue {
   0% {
     transform: translateX(160%) rotate(10deg);
-    opacity: 0;
-  }
-  60% {
-    opacity: 0.86;
   }
   100% {
     transform: translateX(0) rotate(0deg);
-    opacity: 0.86;
   }
 }
 
@@ -116,10 +129,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fight-comic-head-red,
-  .fight-comic-head-blue {
+  .fight-comic-side-red,
+  .fight-comic-side-blue {
     animation: none;
-    opacity: 0.86;
   }
 }
 
