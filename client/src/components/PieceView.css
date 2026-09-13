@@ -209,8 +209,8 @@
 
 .piece-mask-co_miriregev {
   width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -4px; /* 0px base - 2px - 2px */
-  --mask-shift-y: -4.5px; /* -0.5px base - 2px - 2px (coalition 2px up) */
+  --mask-shift-x: -6px; /* 0px base - 2px - 2px - 2px */
+  --mask-shift-y: -6.5px; /* -0.5px base - 2px - 2px (coalition 2px up) - 2px */
 }
 
 .piece-mask-co_levin {
