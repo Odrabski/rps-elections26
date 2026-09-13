@@ -105,9 +105,32 @@
 }
 
 /* Selected reads through a gold glow on the icon itself rather than a border/background box —
-   there's no frame here at all for any state, just the artwork. */
+   there's no frame here at all for any state, just the artwork. The pop plays once per pick: this
+   class is absent until a tap adds it, and a genuine repeat (a new tie-break round) clears every
+   pick back to unpicked first — so the class always goes from off to on, never stays on across
+   two different picks, and the animation restarts cleanly each round instead of only ever playing
+   the first time. */
 .tiebreak-hand-selected .tiebreak-hand-icon {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 10px rgba(212, 175, 55, 0.85));
+  animation: tiebreakPickPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tiebreakPickPop {
+  0% {
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiebreak-hand-selected .tiebreak-hand-icon {
+    animation: none;
+  }
 }
 
 .tiebreak-hand-icon {
