@@ -263,7 +263,7 @@
   left: 43.5%;
   width: 64%; /* 80% * 0.8 — 20% smaller */
   --mask-shift-x: -2px;
-  --mask-shift-y: 1px; /* -1px + 2px — 2px lower */
+  --mask-shift-y: 4px; /* -1px + 2px + 3px — 2px lower, then 3px lower again */
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
 }
 
