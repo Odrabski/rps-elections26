@@ -170,18 +170,19 @@
    per-portrait width * 1.1). */
 .piece-mask-op_lazimi {
   width: 59.77%; /* 62.92% * 0.95 */
-  --mask-shift-x: -2px;
-  --mask-shift-y: -2.5px; /* 5px shared baseline + 8px - 4px - 1px - 1px - 2px - 1px - 2px - 2.5px - 2px */
+  --mask-shift-x: -4px; /* -2px - 2px */
+  --mask-shift-y: -3.5px; /* 5px shared baseline + 8px - 4px - 1px - 1px - 2px - 1px - 2px - 2.5px - 2px - 1px */
 }
 
 .piece-mask-op_yairgolan {
   width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -2.2px; /* -1.5px - 0.7px */
+  --mask-shift-x: -4.2px; /* -1.5px - 0.7px - 2px */
   --mask-shift-y: -0.5px; /* 5px shared baseline + 6px - 6px - 1px - 2.5px - 2px */
 }
 
 .piece-mask-op_lapid {
   width: 53.76%; /* 58.44% * 0.92 */
+  --mask-shift-x: -2px;
   --mask-shift-y: -5.5px; /* 5px shared baseline + 4px - 5px - 1px - 2px - 2px - 2.5px - 2px */
 }
 
@@ -209,13 +210,13 @@
 
 .piece-mask-co_miriregev {
   width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -7px; /* 0px base - 2px - 2px - 2px - 1px */
+  --mask-shift-x: -6px; /* 0px base - 2px - 2px - 2px - 1px + 1px */
   --mask-shift-y: -9.5px; /* -0.5px base - 2px - 2px (coalition 2px up) - 2px - 3px */
 }
 
 .piece-mask-co_levin {
   width: 55.66%; /* 48.4% * 1.15 */
-  --mask-shift-x: -1px;
+  --mask-shift-x: -3px; /* -1px - 2px */
   --mask-shift-y: -4.5px; /* 4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) */
 }
 
@@ -226,6 +227,7 @@
 
 .piece-mask-op_keren {
   width: 53.24%; /* 48.4% * 1.1 */
+  --mask-shift-x: -2px;
 }
 
 .piece-mask-op_ronen {
@@ -318,6 +320,10 @@
   --mask-shift-x: -1px;
 }
 
+.piece-mask-op_yoaz {
+  --mask-shift-x: -1.5px;
+}
+
 .piece-mask-op_merav {
   width: 53.24%; /* (44% + 10%) * 1.1 */
   --mask-shift-x: -1px;
@@ -326,7 +332,7 @@
 
 .piece-mask-co_smotrich {
   width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-y: -3.5px; /* 5px shared baseline - 1px - 1px - 2.5px - 2px - 2px (coalition 2px up) */
+  --mask-shift-y: -6.5px; /* 5px shared baseline - 1px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 3px */
 }
 
 .piece-mask-co_katz {
