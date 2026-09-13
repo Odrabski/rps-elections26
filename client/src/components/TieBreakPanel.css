@@ -23,6 +23,17 @@
      card's border above it (see .tiebreak-timer) instead of sitting under it. */
   padding-top: 60px;
   animation: tiebreakPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Overrides .panel's own flat, faintly-green fill (--panel) with a proper frosted-glass look —
+     a soft light gradient over the blurred backdrop rather than an opaque tint, plus a bright
+     hairline border and a top inner highlight to sell the "pane of glass" edge. Everything else on
+     this card (text colors, gold accents) already reads fine over it unchanged. */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .tiebreak-title {
