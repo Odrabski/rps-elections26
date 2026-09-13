@@ -57,7 +57,7 @@
   align-items: flex-end;
   justify-content: center;
   gap: 14px;
-  height: 170px;
+  height: 126px;
 }
 
 /* Centered on the card's own top edge — half in, half out — rather than sitting inline with

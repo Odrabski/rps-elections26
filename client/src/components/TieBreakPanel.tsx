@@ -123,10 +123,18 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
 }
 
 function TieFighter({ bodyAsset, headAsset, headId }: { bodyAsset: string; headAsset: string; headId: string }) {
+  // A separate sizing wrapper, not a second class on .piece-view itself — same pattern
+  // FightSequence's FightFigure uses. .piece-view's own `width: 100%` (PieceView.css) needs a
+  // *parent* to size against; putting .tiebreak-fighter's width directly on the .piece-view
+  // element instead left the two rules fighting over the same property at equal specificity, and
+  // PieceView.css (imported after this file) was winning — the fighters were rendering at ~141px,
+  // not the intended 90px.
   return (
-    <div className="piece-view tiebreak-fighter">
-      <img src={bodyAsset} alt="" className="piece-portrait" draggable={false} />
-      <img src={headAsset} alt="" className={`piece-mask piece-mask-${headId}`} draggable={false} />
+    <div className="tiebreak-fighter">
+      <div className="piece-view">
+        <img src={bodyAsset} alt="" className="piece-portrait" draggable={false} />
+        <img src={headAsset} alt="" className={`piece-mask piece-mask-${headId}`} draggable={false} />
+      </div>
     </div>
   );
 }
