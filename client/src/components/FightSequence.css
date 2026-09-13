@@ -5,6 +5,124 @@
   gap: 20px;
 }
 
+/* EXPERIMENT — comic-book red/blue VS split screen, replacing the old floating-heads intro on
+   this branch only. fight-vs-comic-bg.webp is the fixed red-left/blue-right/lightning-divider art
+   (946:1663) — aspect-ratio keeps the frame locked to it instead of letting the card's own width
+   crop or stretch it. */
+.fight-comic-intro {
+  position: relative;
+  width: min(92vw, 420px);
+  aspect-ratio: 946 / 1663;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+.fight-comic-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sat right on top of the background rather than composited some cleverer way — the requested
+   look is literally the portrait showing through partially transparent over its own team's solid
+   colour, not a hue-shifted filter, so plain opacity already gets there on its own. */
+.fight-comic-head {
+  position: absolute;
+  top: 40%;
+  width: 50%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.86;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
+}
+
+/* Flies in once, from off-screen on its own side, then hands off to a continuous small shake —
+   same two-animation handoff as the splash logo's drop-in (SplashScreen.css): the shake is listed
+   second and delayed to start exactly when the fly-in's `forwards` hold would otherwise freeze it,
+   so the transform baton passes cleanly with no jump. */
+.fight-comic-head-red {
+  left: 2%;
+  animation:
+    fightComicFlyInRed 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fightComicShake 0.32s ease-in-out 0.65s infinite;
+}
+
+.fight-comic-head-blue {
+  right: 2%;
+  animation:
+    fightComicFlyInBlue 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fightComicShake 0.32s ease-in-out 0.65s infinite;
+}
+
+@keyframes fightComicFlyInRed {
+  0% {
+    transform: translateX(-160%) rotate(-10deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.86;
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+    opacity: 0.86;
+  }
+}
+
+@keyframes fightComicFlyInBlue {
+  0% {
+    transform: translateX(160%) rotate(10deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.86;
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+    opacity: 0.86;
+  }
+}
+
+/* Small and fast rather than a slow wobble — reads as adrenaline/tension, not a float. */
+@keyframes fightComicShake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-1.6deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(1.6deg);
+  }
+}
+
+.fight-comic-countdown {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 10px rgba(0, 0, 0, 0.8),
+    0 4px 14px rgba(0, 0, 0, 0.7);
+  animation: fightCountPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fight-comic-head-red,
+  .fight-comic-head-blue {
+    animation: none;
+    opacity: 0.86;
+  }
+}
+
 .fight-countdown {
   font-size: 3rem;
   font-weight: 900;

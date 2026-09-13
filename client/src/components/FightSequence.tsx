@@ -49,6 +49,11 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
 
   const attackerVisual = resolveFightVisual(attacker, seed);
   const defenderVisual = resolveFightVisual(defender, seed);
+  // EXPERIMENT (comic VS screen): fixed by team color, not by viewer side — the background art
+  // itself is a fixed red-left/blue-right split, so whichever side is "mine" doesn't enter into it
+  // the way the rest of this component's viewer-relative layout does.
+  const redVisual = attacker.team === 'red' ? attackerVisual : defenderVisual;
+  const blueVisual = attacker.team === 'blue' ? attackerVisual : defenderVisual;
 
   /*
    * Everything the schedule below needs, reduced to plain strings.
@@ -134,30 +139,15 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
   const leftVisual = viewerIsAttacker ? attackerVisual : defenderVisual;
   const rightVisual = viewerIsAttacker ? defenderVisual : attackerVisual;
 
-  // The intro screen puts the viewer's own soldier on the left too, but getting there needs two
-  // *opposite* fixes because of how the page's RTL direction (index.html dir="rtl") affects each
-  // kind of content differently:
-  //  - .fight-intro-heads is a flex row of <img> elements — flex items reverse under RTL (the
-  //    first item lands at the inline-start edge, which is the *right* for RTL) — so the DOM
-  //    order here must be [opponent, mine] to make mine land on the left.
-  //  - .fight-intro-title is plain Latin-script text (head names are never Hebrew) — a bidi run
-  //    with no RTL characters in it just reads in its own literal left-to-right order regardless
-  //    of the RTL container, so this one is NOT reversed — it needs [mine, opponent] instead, the
-  //    exact opposite DOM order from the images, to read the same way.
-  const introHeadsLeft = rightVisual;
-  const introHeadsRight = leftVisual;
-
   if (phase === 'intro') {
+    // EXPERIMENT: the comic-book red/blue split screen — see fight-comic-* in FightSequence.css.
+    // Kept here rather than behind a flag since this whole branch exists only to try it.
     return (
-      <div className="fight-sequence">
-        <div className="fight-intro-title">
-          {leftVisual.headName} <span className="fight-vs">VS</span> {rightVisual.headName}
-        </div>
-        <div className="fight-intro-heads">
-          <img src={introHeadsLeft.headAsset} alt="" className="fight-intro-head" />
-          <img src={introHeadsRight.headAsset} alt="" className="fight-intro-head" />
-        </div>
-        <div className="fight-countdown">{COUNT_LABELS[beat]}</div>
+      <div className="fight-comic-intro">
+        <img src="/assets/fight-vs-comic-bg.webp" alt="" className="fight-comic-bg" />
+        <img src={redVisual.headAsset} alt="" className="fight-comic-head fight-comic-head-red" />
+        <img src={blueVisual.headAsset} alt="" className="fight-comic-head fight-comic-head-blue" />
+        <div className="fight-comic-countdown">{COUNT_LABELS[beat]}</div>
       </div>
     );
   }
