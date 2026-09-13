@@ -57,7 +57,15 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
             doesn't get. .tiebreak-card's extra padding-top (see CSS) is what keeps the title clear
             of the half that dips back inside. */}
         <div className="tiebreak-timer">
-          <CountdownRing deadline={tieBreak.deadline} totalSeconds={TIE_BREAK_SECONDS} color="var(--gold)" size={88} />
+          <CountdownRing
+            deadline={tieBreak.deadline}
+            totalSeconds={TIE_BREAK_SECONDS}
+            color="var(--gold)"
+            size={88}
+            // The digit doesn't scale with `size` on its own (see CountdownRing) — left at its
+            // default it read tiny inside a ring this much bigger than the one it was sized for.
+            numberSize="2rem"
+          />
         </div>
 
         <h2 className="tiebreak-title">תיקו!</h2>

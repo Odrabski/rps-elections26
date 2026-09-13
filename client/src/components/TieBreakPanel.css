@@ -42,13 +42,22 @@
 
 /* Fixed height: the two bodies swap sprites as picks come in (the shrug becomes the chosen
    weapon) and the block is empty entirely if a combatant can't be resolved — without a reserved
-   slot either one resizes the card while the player is mid-pick. */
+   slot either one resizes the card while the player is mid-pick. Taller than the body art itself
+   (~93px at .tiebreak-fighter's own width) needs on its own: the head oversized-and-shifted-up
+   trick shared with the board (.piece-mask's negative top% and 1.32x scale) pushes the visual top
+   of a centered fighter well above its body's own box — too short a box here let that overflow
+   collide with the subheader above it instead of just adding air around the figures. */
 .tiebreak-portraits {
   display: flex;
-  align-items: center;
+  /* flex-end, not center: a fighter's own layout box is just its body art (~93px) — the head
+     overflows above it via .piece-mask's absolute positioning and isn't part of that box, so
+     centering only ever gave the overflow half of whatever slack this height added. Anchoring the
+     feet to the bottom instead hands all of that slack to the top, where the overflow actually
+     needs it. */
+  align-items: flex-end;
   justify-content: center;
   gap: 14px;
-  height: 96px;
+  height: 170px;
 }
 
 /* Centered on the card's own top edge — half in, half out — rather than sitting inline with
@@ -69,8 +78,12 @@
   width: 90px;
 }
 
-/* Matches .fight-vs on the collision-cinematic intro screen (FightSequence.css). */
+/* Matches .fight-vs on the collision-cinematic intro screen (FightSequence.css). align-self
+   overrides .tiebreak-portraits' own flex-end: that alignment is for the fighters, who need the
+   headroom it hands their overflowing heads (see there) — "VS" has no such overflow and reads too
+   low riding along with it, so it's pulled back to the middle instead. */
 .tiebreak-vs {
+  align-self: center;
   color: var(--gold);
   font-weight: 900;
   font-size: 1.4rem;
