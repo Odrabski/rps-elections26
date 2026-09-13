@@ -491,7 +491,18 @@ export function BoardGrid({
               ? lastMove.team
               : null;
           return (
-            <div key={key} className="board-cell">
+            <div
+              key={key}
+              className="board-cell"
+              // Explicit, not left to auto-flow: CSS Grid places every explicitly-positioned item
+              // *before* auto-placing the rest, regardless of DOM order — so .board-tease-cell
+              // below (which needs an explicit position to land on the right tile) was claiming
+              // its slot ahead of these 42, bumping whichever one of them auto-flow would otherwise
+              // have put there, and every one after it, one slot down for the rest of the board.
+              // Giving every cell its own explicit position too removes the implicit/explicit mix
+              // entirely, so nothing can ever shift again regardless of what else gets added here.
+              style={{ gridRow: display.row + 1, gridColumn: display.col + 1 }}
+            >
               <button
                 type="button"
                 className={[
