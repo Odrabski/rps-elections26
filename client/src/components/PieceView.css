@@ -238,7 +238,7 @@
 .piece-mask-co_bengvir {
   width: 53.24%; /* (44% + 10%) * 1.1 */
   --mask-shift-x: -2px;
-  --mask-shift-y: -6.5px; /* 5px shared baseline - 4px - 1px - 2.5px - 2px - 2px (coalition 2px up) */
+  --mask-shift-y: -12.5px; /* 5px shared baseline - 4px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 2px - 4px */
 }
 
 .piece-mask-op_bennygantz {
@@ -332,7 +332,7 @@
 
 .piece-mask-co_smotrich {
   width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-y: -6.5px; /* 5px shared baseline - 1px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 3px */
+  --mask-shift-y: -7.5px; /* 5px shared baseline - 1px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 3px - 1px */
 }
 
 .piece-mask-co_katz {
