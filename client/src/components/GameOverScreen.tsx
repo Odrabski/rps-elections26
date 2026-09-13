@@ -21,7 +21,10 @@ const RESULT_GAIN = { win: 0.44, lose: 0.4 };
 export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby }: GameOverScreenProps) {
   const theme = TEAM_THEME[winner];
   const won = winner === you;
-  const stem = won ? 'loop.win' : 'loop.lose';
+  // Two different victory tracks, one coin-flip pick per game-over screen — rolled once via a lazy
+  // initializer (not on every render) so a re-render never swaps the track out from under a replay
+  // already in progress. Losing still only has the one track.
+  const [stem] = useState(() => (won ? (Math.random() < 0.5 ? 'loop.win' : 'loop.win2') : 'loop.lose'));
   const gain = won ? RESULT_GAIN.win : RESULT_GAIN.lose;
   // Whether the automatic play-through has finished — the replay link stays reserved-but-invisible
   // until then, on both the win and the lose screen alike, so there is never a moment where tapping

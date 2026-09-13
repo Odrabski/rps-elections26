@@ -154,16 +154,17 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
     play('setup.begin');
   }, [view.lastMove]);
 
-  // Warms both result clips the moment a match actually begins — minutes, in the typical case,
-  // before either could be needed. Every match reaches 'playing' exactly once (this component's
-  // own mount), unlike the king-capture reveal specifically, which is only one of several ways a
-  // match can end — prefetching here rather than there covers a no-moves-left or a resignation
-  // too, not just a captured king. Whichever one the match doesn't end up needing just sits decoded
-  // and unused; both together are a few hundred KB, a cost worth paying once per match for the
+  // Warms all three result clips the moment a match actually begins — minutes, in the typical case,
+  // before any could be needed. Every match reaches 'playing' exactly once (this component's own
+  // mount), unlike the king-capture reveal specifically, which is only one of several ways a match
+  // can end — prefetching here rather than there covers a no-moves-left or a resignation too, not
+  // just a captured king. Whichever ones the match doesn't end up needing just sit decoded and
+  // unused; all three together are a few hundred KB, a cost worth paying once per match for the
   // result screen's own track to start the instant it mounts (see GameOverScreen) instead of
   // waiting on a fetch.
   useEffect(() => {
     prefetchClip('loop.win');
+    prefetchClip('loop.win2');
     prefetchClip('loop.lose');
   }, []);
 
