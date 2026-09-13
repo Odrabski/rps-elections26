@@ -309,10 +309,16 @@
   pointer-events: none;
 }
 
-/* Above every row (2..7), the clash cloud (20) and the trap banner (25), so a taunt is never
-   half-covered by a figure standing in front of it. Only while the bubble is up. */
-.board-piece-anim-teasing {
+/* The tease bubble's own tile — a grid item in its own right (see BoardGrid.tsx), placed via
+   grid-row/grid-column rather than nested inside whichever row's .board-piece-anim the talking
+   piece happens to belong to. Above every row (2..7), the clash cloud (20) and the trap banner
+   (25), so a taunt is never half-covered by a figure standing in front of it — without lifting
+   the figure doing the talking along with it, which is what used to let an isolated soldier's
+   bubble carry its whole body in front of a nearer row too. */
+.board-tease-cell {
+  position: relative;
   z-index: 30;
+  pointer-events: none;
 }
 
 /* The crown left on the tile where the King was found — the whole of that reveal. The tile is

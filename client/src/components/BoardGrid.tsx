@@ -382,6 +382,16 @@ export function BoardGrid({
     return () => clearTimeout(timer);
   }, [kingCaptureEvent]);
 
+  // Captured during the cell loop below rather than looked up separately: BoardGrid only knows
+  // `tease` by piece id, and the loop is already finding that exact piece (through whichever
+  // override — clash, trap, king-capture — currently applies to its tile) to decide what renders
+  // there at all. Rendered once, after the loop, as its own grid item (see there for why).
+  // A plain mutable box, not a bare `let` — TS's control-flow narrowing doesn't see a `let`
+  // reassigned inside the map() callback below and (wrongly, since the callback runs synchronously
+  // well before the read at the bottom) narrows it to `null` there regardless of the assignment.
+  // A property read (`.current`) isn't subject to that narrowing, so it doesn't need a cast.
+  const teaseDisplayBox: { current: { row: number; col: number } | null } = { current: null };
+
   return (
     <div className="board-frame">
       <div className="board-grid" ref={gridRef}>
@@ -458,6 +468,10 @@ export function BoardGrid({
             jump = jumps.get(piece.id) ?? null;
           }
 
+          if (tease && piece && piece.id === tease.pieceId) {
+            teaseDisplayBox.current = { row: display.row, col: display.col };
+          }
+
           // The King dissolves in place while the attacker plays its ordinary move onto the
           // tile (handled entirely by the regular jump-detection above — nothing special-cased
           // for the attacker itself). Rendered as its own overlay, same idea as trapDissolving:
@@ -523,17 +537,7 @@ export function BoardGrid({
               )}
               {piece && (
                 <div
-                  className={[
-                    'board-piece-anim',
-                    jump ? 'piece-jumping' : '',
-                    // The bubble lives inside this element, which sets a z-index and so opens its
-                    // own stacking context — the bubble's own z-index can only rank it against its
-                    // siblings, never against a nearer row's figure. Lifting the whole piece for
-                    // the couple of seconds it's talking is what actually gets the bubble on top.
-                    tease?.pieceId === piece.id ? 'board-piece-anim-teasing' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className={['board-piece-anim', jump ? 'piece-jumping' : ''].filter(Boolean).join(' ')}
                   style={
                     {
                       '--piece-row': display.row,
@@ -578,11 +582,6 @@ export function BoardGrid({
                           : undefined
                       }
                     />
-                    {tease?.pieceId === piece.id && (
-                      <div className={`board-tease-bubble ${display.col <= 1 ? 'board-tease-bubble-left' : 'board-tease-bubble-right'}`}>
-                        {tease.text}
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -596,6 +595,27 @@ export function BoardGrid({
             </div>
           );
         })}
+        {/* A direct child of .board-grid — a true sibling of every .board-cell above, not nested
+            inside any one of them — placed on the same grid via explicit grid-row/grid-column so
+            it lines up with the tease piece's own tile exactly. That sibling relationship is the
+            whole point: .board-cell doesn't open its own stacking context, so every .board-piece-
+            anim across the whole board already competes in one shared pool by z-index (that's how
+            row-front-to-back stacking works at all) — a bubble nested inside one specific row's
+            piece could therefore only ever outrank that row's own siblings, never a nearer row's,
+            no matter how high its z-index went. Giving the whole piece a blanket lift used to be
+            the workaround, which is exactly what let an isolated soldier saying something jump in
+            front of the row in front of it. This way only the bubble itself needs to outrank
+            everything, and the figure underneath it never leaves its own row's place in line. */}
+        {tease && teaseDisplayBox.current && (
+          <div
+            className="board-tease-cell"
+            style={{ gridRow: teaseDisplayBox.current.row + 1, gridColumn: teaseDisplayBox.current.col + 1 }}
+          >
+            <div className={`board-tease-bubble ${teaseDisplayBox.current.col <= 1 ? 'board-tease-bubble-left' : 'board-tease-bubble-right'}`}>
+              {tease.text}
+            </div>
+          </div>
+        )}
       </div>
       {(trapPhase === 'fallen' || trapPhase === 'trap-return') && trapEvent && (
         <div className="trap-warning-banner">
