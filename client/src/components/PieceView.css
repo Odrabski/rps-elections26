@@ -343,7 +343,8 @@
 
 .piece-mask-co_bibi {
   width: 55.66%; /* (44% + 5% + 10%) * 1.1 */
-  --mask-shift-y: -4.5px; /* 5px shared baseline - 1px (global) - 2px - 2.5px - 2px - 2px (coalition 2px up) */
+  --mask-shift-x: -2px; /* -1px - 1px */
+  --mask-shift-y: -7.5px; /* 5px shared baseline - 1px (global) - 2px - 2.5px - 2px - 2px (coalition 2px up) - 3px */
 }
 
 .piece-mask-co_saar {
