@@ -227,7 +227,7 @@
 
 .piece-mask-op_keren {
   width: 53.24%; /* 48.4% * 1.1 */
-  --mask-shift-x: -3px; /* -2px - 1px */
+  --mask-shift-x: -5px; /* -2px - 1px - 2px */
   --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px */
 }
 
