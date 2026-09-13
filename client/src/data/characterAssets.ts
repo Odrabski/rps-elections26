@@ -10,6 +10,7 @@ import {
   SOLDIER_HAND_ASSET,
   SOLDIER_IDK_ASSET,
   TRAP_ASSET,
+  TRAP_HEAD_ASSET,
 } from 'shared';
 import type { ClientPieceView, RPSHand, Team } from 'shared';
 
@@ -271,5 +272,19 @@ export function resolveRevealedSoldierVisual(piece: ClientPieceView, seed: strin
     maskAsset: head.asset,
     maskId: head.id,
     name: 'חייל',
+  };
+}
+
+/** The trap's own unmasking at that same moment. Every other hidden piece already shows its real
+ *  (persistent) head even in disguise — a trap is the one exception, always faceless (see
+ *  resolvePieceVisual's trap branch) since it isn't a real person. At the reveal it keeps the same
+ *  headless decoy body any hidden piece wears, but finally gets a face of its own: its wooden dummy
+ *  head, team-agnostic like the trap itself rather than one of the real per-piece portraits. */
+export function resolveTrapVictoryVisual(piece: ClientPieceView): PieceVisual {
+  return {
+    asset: `/assets/pieces/${HIDDEN_BODY_ASSET[piece.team]}`,
+    maskAsset: `/assets/pieces/${TRAP_HEAD_ASSET}`,
+    maskId: 'traphead',
+    name: 'מלכודת',
   };
 }

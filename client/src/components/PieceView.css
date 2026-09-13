@@ -284,8 +284,18 @@
   }
 }
 
+/* The rest of the winning army at that same reveal — both the ordinary revealed soldiers (front +
+   real weapon, resolveRevealedSoldierVisual) and the trap's own unmasking (resolveTrapVictoryVisual)
+   share this. Neither needs its own position override the way the victory pose above does: both
+   pair a head with the same body/mask framing already used elsewhere (an opponent's revealed
+   soldier; any hidden piece's decoy body), so only the animation needs adding here. */
+.piece-revealed-tilt .piece-mask {
+  animation: victoryHeadTilt 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .piece-victory-pose .piece-mask {
+  .piece-victory-pose .piece-mask,
+  .piece-revealed-tilt .piece-mask {
     animation: none;
   }
 }

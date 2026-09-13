@@ -15,6 +15,12 @@ export const KING_LABEL = 'מלך';
 
 export const TRAP_ASSET = 'trap_back.webp';
 
+/** The wooden dummy head a trap wears once it's unmasked at the end of a match — the king-capture
+ *  victory reveal that shows every other living piece on the winning side too (see
+ *  resolveRevealedSoldierVisual), extended to the one piece kind that otherwise has no face at
+ *  all. Team-agnostic, like the trap itself. */
+export const TRAP_HEAD_ASSET = 'traphead.webp';
+
 /** A not-yet-designated piece during setup — every one of your 14 starts out looking like this. */
 export const SOLDIER_BARE_BACK_ASSET: Record<Team, string> = {
   blue: 'co_sol_back.webp',

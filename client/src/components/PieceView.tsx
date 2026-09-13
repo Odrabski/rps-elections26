@@ -1,5 +1,10 @@
 import type { ClientPieceView, Team } from 'shared';
-import { resolvePieceVisual, resolveRevealedSoldierVisual, resolveVictoryPoseVisual } from '../data/characterAssets';
+import {
+  resolvePieceVisual,
+  resolveRevealedSoldierVisual,
+  resolveTrapVictoryVisual,
+  resolveVictoryPoseVisual,
+} from '../data/characterAssets';
 import './PieceView.css';
 
 interface PieceViewProps {
@@ -15,8 +20,10 @@ interface PieceViewProps {
   /** True when rendering the victory pose during a king-capture reveal. */
   victoryPose?: boolean;
   /** True for the rest of the winning army during that same reveal — front and head, like an
-   *  opponent's soldier already looks once revealed, instead of its owner's usual back view.
-   *  Ignored (victoryPose wins) for the attacker itself. */
+   *  opponent's soldier already looks once revealed, instead of its owner's usual back view. A
+   *  trap gets its own unmasking instead (see resolveTrapVictoryVisual) since it has no weapon to
+   *  show. Every revealed head tilts side to side for as long as this is on. Ignored (victoryPose
+   *  wins) for the attacker itself. */
   revealed?: boolean;
 }
 
@@ -47,11 +54,15 @@ function boardSrcSet(asset: string): string {
 }
 
 export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed }: PieceViewProps) {
+  const revealedTrap = Boolean(revealed) && piece.kind === 'trap';
+  const revealedSoldier = Boolean(revealed) && piece.kind === 'soldier' && Boolean(piece.hand);
   const { asset, maskAsset, maskId, crown, name } = victoryPose
     ? resolveVictoryPoseVisual(piece, seed)
-    : revealed && piece.kind === 'soldier' && piece.hand
-      ? resolveRevealedSoldierVisual(piece, seed)
-      : resolvePieceVisual(piece, team, seed);
+    : revealedTrap
+      ? resolveTrapVictoryVisual(piece)
+      : revealedSoldier
+        ? resolveRevealedSoldierVisual(piece, seed)
+        : resolvePieceVisual(piece, team, seed);
   const isMine = piece.team === team;
   const mirrored = Boolean(mirrorAtEdge) && EDGE_MIRROR_ASSET_RE.test(asset);
 
@@ -68,6 +79,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
         // they're actually assigned a role.
         isMine && piece.kind === 'unassigned' ? 'piece-unassigned-dim' : '',
         victoryPose ? 'piece-victory-pose' : '',
+        revealedTrap || revealedSoldier ? 'piece-revealed-tilt' : '',
       ]
         .filter(Boolean)
         .join(' ')}
