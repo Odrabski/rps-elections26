@@ -68,6 +68,32 @@
   visibility: hidden;
 }
 
+/* The one state here that's actually asking for a tap ("יאללה" up above) rather than just
+   reporting status — pulses gold to draw the eye up to that button for as long as the invitation
+   stays live. Color rather than opacity: fading to transparent would fight the hidden/reserved-line
+   trick above (both use visibility/opacity-like effects), and gold matches the app's own
+   call-to-action color instead of just going dim. */
+.gameover-rematch-status-blink {
+  animation: gameoverRematchBlink 1.1s ease-in-out infinite;
+}
+
+@keyframes gameoverRematchBlink {
+  0%,
+  100% {
+    color: var(--text-dim);
+  }
+  50% {
+    color: var(--gold, #d4af37);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gameover-rematch-status-blink {
+    animation: none;
+    color: var(--gold, #d4af37);
+  }
+}
+
 /* A plain text link, not another button — see the comment above it in GameOverScreen.tsx.
    Always takes up its line (see -hidden below); only its own visibility toggles. */
 .gameover-replay-link {

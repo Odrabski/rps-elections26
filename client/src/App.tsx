@@ -215,6 +215,7 @@ export default function App() {
             onBackToLobby={leave}
             vsBot={vsBot}
             rematchOffer={view.rematchOffer}
+            opponentConnected={opponentConnected}
           />
         )}
       </>

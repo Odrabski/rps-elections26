@@ -18,18 +18,32 @@ interface GameOverScreenProps {
   /** The team currently waiting on the other side to accept a rematch, or null when no offer is
    *  outstanding. Mirrors GameState.rematchOffer. */
   rematchOffer: Team | null;
+  /** False once the opponent's socket has actually closed — proposing a rematch to someone who
+   *  isn't there anymore would just leave the button waiting forever, so this heads it off before
+   *  the click rather than after. */
+  opponentConnected: boolean;
 }
 
 /** win/lose, as gain values on the shared sfx graph — same numbers the old <audio>-element
  *  version used (see the removed music.ts). */
 const RESULT_GAIN = { win: 0.44, lose: 0.4 };
 
-export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby, vsBot, rematchOffer }: GameOverScreenProps) {
+export function GameOverScreen({
+  winner,
+  you,
+  reason,
+  onRematch,
+  onBackToLobby,
+  vsBot,
+  rematchOffer,
+  opponentConnected,
+}: GameOverScreenProps) {
   const theme = TEAM_THEME[winner];
   const won = winner === you;
   const opponent: Team = you === 'red' ? 'blue' : 'red';
-  const iOffered = !vsBot && rematchOffer === you;
-  const theyOffered = !vsBot && rematchOffer === opponent;
+  const opponentGone = !vsBot && !opponentConnected;
+  const iOffered = !vsBot && !opponentGone && rematchOffer === you;
+  const theyOffered = !vsBot && !opponentGone && rematchOffer === opponent;
 
   // A negotiation that was live and then wasn't — either side leaving cancels it (see Room.ts's
   // detach) — reads as "cancelled" rather than silently reverting to the plain button. Once shown,
@@ -89,6 +103,15 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Stopped the instant either action is taken, rather than waiting on the unmount this screen is
+  // about to get anyway: "back to lobby" unmounts locally right away regardless, but a rematch
+  // (propose or accept) only unmounts once the server round-trip actually lands — without this the
+  // song would keep playing audibly for that gap instead of cutting the moment you act.
+  const stopSong = () => {
+    nodeRef.current?.stop();
+    nodeRef.current = null;
+  };
+
   const replay = () => {
     if (replaying) return;
     setReplaying(true);
@@ -133,6 +156,7 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby, 
             type="button"
             className="btn-secondary btn-with-icon"
             onClick={() => {
+              stopSong();
               play('piece.select');
               onBackToLobby();
             }}
@@ -148,8 +172,11 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby, 
           <button
             type="button"
             className="btn-primary btn-with-icon"
-            onClick={onRematch}
-            disabled={iOffered}
+            onClick={() => {
+              stopSong();
+              onRematch();
+            }}
+            disabled={iOffered || cancelled || opponentGone}
           >
             {/* Replaces a 🔁, which rendered as a coloured emoji at whatever the device's font
                 decided — this takes the button's own near-black ink like every other button glyph. */}
@@ -167,14 +194,26 @@ export function GameOverScreen({ winner, you, reason, onRematch, onBackToLobby, 
             as this text comes and goes between the four states: nothing pending, I'm waiting on
             them, they're waiting on me, or whoever was waiting left. */}
         {!vsBot && (
-          <p className={`gameover-rematch-status${iOffered || theyOffered || cancelled ? '' : ' gameover-rematch-status-hidden'}`}>
+          <p
+            className={[
+              'gameover-rematch-status',
+              iOffered || theyOffered || cancelled || opponentGone ? '' : 'gameover-rematch-status-hidden',
+              // Only the live incoming offer blinks — it's the one state that's actually asking
+              // for a click, the others (waiting, cancelled, gone) are just status to read.
+              theyOffered ? 'gameover-rematch-status-blink' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             {cancelled
               ? 'הצד השני ביטל את ההזמנה'
-              : iOffered
-                ? `ממתין לאישור הצד השני למשחק חוזר${'.'.repeat(dotCount)}`
-                : theyOffered
-                  ? 'הצד השני מציע משחק חוזר'
-                  : ''}
+              : opponentGone
+                ? 'הצד השני פרש מהזירה הפוליטית'
+                : iOffered
+                  ? `ממתין לאישור הצד השני למשחק חוזר${'.'.repeat(dotCount)}`
+                  : theyOffered
+                    ? 'הצד השני מציע משחק חוזר'
+                    : ''}
           </p>
         )}
         {/* Always mounted, not just once ended — a link that pops in out of nowhere shifts the
