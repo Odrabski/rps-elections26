@@ -216,8 +216,8 @@
 
 .piece-mask-co_levin {
   width: 55.66%; /* 48.4% * 1.15 */
-  --mask-shift-x: -3px; /* -1px - 2px */
-  --mask-shift-y: -4.5px; /* 4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) */
+  --mask-shift-x: -4px; /* -1px - 2px - 1px */
+  --mask-shift-y: -7.5px; /* 4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) - 3px */
 }
 
 .piece-mask-co_karii {
