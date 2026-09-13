@@ -35,10 +35,11 @@
   gap: 24px;
 }
 
-/* "200% big" — matches the old tie-only head-card sizing (double a normal 108px portrait). */
+/* "200% big" — matches the old tie-only head-card sizing (double a normal 108px portrait) — then
+   bigger again, another 20% on top. */
 .fight-intro-head {
-  width: 216px;
-  height: 216px;
+  width: 260px; /* 216px * 1.2 */
+  height: 260px;
   object-fit: contain;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
   /* The float is delayed by exactly the pop's length so the two never drive `transform` at the
@@ -185,7 +186,7 @@
 }
 
 .fight-figure-winner {
-  width: 150px;
+  width: 180px; /* 150px * 1.2 — bigger */
 }
 
 /* Beaten: about half the winner's size, colourless, and fading out across the reveal. `forwards`

@@ -69,7 +69,7 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
         </div>
 
         <h2 className="tiebreak-title">תיקו!</h2>
-        <p className="tiebreak-subheader">בחרו נשק לקרב חוזר</p>
+        <p className="tiebreak-subheader">בחרו נשק לעימות חוזר</p>
 
         {/* Keeps its (fixed, CSS-reserved) slot whether or not there's anything to put in it — the
             portraits can be missing entirely, which would otherwise resize the whole card mid-pick.
