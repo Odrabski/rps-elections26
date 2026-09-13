@@ -284,16 +284,8 @@
   }
 }
 
-/* The trap's own reveal — same tilt as the victory pose above, but the body underneath is the
-   ordinary headless decoy every hidden piece already wears, which the shared (non-victory-pose)
-   .piece-mask default is already sized and positioned for. Only the animation needs adding here. */
-.piece-trap-victory .piece-mask {
-  animation: victoryHeadTilt 1.6s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .piece-victory-pose .piece-mask,
-  .piece-trap-victory .piece-mask {
+  .piece-victory-pose .piece-mask {
     animation: none;
   }
 }
