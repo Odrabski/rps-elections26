@@ -49,11 +49,6 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
 
   const attackerVisual = resolveFightVisual(attacker, seed);
   const defenderVisual = resolveFightVisual(defender, seed);
-  // EXPERIMENT (comic VS screen): fixed by team color, not by viewer side — the background art
-  // itself is a fixed red-left/blue-right split, so whichever side is "mine" doesn't enter into it
-  // the way the rest of this component's viewer-relative layout does.
-  const redVisual = attacker.team === 'red' ? attackerVisual : defenderVisual;
-  const blueVisual = attacker.team === 'blue' ? attackerVisual : defenderVisual;
 
   /*
    * Everything the schedule below needs, reduced to plain strings.
@@ -142,16 +137,25 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
   if (phase === 'intro') {
     // EXPERIMENT: the comic-book red/blue split screen — see fight-comic-* in FightSequence.css.
     // Kept here rather than behind a flag since this whole branch exists only to try it.
+    //
+    // Viewer-relative, like the rest of this component: the background art comes in a matched
+    // pair (red-left/blue-right and its mirror, blue-left/red-right — see
+    // .fight-comic-intro-red/-blue in the CSS), so "my own side on the left" holds here too
+    // instead of the screen sometimes putting the viewer's own soldier on the right.
     return (
-      <div className="fight-comic-intro">
-        <img src="/assets/fight-vs-comic-bg.webp" alt="" className="fight-comic-bg" />
-        <div className="fight-comic-side fight-comic-side-red">
-          <img src={redVisual.headAsset} alt="" className="fight-comic-head" />
-          <div className="fight-comic-name">{redVisual.headName}</div>
+      <div className={`fight-comic-intro fight-comic-intro-${viewerTeam}`}>
+        <div className="fight-comic-bg" />
+        <div className="fight-comic-side fight-comic-side-left">
+          <div className="fight-comic-anim fight-comic-anim-left">
+            <img src={leftVisual.headAsset} alt="" className="fight-comic-head" />
+            <div className="fight-comic-name">{leftVisual.headName}</div>
+          </div>
         </div>
-        <div className="fight-comic-side fight-comic-side-blue">
-          <img src={blueVisual.headAsset} alt="" className="fight-comic-head" />
-          <div className="fight-comic-name">{blueVisual.headName}</div>
+        <div className="fight-comic-side fight-comic-side-right">
+          <div className="fight-comic-anim fight-comic-anim-right">
+            <img src={rightVisual.headAsset} alt="" className="fight-comic-head" />
+            <div className="fight-comic-name">{rightVisual.headName}</div>
+          </div>
         </div>
         <div className="fight-comic-countdown">{COUNT_LABELS[beat]}</div>
       </div>

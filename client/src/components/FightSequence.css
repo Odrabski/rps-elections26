@@ -6,9 +6,12 @@
 }
 
 /* EXPERIMENT — comic-book red/blue VS split screen, replacing the old floating-heads intro on
-   this branch only. fight-vs-comic-bg.webp is the fixed red-left/blue-right/lightning-divider art
-   (946:1663) — aspect-ratio keeps the frame locked to it instead of letting the card's own width
-   crop or stretch it. */
+   this branch only. Two portrait backgrounds, mirror images of each other (see .fight-comic-bg
+   below) — which one is shown depends on viewerTeam (a modifier class on this element, set by the
+   component), so the viewer's own side is always the one on the left, same convention as
+   everywhere else in this component. aspect-ratio keeps the frame locked to the art (946:1663
+   portrait, 1672:941 landscape — see the media query) instead of letting the card's own width crop
+   or stretch it. */
 .fight-comic-intro {
   position: relative;
   width: min(92vw, 420px);
@@ -22,38 +25,106 @@
 .fight-comic-bg {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
-/* One wrapper per side, carrying both the head and its name — flies/shakes as a single unit
-   rather than syncing two separately-animated elements. Flies in once from off-screen on its own
-   side, then hands off to a continuous small shake — same two-animation handoff as the splash
-   logo's drop-in (SplashScreen.css): the shake is listed second and delayed to start exactly when
-   the fly-in's `forwards` hold would otherwise freeze it, so the transform baton passes cleanly
-   with no jump. */
+.fight-comic-intro-red .fight-comic-bg {
+  background-image: url('/assets/fight-vs-comic-red.webp');
+}
+
+.fight-comic-intro-blue .fight-comic-bg {
+  background-image: url('/assets/fight-vs-comic-blue.webp');
+}
+
+/* Landscape/web gets its own art (see splash's own splash-landscape.webp for the same pattern)
+   rather than the portrait crop stretched to fit — and fills the whole screen rather than sitting
+   in a card, breaking out of .combat-overlay's centered/padded layout entirely (fixed + inset:0
+   the same way that overlay itself is positioned) since there's no reason to leave any of the
+   window showing around it on a wide screen the way the portrait card deliberately does on a
+   phone. `.fight-comic-bg`'s own background-size:cover absorbs whatever the viewport's exact
+   aspect ratio is, same as the portrait card does at its own fixed aspect. */
+@media (orientation: landscape) {
+  .fight-comic-intro {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .fight-comic-intro-red .fight-comic-bg {
+    background-image: url('/assets/fight-vs-comic-red-landscape.webp');
+  }
+
+  .fight-comic-intro-blue .fight-comic-bg {
+    background-image: url('/assets/fight-vs-comic-blue-landscape.webp');
+  }
+}
+
+/* Purely a positioning box (no transform of its own) — split from .fight-comic-anim below
+   specifically so a *static* vertical centering offset (top:50% + translateY(-50%), see the
+   landscape override) can live here without fighting the fly-in/shake animation's own transform,
+   which needs to own that property outright on its own element. Named by screen side, not team
+   colour: which visual actually lands on which side is the component's call (viewer-relative, see
+   FightSequence.tsx), not fixed here. */
 .fight-comic-side {
   position: absolute;
   top: 38%;
   width: 50%;
+}
+
+.fight-comic-side-left {
+  left: 2%;
+}
+
+.fight-comic-side-right {
+  right: 2%;
+}
+
+/* On web/landscape the whole screen is the frame (see .fight-comic-intro's own landscape
+   override), so the fixed 38%-from-top that reads right on a tall portrait card would land too
+   high — centered vertically instead. */
+@media (orientation: landscape) {
+  .fight-comic-side {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* .fight-comic-side is 50% of the *whole screen* here (the intro fills it edge to edge — see
+     .fight-comic-intro's own landscape override), not 50% of a ~420px portrait card, so the same
+     100%-of-side head width that looked right there reads oversized on an actual desktop screen.
+     Scaled down to 40% of that on web specifically. */
+  .fight-comic-head {
+    width: 40%;
+  }
+}
+
+/* The head and its name, flying/shaking as a single unit rather than syncing two separately-
+   animated elements. Flies in once from off-screen on its own side, then hands off to a continuous
+   small shake — same two-animation handoff as the splash logo's drop-in (SplashScreen.css): the
+   shake is listed second and delayed to start exactly when the fly-in's `forwards` hold would
+   otherwise freeze it, so the transform baton passes cleanly with no jump. */
+.fight-comic-anim {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
 
-.fight-comic-side-red {
-  left: 2%;
+.fight-comic-anim-left {
   animation:
-    fightComicFlyInRed 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fightComicFlyInLeft 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
     fightComicShake 0.32s ease-in-out 0.65s infinite;
 }
 
-.fight-comic-side-blue {
-  right: 2%;
+.fight-comic-anim-right {
   animation:
-    fightComicFlyInBlue 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fightComicFlyInRight 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
     fightComicShake 0.32s ease-in-out 0.65s infinite;
 }
 
@@ -81,7 +152,7 @@
     0 0 4px rgba(0, 0, 0, 0.6);
 }
 
-@keyframes fightComicFlyInRed {
+@keyframes fightComicFlyInLeft {
   0% {
     transform: translateX(-160%) rotate(-10deg);
   }
@@ -90,7 +161,7 @@
   }
 }
 
-@keyframes fightComicFlyInBlue {
+@keyframes fightComicFlyInRight {
   0% {
     transform: translateX(160%) rotate(10deg);
   }
@@ -129,8 +200,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fight-comic-side-red,
-  .fight-comic-side-blue {
+  .fight-comic-anim-left,
+  .fight-comic-anim-right {
     animation: none;
   }
 }
