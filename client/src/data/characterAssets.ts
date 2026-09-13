@@ -10,6 +10,7 @@ import {
   SOLDIER_HAND_ASSET,
   SOLDIER_IDK_ASSET,
   TRAP_ASSET,
+  TRAP_HEAD_ASSET,
 } from 'shared';
 import type { ClientPieceView, RPSHand, Team } from 'shared';
 
@@ -255,6 +256,20 @@ export function resolveVictoryPoseVisual(piece: ClientPieceView, seed: string): 
     maskAsset: head.asset,
     maskId: head.id,
     name: 'חייל',
+  };
+}
+
+/** The one-off reveal a trap wears the instant it wins — climbing back out of its hole having just
+ *  swallowed whoever sprang it. Keeps the same headless decoy body any hidden piece already wears
+ *  (HIDDEN_BODY_ASSET, team-colored), but swaps its usual "no face at all" for the trap's own
+ *  wooden dummy head — team-agnostic, like the trap itself, and never any of the real per-piece
+ *  portraits since a trap isn't a disguised person. */
+export function resolveTrapVictoryVisual(piece: ClientPieceView): PieceVisual {
+  return {
+    asset: `/assets/pieces/${HIDDEN_BODY_ASSET[piece.team]}`,
+    maskAsset: `/assets/pieces/${TRAP_HEAD_ASSET}`,
+    maskId: 'traphead',
+    name: 'מלכודת',
   };
 }
 

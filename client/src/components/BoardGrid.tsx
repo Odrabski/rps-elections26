@@ -565,6 +565,9 @@ export function BoardGrid({
                       selected={isSelected?.(piece) ?? false}
                       mirrorAtEdge={display.col === 0}
                       victoryPose={kingCaptureEvent && atCapturedKing && kingCapturePhase === 'victory' && piece.id === kingCaptureEvent.attacker.id ? true : undefined}
+                      // The trap climbing back out, having just won — same tilt language as the
+                      // king-capture victory pose above, but for the trap's own reveal instead.
+                      trapVictory={returning ? true : undefined}
                       // The rest of the winning army turns to face the camera at the same beat the
                       // attacker strikes its own victory pose — the match is over, so there is no
                       // more fog of war left on either side to preserve.
