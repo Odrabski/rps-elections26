@@ -254,19 +254,17 @@
 }
 
 /* The victory pose is a loose full-body stance (flag raised, arm out) rather than the tightly
-   cropped bust shot every other body asset uses, so the shared mask sizing/position reads wildly
-   wrong on it, and left is repositioned to the neck opening (which sits left of the container's
-   horizontal center since the raised flag's canvas space pulls the visible figure to the left).
-   Sized deliberately oversized (bobblehead-style) so the face reads at a glance — a caricature
-   head, not a proportionate one. The chin anchors on the collar; growing the head from there pushes
-   its top up past the body's own bounding box, which is fine, nothing here clips. Kept narrower
-   than the shoulders so it never reads wider than the body itself. --mask-shift-x/y are overridden
-   here (rather than left at the shared defaults) to nudge this much larger head 2px up and 2px left
-   onto the collar. */
+   cropped bust shot every other body asset uses, so the shared mask's *position* reads wrong on
+   it and left is repositioned to the neck opening (which sits left of the container's horizontal
+   center since the raised flag's canvas space pulls the visible figure to the left). Width is the
+   same as the shared default though — an earlier oversized "bobblehead" treatment here read as too
+   big and was dropped, so this head is sized exactly like any other piece's, just relocated onto
+   this body's own collar. --mask-shift-x/y are overridden here (rather than left at the shared
+   defaults) for that same relocation, not for the size. */
 .piece-victory-pose .piece-mask {
   top: -26%;
   left: 43.5%;
-  width: 64%; /* 80% * 0.8 — 20% smaller */
+  width: 48.4%; /* same as the default .piece-mask — no more oversized bobblehead effect */
   --mask-shift-x: -2px;
   --mask-shift-y: 15px; /* -1px + 2px + 3px + 3px + 2px + 3px + 3px — successive "lower" nudges */
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
