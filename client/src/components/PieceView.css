@@ -338,7 +338,7 @@
 
 .piece-mask-co_katz {
   width: 56.97%; /* 53.24% * 1.07 */
-  --mask-shift-y: -5.5px; /* 5px shared baseline - 1px - 1px - 1.5px - 0.5px - 2.5px - 2px - 2px (coalition 2px up) */
+  --mask-shift-y: -7.5px; /* 5px shared baseline - 1px - 1px - 1.5px - 0.5px - 2.5px - 2px - 2px (coalition 2px up) - 2px */
 }
 
 .piece-mask-co_bibi {
