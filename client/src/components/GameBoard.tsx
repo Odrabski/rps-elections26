@@ -7,6 +7,7 @@ import { play, prefetchClip } from '../utils/sfx';
 import { useOpponentTease } from '../hooks/useOpponentTease';
 import { CountdownRing } from './CountdownRing';
 import { ExitButton } from './ExitButton';
+import { ExitConfirmDialog } from './ExitConfirmDialog';
 import { HowToPlayButton } from './HowToPlayButton';
 import { ScoreHeader } from './ScoreHeader';
 import { CombatOverlay } from './CombatOverlay';
@@ -83,6 +84,7 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
   // hidden through that gap too, not just while the cinematic itself (activeEvent) is showing,
   // or it would pop up early, overlapping the on-board jump/cloud animation.
   const [cinematicPending, setCinematicPending] = useState(false);
+  const [confirmingExit, setConfirmingExit] = useState(false);
   const fanfareTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   useEffect(() => {
     const timers = fanfareTimersRef.current;
@@ -509,13 +511,20 @@ export function GameBoard({ view, team, onMove, onTiePick, onExit, notice }: Gam
   const turnTeam = view.turn as Team;
   const turnTheme = TEAM_THEME[turnTeam];
 
-  const handleExit = () => {
-    if (window.confirm('לפרוש מהחיים הפוליטיים?')) onExit();
-  };
+  const handleExit = () => setConfirmingExit(true);
 
   return (
     <div className="game-board-screen">
       <ExitButton onClick={handleExit} />
+      {confirmingExit && (
+        <ExitConfirmDialog
+          onConfirm={() => {
+            setConfirmingExit(false);
+            onExit();
+          }}
+          onCancel={() => setConfirmingExit(false)}
+        />
+      )}
       {/* Mark only here — the words belong to setup, where there is room and a first-timer to tell. */}
       <HowToPlayButton compact />
 

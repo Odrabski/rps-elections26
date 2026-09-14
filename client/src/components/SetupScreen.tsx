@@ -5,6 +5,7 @@ import { TEAM_THEME } from '../data/theme';
 import { gameSeed } from '../data/characterAssets';
 import { CountdownRing } from './CountdownRing';
 import { ExitButton } from './ExitButton';
+import { ExitConfirmDialog } from './ExitConfirmDialog';
 import { ScoreHeader } from './ScoreHeader';
 import { LockedInOverlay } from './LockedInOverlay';
 import { BoardGrid } from './BoardGrid';
@@ -30,6 +31,7 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
   const isReady = view.readiness[team];
   const [zoneStart, zoneEnd] = ZONE_ROWS[team];
   const [pulsePosition, setPulsePosition] = useState<Position | null>(null);
+  const [confirmingExit, setConfirmingExit] = useState(false);
   const seed = gameSeed(view);
 
   const ownPieces = view.pieces.filter((p) => p.team === team);
@@ -43,9 +45,7 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
     return () => clearTimeout(timer);
   }, [pulsePosition]);
 
-  const handleExit = () => {
-    if (window.confirm('לפרוש מהחיים הפוליטיים?')) onExit();
-  };
+  const handleExit = () => setConfirmingExit(true);
 
   /** A tile can take the next designation only if it's your own piece and still unassigned. */
   const isDesignatable = (actual: Position): boolean => {
@@ -110,6 +110,15 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
         />
       </div>
       <ExitButton onClick={handleExit} />
+      {confirmingExit && (
+        <ExitConfirmDialog
+          onConfirm={() => {
+            setConfirmingExit(false);
+            onExit();
+          }}
+          onCancel={() => setConfirmingExit(false)}
+        />
+      )}
 
       <div className="setup-board-area">
         <BoardGrid
