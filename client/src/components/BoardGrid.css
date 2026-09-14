@@ -677,7 +677,7 @@
      .piece-mask's own numbers — the mask's rendered mouth sits lower than its box math alone
      suggests, since the 1.3225 scale grows it around its own center. The tail (below the bubble)
      points up into that. */
-  top: calc(16% + 3px);
+  top: 16%;
   max-width: 120px;
   width: max-content;
   background: rgba(255, 255, 255, 0.7);
@@ -696,7 +696,7 @@
 
 .board-tease-bubble-right {
   left: 100%;
-  margin-left: 10px; /* 6px base + 4px right nudge */
+  margin-left: 5.5px; /* 6px base - 0.5px left nudge */
   transform-origin: top left;
 }
 
@@ -712,7 +712,7 @@
 
 .board-tease-bubble-left {
   right: 100%;
-  margin-right: 2px; /* 6px base - 4px right nudge */
+  margin-right: 6.5px; /* 6px base + 0.5px left nudge */
   transform-origin: top right;
 }
 
