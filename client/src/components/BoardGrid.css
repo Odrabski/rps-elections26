@@ -648,15 +648,36 @@
   }
 }
 
-/* Ambient taunt bubble (see useOpponentTease) — anchored to .board-piece-wrap (a position:absolute
-   box already spanning the whole figure), roughly at head height, poking out to whichever side
-   has room. Positioned via left/right (not transform), so the scale pop-in below never risks
-   dropping a base transform the way earlier translate-based pop bugs did this session. */
+/* Geometric twin of .board-piece-wrap (same left/bottom/width/transform), so a percentage inside
+   it lands on the same point on the figure that the equivalent percentage does for .piece-mask —
+   e.g. .piece-mask's own `top: -23%` is "the head" in this box's coordinates too. .board-tease-
+   cell can't just reuse .board-piece-wrap directly: it's a grid-placed sibling of .board-cell (see
+   the comment above), not a child of one, so it needs its own copy of the same box math. aspect-
+   ratio 1/1 stands in for .board-piece-wrap's real height (which comes from its portrait image
+   being square) since this box has no image of its own to size it. */
+.board-tease-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  width: 127.5%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Ambient taunt bubble (see useOpponentTease) — positioned in .board-tease-anchor's coordinates
+   (see above), which line up with .piece-mask's own, so this sits at actual head height on the
+   figure instead of guessing from the tile's own bounds (which the figure overflows well past).
+   Poking out to whichever side has room. Positioned via left/right (not transform), so the scale
+   pop-in below never risks dropping a base transform the way earlier translate-based pop bugs did
+   this session. */
 .board-tease-bubble {
   position: absolute;
-  /* Sits just below head height, with its tail (below) pointing up into the mouth — vertically
-     mirrored from a typical "above the head" bubble. */
-  top: calc(2% + 28px);
+  /* Tuned against an actual rendered head (scratch harness + screenshot), not derived purely from
+     .piece-mask's own numbers — the mask's rendered mouth sits lower than its box math alone
+     suggests, since the 1.3225 scale grows it around its own center. The tail (below the bubble)
+     points up into that. */
+  top: 16%;
   max-width: 120px;
   width: max-content;
   background: rgba(255, 255, 255, 0.7);
