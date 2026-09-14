@@ -479,7 +479,12 @@ export function BoardGrid({
             jump = jumps.get(piece.id) ?? null;
           }
 
-          if (tease && piece && piece.id === tease.pieceId) {
+          // Only a piece PieceView actually draws a head on — a revealed trap has none (it's a
+          // marker, not a person) and an unrevealed King wears its own undisguised sprite instead
+          // of the generic "hidden soldier + head" disguise every other piece gets (see
+          // resolvePieceVisual). Anchoring a mouth-height bubble to either would point at nothing.
+          const hasHead = piece && piece.kind !== 'trap' && piece.kind !== 'unassigned' && !(piece.kind === 'king' && !piece.revealed);
+          if (tease && piece && piece.id === tease.pieceId && hasHead) {
             teaseDisplayBox.current = { row: display.row, col: display.col };
           }
 
