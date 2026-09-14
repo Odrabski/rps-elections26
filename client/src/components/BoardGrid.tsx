@@ -390,6 +390,17 @@ export function BoardGrid({
   // reassigned inside the map() callback below and (wrongly, since the callback runs synchronously
   // well before the read at the bottom) narrows it to `null` there regardless of the assignment.
   // A property read (`.current`) isn't subject to that narrowing, so it doesn't need a cast.
+  //
+  // Deliberately *not* useRef, despite this file leaning on it everywhere else for the ordinary
+  // "persist across renders" job (prevActualRef, jumpTimersRef, etc.): TS has special-cased
+  // narrowing support for a `useRef(...)` result's `.current` specifically (to make the common
+  // `if (ref.current) { ref.current.x }` guard idiom work), and that support has the exact same
+  // closure-blindness as the plain-`let` case above — reassigning `.current` inside the map()
+  // callback still doesn't count, so it narrows to `never` at the read site regardless of whether
+  // the value comes straight off the ref or gets copied into a fresh local first. Confirmed by
+  // trying it: swapping this for `useRef` breaks the build with the identical TS2339 error this
+  // comment already describes. An arbitrary object literal typed as `{ current: T | null }` has no
+  // such special-cased narrowing, which is exactly why this works and a real ref doesn't.
   const teaseDisplayBox: { current: { row: number; col: number } | null } = { current: null };
 
   return (
