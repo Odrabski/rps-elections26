@@ -268,7 +268,7 @@
   left: 43.5%;
   width: 48.4%; /* same as the default .piece-mask — no more oversized bobblehead effect */
   --mask-shift-x: -2px;
-  --mask-shift-y: 25px; /* -1px + 2px + 3px + 3px + 2px + 3px + 3px + 10px — successive "lower" nudges */
+  --mask-shift-y: 29px; /* -1px + 2px + 3px + 3px + 2px + 3px + 3px + 10px + 4px — successive "lower" nudges */
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
 }
 
