@@ -256,7 +256,9 @@
 /* The victory pose is a loose full-body stance (flag raised, arm out) rather than the tightly
    cropped bust shot every other body asset uses, so the shared mask's *position* reads wrong on
    it and left is repositioned to the neck opening (which sits left of the container's horizontal
-   center since the raised flag's canvas space pulls the visible figure to the left). Width is the
+   center since the raised flag's canvas space pulls the visible figure to the left). Tried at the
+   plain shared default once — the head floated off this body's own collar instead of sitting on
+   it, since the two arts don't share a collar position the way the default assumes. Width is the
    same as the shared default though — an earlier oversized "bobblehead" treatment here read as too
    big and was dropped, so this head is sized exactly like any other piece's, just relocated onto
    this body's own collar. --mask-shift-x/y are overridden here (rather than left at the shared
