@@ -494,3 +494,162 @@
   --mask-shift-x: -5.409%;
   --mask-shift-y: -14.24%;
 }
+
+/* Per-character corrections for the revealed rock/paper/scissors body (.piece-body-weapon) —
+   its own collar/shoulder framing doesn't match the hidden-disguise body these characters' base
+   rules above were tuned against. Tuned via the head position editor (?dev=heads). Missing:
+   co_bibi, co_goldknopf, co_saar — not yet tuned for this body, still fall through to their
+   hidden-disguise default above. */
+.piece-body-weapon .piece-mask-op_merav {
+  width: 53.236%;
+  --mask-shift-x: -4.345%;
+  --mask-shift-y: -15.635%;
+  --mask-rotate: 4deg;
+}
+
+.piece-body-weapon .piece-mask-op_yoaz {
+  width: 48.399%;
+  --mask-shift-x: -9.22%;
+  --mask-shift-y: -17.74%;
+}
+
+.piece-body-weapon .piece-mask-op_ronen {
+  width: 53.236%;
+  --mask-shift-x: -4.5%;
+  --mask-shift-y: -23.922%;
+}
+
+.piece-body-weapon .piece-mask-op_gilad {
+  width: 48.399%;
+  --mask-shift-x: -9%;
+  --mask-shift-y: -13.74%;
+  --mask-rotate: -10deg;
+}
+
+.piece-body-weapon .piece-mask-op_efrat {
+  width: 58.075%;
+  --mask-shift-x: -2.466%;
+  --mask-shift-y: -10.24%;
+}
+
+.piece-body-weapon .piece-mask-op_keren {
+  width: 53.239%;
+  --mask-shift-x: -10.727%;
+  --mask-shift-y: -8.863%;
+}
+
+.piece-body-weapon .piece-mask-op_bennygantz {
+  width: 50.815%;
+  --mask-shift-x: -7.909%;
+  --mask-shift-y: -21.24%;
+}
+
+.piece-body-weapon .piece-mask-op_tropper {
+  width: 56.685%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -23.159%;
+}
+
+.piece-body-weapon .piece-mask-op_gadi {
+  width: 48.399%;
+  --mask-shift-x: -8.5%;
+  --mask-shift-y: 2.76%;
+}
+
+.piece-body-weapon .piece-mask-op_lazimi {
+  width: 52.269%;
+  --mask-shift-x: -9.19%;
+  --mask-shift-y: -3.091%;
+}
+
+.piece-body-weapon .piece-mask-op_liberman {
+  width: 48.399%;
+  --mask-shift-x: -7.46%;
+  --mask-shift-y: -4.78%;
+  --mask-rotate: 13deg;
+}
+
+.piece-body-weapon .piece-mask-op_yairgolan {
+  width: 53.236%;
+  --mask-shift-x: -6.149%;
+  --mask-shift-y: -3.173%;
+  --mask-rotate: 13deg;
+}
+
+.piece-body-weapon .piece-mask-op_lapid {
+  width: 53.756%;
+  --mask-shift-x: -8.164%;
+  --mask-shift-y: -19.327%;
+}
+
+.piece-body-weapon .piece-mask-op_bennet {
+  width: 48.399%;
+  --mask-shift-x: -8%;
+  --mask-shift-y: -3.24%;
+}
+
+.piece-body-weapon .piece-mask-co_aryederi {
+  width: 55.899%;
+  --mask-shift-x: -11.922%;
+  --mask-shift-y: -21.266%;
+}
+
+.piece-body-weapon .piece-mask-co_smotrich {
+  width: 53.236%;
+  --mask-shift-x: -6%;
+  --mask-shift-y: -14.59%;
+}
+
+.piece-body-weapon .piece-mask-co_miriregev {
+  width: 53.236%;
+  --mask-shift-x: -9.88%;
+  --mask-shift-y: -19.969%;
+}
+
+.piece-body-weapon .piece-mask-co_katz {
+  width: 56.97%;
+  --mask-shift-x: -7.5%;
+  --mask-shift-y: -19.428%;
+}
+
+.piece-body-weapon .piece-mask-co_asher {
+  width: 48.399%;
+  --mask-shift-x: -8%;
+  --mask-shift-y: -12.699%;
+}
+
+.piece-body-weapon .piece-mask-co_levin {
+  width: 55.659%;
+  --mask-shift-x: -12.148%;
+  --mask-shift-y: -15.152%;
+}
+
+.piece-body-weapon .piece-mask-co_taly {
+  width: 52.704%;
+  --mask-shift-x: -11.077%;
+  --mask-shift-y: -7.475%;
+}
+
+.piece-body-weapon .piece-mask-co_bengvir {
+  width: 53.236%;
+  --mask-shift-x: -7.691%;
+  --mask-shift-y: -23.317%;
+}
+
+.piece-body-weapon .piece-mask-co_rottman {
+  width: 53.284%;
+  --mask-shift-x: -11.65%;
+  --mask-shift-y: -14.661%;
+}
+
+.piece-body-weapon .piece-mask-co_karii {
+  width: 53.236%;
+  --mask-shift-x: -5%;
+  --mask-shift-y: -11.863%;
+}
+
+.piece-body-weapon .piece-mask-co_strook {
+  width: 48.399%;
+  --mask-shift-x: -8%;
+  --mask-shift-y: -10.139%;
+}
