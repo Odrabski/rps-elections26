@@ -160,6 +160,14 @@
   max-height: 100%;
 }
 
+/* The victory pose carries a continuous wobble (victoryHeadTilt, PieceView.css) — a small nudge
+   is invisible against that much bigger, constant motion, which made the arrows here look broken
+   when they weren't (confirmed: the position genuinely moves, it's just swallowed by the wobble).
+   Frozen only in this preview; production keeps the animation. */
+.head-editor-preview .piece-mask {
+  animation-play-state: paused !important;
+}
+
 /* Forced ltr regardless of the page's own rtl: this is a directional pad, where a grid's implicit
    column order following the page direction (as everywhere else in this app, deliberately) would
    put the "move right" button on the physical left — confusing for the one control in this tool
