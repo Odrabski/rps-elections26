@@ -272,6 +272,12 @@
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
 }
 
+/* After the opponent wins specifically (their attacker's own pose, not mine — `.piece-mine` is
+   only ever on the viewer's own pieces) — 3px lower than the shared baseline above. */
+.piece-victory-pose:not(.piece-mine) .piece-mask {
+  --mask-shift-y: 32px; /* 29px shared baseline + 3px */
+}
+
 /* Continuous side-to-side tilt for the victory pose head — unlike headNod/headNodReverse (a single
    nudge triggered occasionally on a random tile), this runs for as long as the pose is on screen.
    Same collar-pivot trick as headNod (translateY(65%) rotate() translateY(-65%)): 0%/100% and 50%
