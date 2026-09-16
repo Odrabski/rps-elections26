@@ -292,6 +292,185 @@
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
 }
 
+/* Per-character corrections for the victory-pose flag body — its own collar/framing (a loose
+   full-body stance, not the tightly cropped bust the other overrides above assume) needs its own
+   adjustment per character on top of the shared rule. Same specificity as that shared rule (two
+   classes each), so source order — these coming *after* it — is what makes them win. Tuned via
+   the head position editor (?dev=heads). */
+.piece-victory-pose .piece-mask-co_aryederi {
+  width: 48.399%;
+  --mask-shift-x: 1.04%;
+  --mask-shift-y: 52.913%;
+}
+
+.piece-victory-pose .piece-mask-co_smotrich {
+  width: 48.399%;
+  --mask-shift-x: 6.04%;
+  --mask-shift-y: 46.413%;
+}
+
+.piece-victory-pose .piece-mask-co_miriregev {
+  width: 48.399%;
+  --mask-shift-x: 2.54%;
+  --mask-shift-y: 53.913%;
+}
+
+.piece-victory-pose .piece-mask-co_goldknopf {
+  width: 48.399%;
+  --mask-shift-x: 16.04%;
+  --mask-shift-y: 61.913%;
+  --mask-rotate: 21deg;
+}
+
+.piece-victory-pose .piece-mask-co_bibi {
+  width: 48.399%;
+  --mask-shift-x: 3.54%;
+  --mask-shift-y: 52.913%;
+}
+
+.piece-victory-pose .piece-mask-co_saar {
+  width: 48.399%;
+  --mask-shift-x: 2.04%;
+  --mask-shift-y: 46.413%;
+}
+
+.piece-victory-pose .piece-mask-co_rottman {
+  width: 48.399%;
+  --mask-shift-x: -2.96%;
+  --mask-shift-y: 53.913%;
+}
+
+.piece-victory-pose .piece-mask-co_bengvir {
+  width: 48.399%;
+  --mask-shift-x: 1.54%;
+  --mask-shift-y: 49.913%;
+}
+
+.piece-victory-pose .piece-mask-co_taly {
+  width: 48.399%;
+  --mask-shift-x: -0.96%;
+  --mask-shift-y: 59.913%;
+}
+
+.piece-victory-pose .piece-mask-co_katz {
+  width: 48.399%;
+  --mask-shift-x: 3.04%;
+  --mask-shift-y: 52.913%;
+}
+
+.piece-victory-pose .piece-mask-co_asher {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 46.413%;
+}
+
+.piece-victory-pose .piece-mask-co_levin {
+  width: 49.399%;
+  --mask-shift-x: 4.54%;
+  --mask-shift-y: 58.413%;
+  --mask-rotate: 11deg;
+}
+
+.piece-victory-pose .piece-mask-co_strook {
+  width: 48.399%;
+  --mask-shift-x: 13.04%;
+  --mask-shift-y: 58.413%;
+  --mask-rotate: 24deg;
+}
+
+.piece-victory-pose .piece-mask-co_karii {
+  width: 48.399%;
+  --mask-shift-x: 3.04%;
+  --mask-shift-y: 57.913%;
+}
+
+.piece-victory-pose .piece-mask-op_bennet {
+  width: 48.399%;
+  --mask-shift-x: 8.54%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_lapid {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 46.413%;
+}
+
+.piece-victory-pose .piece-mask-op_yairgolan {
+  width: 48.399%;
+  --mask-shift-x: 8.54%;
+  --mask-shift-y: 50.913%;
+  --mask-rotate: 13deg;
+}
+
+.piece-victory-pose .piece-mask-op_liberman {
+  width: 48.399%;
+  --mask-shift-x: 5.04%;
+  --mask-shift-y: 52.413%;
+  --mask-rotate: 12deg;
+}
+
+.piece-victory-pose .piece-mask-op_lazimi {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 56.913%;
+}
+
+.piece-victory-pose .piece-mask-op_gadi {
+  width: 48.399%;
+  --mask-shift-x: 3.54%;
+  --mask-shift-y: 45.913%;
+}
+
+.piece-victory-pose .piece-mask-op_tropper {
+  width: 48.399%;
+  --mask-shift-x: 11.54%;
+  --mask-shift-y: 48.913%;
+}
+
+.piece-victory-pose .piece-mask-op_bennygantz {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_keren {
+  width: 48.899%;
+  --mask-shift-x: 5.04%;
+  --mask-shift-y: 52.413%;
+}
+
+.piece-victory-pose .piece-mask-op_efrat {
+  width: 48.399%;
+  --mask-shift-x: 10.54%;
+  --mask-shift-y: 59.413%;
+}
+
+.piece-victory-pose .piece-mask-op_gilad {
+  width: 48.399%;
+  --mask-shift-x: 3.04%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_ronen {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_yoaz {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_merav {
+  width: 48.899%;
+  --mask-shift-x: 12.04%;
+  --mask-shift-y: 55.913%;
+  --mask-rotate: 9deg;
+}
+
 /* Continuous side-to-side tilt for the victory pose head — unlike headNod/headNodReverse (a single
    nudge triggered occasionally on a random tile), this runs for as long as the pose is on screen.
    Same collar-pivot trick as headNod (translateY(65%) rotate() translateY(-65%)): 0%/100% and 50%
