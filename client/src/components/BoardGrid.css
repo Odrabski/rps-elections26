@@ -657,7 +657,7 @@
    per product call, since the alternative was covering a different figure entirely. */
 .board-tease-bubble {
   position: absolute;
-  top: 5px;
+  top: 7.5px; /* 5px base + 2.5px down */
   left: 50%;
   transform: translateX(-50%);
   transform-origin: top center;
