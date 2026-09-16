@@ -221,14 +221,102 @@
   text-align: left;
 }
 
-.head-editor-copy {
+.head-editor-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.head-editor-copy,
+.head-editor-save,
+.head-editor-clear {
   padding: 8px 18px;
   border-radius: 8px;
   border: none;
-  background: #6cf;
-  color: #06121a;
   font-weight: 700;
   cursor: pointer;
+}
+
+.head-editor-copy {
+  background: #6cf;
+  color: #06121a;
+}
+
+.head-editor-save {
+  background: #3a5;
+  color: #06120a;
+}
+
+.head-editor-save.saved,
+.head-editor-save:disabled {
+  background: #2a3a30;
+  color: #7a9a85;
+  cursor: default;
+}
+
+.head-editor-clear {
+  background: transparent;
+  border: 1px solid #a44;
+  color: #e88;
+}
+
+.head-editor-saved-panel {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid #333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.head-editor-saved-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.head-editor-saved-panel > p {
+  margin: 0;
+  color: #999;
+  font-size: 0.8rem;
+}
+
+.head-editor-saved-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  max-width: 700px;
+}
+
+.head-editor-saved-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e2130;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  direction: ltr;
+}
+
+.head-editor-saved-list code {
+  color: #ccc;
+}
+
+.head-editor-saved-list button {
+  background: none;
+  border: none;
+  color: #a55;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 0;
 }
 
 .head-editor-note {

@@ -88,6 +88,39 @@ function readCurrentValues(mask: HTMLElement): MaskValues {
 const PREVIEW_WIDTH = 280; // Large and constant across every tab — correctness no longer depends
 // on matching each context's real pixel size now that the shifts are proportional (see PieceView.css).
 
+/** Every fix "saved" this session, keyed by selector so re-saving the same character+family
+ *  replaces its own entry instead of piling up duplicates. Persisted to localStorage — purely a
+ *  per-browser convenience (surviving a reload/navigation away), not shared or synced anywhere;
+ *  this tool never writes PieceView.css itself. */
+const STORAGE_KEY = 'head-editor-saved-fixes';
+
+function loadSavedFixes(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function persistSavedFixes(fixes: Record<string, string>) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(fixes));
+  } catch {
+    // Full/blocked storage — the fixes still live in memory for the rest of this session.
+  }
+}
+
+function downloadText(filename: string, text: string) {
+  const blob = new Blob([text], { type: 'text/css' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function HeadPositionEditor() {
   const [team, setTeam] = useState<Team>('blue');
   const [headId, setHeadId] = useState<string>(HIDDEN_HEAD_POOL.blue[0].replace(/\.\w+$/, ''));
@@ -97,6 +130,7 @@ export function HeadPositionEditor() {
 
   const [values, setValues] = useState<MaskValues | null>(null);
   const maskRef = useRef<HTMLImageElement | null>(null);
+  const [savedFixes, setSavedFixes] = useState<Record<string, string>>(loadSavedFixes);
 
   const pool = HIDDEN_HEAD_POOL[team].map((f) => f.replace(/\.\w+$/, ''));
   const bodyAsset = bodyAssetFor(family, team, hand);
@@ -166,6 +200,31 @@ export function HeadPositionEditor() {
 
   const selector = selectorFor(family, headId, opponentWins);
   const cssBlock = values ? formatCss(selector, values) : '';
+
+  const saveFix = () => {
+    if (!cssBlock) return;
+    setSavedFixes((prev) => {
+      const next = { ...prev, [selector]: cssBlock };
+      persistSavedFixes(next);
+      return next;
+    });
+  };
+  const removeFix = (sel: string) => {
+    setSavedFixes((prev) => {
+      const next = { ...prev };
+      delete next[sel];
+      persistSavedFixes(next);
+      return next;
+    });
+  };
+  const clearFixes = () => {
+    setSavedFixes({});
+    persistSavedFixes({});
+  };
+
+  const savedSelectors = Object.keys(savedFixes);
+  const allFixesCss = savedSelectors.map((sel) => savedFixes[sel]).join('\n\n');
+  const isSaved = selector in savedFixes && savedFixes[selector] === cssBlock;
 
   return (
     <div className="head-editor">
@@ -317,9 +376,19 @@ export function HeadPositionEditor() {
               </div>
 
               <pre className="head-editor-output">{cssBlock}</pre>
-              <button type="button" className="head-editor-copy" onClick={() => copyText(cssBlock)}>
-                העתקת ה-CSS
-              </button>
+              <div className="head-editor-actions">
+                <button type="button" className="head-editor-copy" onClick={() => copyText(cssBlock)}>
+                  העתקת ה-CSS הזה
+                </button>
+                <button
+                  type="button"
+                  className={`head-editor-save${isSaved ? ' saved' : ''}`}
+                  onClick={saveFix}
+                  disabled={isSaved}
+                >
+                  {isSaved ? '✓ נשמר ברשימה' : 'שמירת התיקון הזה לרשימה'}
+                </button>
+              </div>
               {family === 'victory' && (
                 <p className="head-editor-note">
                   אין עדיין חוקים ספציפיים לדמות בתנוחת הניצחון — יש להדביק את זה *אחרי* .piece-victory-pose
@@ -330,6 +399,39 @@ export function HeadPositionEditor() {
           )}
         </main>
       </div>
+
+      {savedSelectors.length > 0 && (
+        <section className="head-editor-saved-panel">
+          <h2>כל התיקונים שנשמרו ({savedSelectors.length})</h2>
+          <p>הדביקו את כל הבלוק הזה ב-PieceView.css בבת אחת — לא צריך להעתיק כל דמות בנפרד.</p>
+          <ul className="head-editor-saved-list">
+            {savedSelectors.map((sel) => (
+              <li key={sel}>
+                <code>{sel}</code>
+                <button type="button" onClick={() => removeFix(sel)} aria-label="הסרה">
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+          <pre className="head-editor-output">{allFixesCss}</pre>
+          <div className="head-editor-actions">
+            <button type="button" className="head-editor-copy" onClick={() => copyText(allFixesCss)}>
+              העתקת הכל
+            </button>
+            <button
+              type="button"
+              className="head-editor-save"
+              onClick={() => downloadText('piece-mask-fixes.css', allFixesCss)}
+            >
+              הורדה כקובץ .css
+            </button>
+            <button type="button" className="head-editor-clear" onClick={clearFixes}>
+              ניקוי הרשימה
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
