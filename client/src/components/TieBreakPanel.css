@@ -27,7 +27,7 @@
      a soft light gradient over the blurred backdrop rather than an opaque tint, plus a bright
      hairline border and a top inner highlight to sell the "pane of glass" edge. Everything else on
      this card (text colors, gold accents) already reads fine over it unchanged. */
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.09));
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
