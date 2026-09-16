@@ -178,60 +178,65 @@
    shared framing. Widths already include the global +10% bump above (i.e. each is its old
    per-portrait width * 1.1). */
 .piece-mask-op_lazimi {
-  width: 59.77%; /* 62.92% * 0.95 */
-  --mask-shift-x: -7.19%; /* was -6px (-2px - 2px - 2px) */
-  --mask-shift-y: -6.591%; /* was -5.5px (5px shared baseline + 8px - 4px - 1px - 1px - 2px - 1px - 2px - 2.5px - 2px - 1px - 2px) */
+  width: 54.769%;
+  --mask-shift-x: -7.19%;
+  --mask-shift-y: -3.091%;
 }
 
 .piece-mask-op_yairgolan {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -5.649%; /* was -4.2px (-1.5px - 0.7px - 2px) */
-  --mask-shift-y: -0.673%; /* was -0.5px (5px shared baseline + 6px - 6px - 1px - 2.5px - 2px) */
+  width: 53.239%;
+  --mask-shift-x: -2.149%;
+  --mask-shift-y: -0.673%;
+  --mask-rotate: 13deg;
 }
 
 .piece-mask-op_lapid {
-  width: 53.76%; /* 58.44% * 0.92 */
-  --mask-shift-x: -2.664%; /* was -2px */
-  --mask-shift-y: -7.327%; /* was -5.5px (5px shared baseline + 4px - 5px - 1px - 2px - 2px - 2.5px - 2px) */
+  width: 53.758%;
+  --mask-shift-x: -4.664%;
+  --mask-shift-y: -9.827%;
 }
 
 .piece-mask-co_goldknopf {
-  width: 50.82%; /* (44% + 5%) * 1.1 */
-  --mask-shift-y: -3.523%; /* was -2.5px (-0.5px shared baseline - 2px (coalition 2px up)) */
+  width: 50.817%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -6.023%;
+  --mask-rotate: 21deg;
 }
 
 .piece-mask-op_liberman {
-  --mask-shift-x: -2.96%; /* was -2px */
-  --mask-shift-y: 2.22%; /* was 1.5px (-0.5px shared baseline + 2px down) */
+  width: 48.399%;
+  --mask-shift-x: -5.96%;
+  --mask-shift-y: 2.22%;
 }
 
 .piece-mask-co_aryederi {
-  width: 55.9%; /* (44% + 5%) * 1.1 * 1.1 */
-  --mask-shift-x: -1.922%; /* was -1.5px */
-  --mask-shift-y: -5.766%; /* was -4.5px (4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up)) */
+  width: 55.899%;
+  --mask-shift-x: -6.922%;
+  --mask-shift-y: -21.266%;
 }
 
 .piece-mask-co_taly {
-  width: 52.704%; /* (44% + 10%) * 1.1 * 1.1 * 0.9 — 10% smaller */
-  --mask-shift-x: -4.077%; /* was -3px (-1px - 2px) */
-  --mask-shift-y: -7.475%; /* was -5.5px (4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) - 1px) */
+  width: 52.704%;
+  --mask-shift-x: -6.077%;
+  --mask-shift-y: -7.475%;
 }
 
 .piece-mask-co_miriregev {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -5.38%; /* was -4px (0px base - 2px - 2px - 2px - 1px + 1px + 2px) */
-  --mask-shift-y: -15.469%; /* was -11.5px (-0.5px base - 2px - 2px (coalition 2px up) - 2px - 3px - 2px) */
+  width: 53.239%;
+  --mask-shift-x: -5.38%;
+  --mask-shift-y: -16.469%;
 }
 
 .piece-mask-co_levin {
-  width: 55.66%; /* 48.4% * 1.15 */
-  --mask-shift-x: -5.148%; /* was -4px (-1px - 2px - 1px) */
-  --mask-shift-y: -9.652%; /* was -7.5px (4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) - 3px) */
+  width: 55.659%;
+  --mask-shift-x: -8.148%;
+  --mask-shift-y: -10.652%;
 }
 
 .piece-mask-co_karii {
-  width: 53.24%; /* 48.4% * 1.1 */
-  --mask-shift-y: -3.363%; /* was -2.5px (-0.5px shared baseline - 2px (coalition 2px up)) */
+  width: 53.239%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -8.363%;
 }
 
 .piece-mask-op_keren {
@@ -241,25 +246,27 @@
 }
 
 .piece-mask-op_ronen {
-  width: 53.24%; /* 48.4% * 1.1 */
-  --mask-shift-y: -1.922%; /* was -1.5px (4px shared baseline - 1px - 2.5px - 2px) */
+  width: 53.239%;
+  --mask-shift-x: -2%;
+  --mask-shift-y: -12.422%;
 }
 
 .piece-mask-co_bengvir {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -2.691%; /* was -2px */
-  --mask-shift-y: -16.817%; /* was -12.5px (5px shared baseline - 4px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 2px - 4px) */
+  width: 53.239%;
+  --mask-shift-x: -2.691%;
+  --mask-shift-y: -18.817%;
 }
 
 .piece-mask-op_bennygantz {
-  width: 50.82%; /* (44% + 5%) * 1.1 */
-  --mask-shift-x: -1.409%; /* was -1px */
+  width: 50.817%;
+  --mask-shift-x: -5.409%;
+  --mask-shift-y: -10.74%;
 }
 
 .piece-mask-op_tropper {
-  width: 56.69%; /* 48.4% * 1.17 — the default leaves the hidden body's own head showing past the
-                    ears on both sides; this covers it */
-  --mask-shift-y: -3.159%; /* was -2.5px */
+  width: 56.688%;
+  --mask-shift-x: 0%;
+  --mask-shift-y: -9.159%;
 }
 
 /* The victory pose is a loose full-body stance (flag raised, arm out) rather than the tightly
@@ -321,14 +328,15 @@
 }
 
 .piece-mask-co_rottman {
-  width: 51.788%; /* (44% + 7%) * 1.1 */
-  --mask-shift-x: -4.15%; /* was -3px (-1px - 2px) */
-  --mask-shift-y: -8.161%; /* was -5.9px (-0.5px shared baseline - 2px (coalition 2px up) - 3.4px) */
+  width: 53.286%;
+  --mask-shift-x: -7.65%;
+  --mask-shift-y: -9.661%;
 }
 
 .piece-mask-op_efrat {
-  width: 58.08%; /* (44% + 20%) * 1.1 */
-  --mask-shift-x: -2.466%; /* was -2px */
+  width: 58.077%;
+  --mask-shift-x: -4.966%;
+  --mask-shift-y: -4.74%;
 }
 
 .piece-mask-op_tibon {
@@ -337,40 +345,68 @@
 }
 
 .piece-mask-op_yoaz {
-  --mask-shift-x: -2.22%; /* was -1.5px */
+  width: 48.399%;
+  --mask-shift-x: -5.72%;
+  --mask-shift-y: -11.74%;
 }
 
 .piece-mask-op_merav {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -1.345%; /* was -1px */
-  --mask-shift-y: -0.135%; /* was -0.1px (5px shared baseline + 0.4px - 1px - 2.5px - 2px) */
+  width: 53.239%;
+  --mask-shift-x: -4.345%;
+  --mask-shift-y: -0.135%;
+  --mask-rotate: 4deg;
+}
+
+.piece-mask-op_bennet {
+  width: 48.399%;
+  --mask-shift-x: -4%;
+  --mask-shift-y: -0.74%;
+}
+
+.piece-mask-op_gadi {
+  width: 48.399%;
+  --mask-shift-x: -4%;
+  --mask-shift-y: -0.74%;
+}
+
+.piece-mask-op_gilad {
+  width: 48.399%;
+  --mask-shift-x: -6%;
+  --mask-shift-y: -3.74%;
 }
 
 .piece-mask-co_smotrich {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-y: -10.09%; /* was -7.5px (5px shared baseline - 1px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 3px - 1px) */
+  width: 53.239%;
+  --mask-shift-x: -2%;
+  --mask-shift-y: -14.09%;
 }
 
 .piece-mask-co_katz {
-  width: 56.97%; /* 53.24% * 1.07 */
-  --mask-shift-y: -9.428%; /* was -7.5px (5px shared baseline - 1px - 1px - 1.5px - 0.5px - 2.5px - 2px - 2px (coalition 2px up) - 2px) */
+  width: 56.97%;
+  --mask-shift-x: -2%;
+  --mask-shift-y: -11.928%;
 }
 
 .piece-mask-co_bibi {
-  width: 55.66%; /* (44% + 5% + 10%) * 1.1 */
-  --mask-shift-x: -2.574%; /* was -2px (-1px - 1px) */
-  --mask-shift-y: -9.652%; /* was -7.5px (5px shared baseline - 1px (global) - 2px - 2.5px - 2px - 2px (coalition 2px up) - 3px) */
+  width: 51.159%;
+  --mask-shift-x: -5.074%;
+  --mask-shift-y: -8.152%;
 }
 
 .piece-mask-co_saar {
-  width: 49.51%; /* 48.4% shared baseline * 1.1 * 0.93 */
-  --mask-shift-y: -5.787%; /* was -4px (-0.5px shared baseline - 1.5px - 2px (coalition 2px up)) */
+  width: 49.509%;
+  --mask-shift-x: -5.5%;
+  --mask-shift-y: -10.787%;
 }
 
 .piece-mask-co_asher {
-  --mask-shift-y: -3.699%; /* was -2.5px (-0.5px shared baseline - 2px (coalition 2px up)) */
+  width: 48.399%;
+  --mask-shift-x: 0%;
+  --mask-shift-y: -9.199%;
 }
 
 .piece-mask-co_strook {
-  --mask-shift-y: -8.139%; /* was -5.5px (-0.5px shared baseline - 2px (coalition 2px up) - 3px) */
+  width: 48.399%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -10.139%;
 }
