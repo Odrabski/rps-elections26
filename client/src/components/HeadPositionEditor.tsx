@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type TouchEvent } from 'react';
 import {
   HIDDEN_BODY_ASSET,
   HIDDEN_HEAD_POOL,
@@ -85,9 +85,6 @@ function readCurrentValues(mask: HTMLElement): MaskValues {
   };
 }
 
-const PREVIEW_WIDTH = 280; // Large and constant across every tab — correctness no longer depends
-// on matching each context's real pixel size now that the shifts are proportional (see PieceView.css).
-
 /** Every fix "saved" this session, keyed by selector so re-saving the same character+family
  *  replaces its own entry instead of piling up duplicates. Persisted to localStorage — purely a
  *  per-browser convenience (surviving a reload/navigation away), not shared or synced anywhere;
@@ -172,6 +169,32 @@ export function HeadPositionEditor() {
     const el = maskRef.current;
     if (el) setValues(readCurrentValues(el));
   };
+
+  // Press-and-hold repeat for the nudge/stepper buttons — an initial delay so a plain tap doesn't
+  // also fire a second move, then a steady repeat for as long as the button stays down. One shared
+  // timer pair is enough since only one of these buttons can ever be held at a time.
+  const holdTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopHold = () => {
+    if (holdTimeout.current) clearTimeout(holdTimeout.current);
+    if (holdInterval.current) clearInterval(holdInterval.current);
+    holdTimeout.current = null;
+    holdInterval.current = null;
+  };
+  const startHold = (fn: () => void) => {
+    fn();
+    holdTimeout.current = setTimeout(() => {
+      holdInterval.current = setInterval(fn, 60);
+    }, 350);
+  };
+  useEffect(() => stopHold, []);
+  const holdHandlers = (fn: () => void) => ({
+    onMouseDown: () => startHold(fn),
+    onMouseUp: stopHold,
+    onMouseLeave: stopHold,
+    onTouchStart: (e: TouchEvent) => { e.preventDefault(); startHold(fn); },
+    onTouchEnd: stopHold,
+  });
 
   const onKeyDown = (e: KeyboardEvent) => {
     const step = e.shiftKey ? 1 : 0.1;
@@ -295,7 +318,7 @@ export function HeadPositionEditor() {
           )}
 
           <div className="head-editor-preview-frame" tabIndex={0} onKeyDown={onKeyDown}>
-            <div className="head-editor-preview" style={{ width: PREVIEW_WIDTH }}>
+            <div className="head-editor-preview">
               <div className={bodyClass}>
                 <img src={`/assets/pieces/${bodyAsset}`} alt="" className="piece-portrait" />
                 <img
@@ -310,17 +333,38 @@ export function HeadPositionEditor() {
           </div>
 
           {values && (
-            <div className="head-editor-controls">
-              <div className="head-editor-nudge-pad">
-                <span />
-                <button type="button" aria-label="up" onClick={() => nudge(0, -0.5)}>↑</button>
-                <span />
-                <button type="button" aria-label="left" onClick={() => nudge(-0.5, 0)}>←</button>
-                <button type="button" aria-label="reset" onClick={resetValues} title="חזרה לערך הנוכחי מה-CSS">⟲</button>
-                <button type="button" aria-label="right" onClick={() => nudge(0.5, 0)}>→</button>
-                <span />
-                <button type="button" aria-label="down" onClick={() => nudge(0, 0.5)}>↓</button>
-                <span />
+            <div className="head-editor-nudge-pad">
+              <span />
+              <button type="button" aria-label="up" {...holdHandlers(() => nudge(0, -0.5))}>↑</button>
+              <span />
+              <button type="button" aria-label="left" {...holdHandlers(() => nudge(-0.5, 0))}>←</button>
+              <button type="button" aria-label="reset" onClick={resetValues} title="חזרה לערך הנוכחי מה-CSS">⟲</button>
+              <button type="button" aria-label="right" {...holdHandlers(() => nudge(0.5, 0))}>→</button>
+              <span />
+              <button type="button" aria-label="down" {...holdHandlers(() => nudge(0, 0.5))}>↓</button>
+              <span />
+            </div>
+          )}
+        </main>
+
+        <aside className="head-editor-right">
+          {values && (
+            <>
+              {/* Save/copy for the *current* selection sit at the very top of this column — no
+                  scrolling needed to reach them, which is the whole point of a running list: save,
+                  pick the next character, save again, all without hunting for the button each time. */}
+              <div className="head-editor-actions">
+                <button
+                  type="button"
+                  className={`head-editor-save${isSaved ? ' saved' : ''}`}
+                  onClick={saveFix}
+                  disabled={isSaved}
+                >
+                  {isSaved ? '✓ נשמר ברשימה' : 'שמירה לרשימה'}
+                </button>
+                <button type="button" className="head-editor-copy" onClick={() => copyText(cssBlock)}>
+                  העתקת זה בלבד
+                </button>
               </div>
 
               <div className="head-editor-fields">
@@ -365,73 +409,59 @@ export function HeadPositionEditor() {
               <div className="head-editor-steppers">
                 <div>
                   width
-                  <button type="button" onClick={() => nudgeWidth(-0.5)}>−</button>
-                  <button type="button" onClick={() => nudgeWidth(0.5)}>+</button>
+                  <button type="button" {...holdHandlers(() => nudgeWidth(-0.5))}>−</button>
+                  <button type="button" {...holdHandlers(() => nudgeWidth(0.5))}>+</button>
                 </div>
                 <div>
                   rotate
-                  <button type="button" onClick={() => nudgeRotate(-1)}>−</button>
-                  <button type="button" onClick={() => nudgeRotate(1)}>+</button>
+                  <button type="button" {...holdHandlers(() => nudgeRotate(-1))}>−</button>
+                  <button type="button" {...holdHandlers(() => nudgeRotate(1))}>+</button>
                 </div>
               </div>
 
               <pre className="head-editor-output">{cssBlock}</pre>
+              {family === 'victory' && (
+                <p className="head-editor-note">
+                  אין עדיין חוקים ספציפיים לדמות בתנוחת הניצחון — יש להדביק את זה *אחרי*
+                  .piece-victory-pose .piece-mask הקיים בקובץ, לא לפניו (אותה ספציפיות — מי שמאוחר
+                  יותר מנצח).
+                </p>
+              )}
+            </>
+          )}
+
+          {savedSelectors.length > 0 && (
+            <section className="head-editor-saved-panel">
+              <h2>נשמרו ({savedSelectors.length})</h2>
+              <ul className="head-editor-saved-list">
+                {savedSelectors.map((sel) => (
+                  <li key={sel}>
+                    <code>{sel}</code>
+                    <button type="button" onClick={() => removeFix(sel)} aria-label="הסרה">
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
               <div className="head-editor-actions">
-                <button type="button" className="head-editor-copy" onClick={() => copyText(cssBlock)}>
-                  העתקת ה-CSS הזה
+                <button type="button" className="head-editor-copy" onClick={() => copyText(allFixesCss)}>
+                  העתקת הכל
                 </button>
                 <button
                   type="button"
-                  className={`head-editor-save${isSaved ? ' saved' : ''}`}
-                  onClick={saveFix}
-                  disabled={isSaved}
+                  className="head-editor-save"
+                  onClick={() => downloadText('piece-mask-fixes.css', allFixesCss)}
                 >
-                  {isSaved ? '✓ נשמר ברשימה' : 'שמירת התיקון הזה לרשימה'}
+                  הורדה כ-.css
+                </button>
+                <button type="button" className="head-editor-clear" onClick={clearFixes}>
+                  ניקוי
                 </button>
               </div>
-              {family === 'victory' && (
-                <p className="head-editor-note">
-                  אין עדיין חוקים ספציפיים לדמות בתנוחת הניצחון — יש להדביק את זה *אחרי* .piece-victory-pose
-                  .piece-mask הקיים בקובץ, לא לפניו (אותה ספציפיות — מי שמאוחר יותר מנצח).
-                </p>
-              )}
-            </div>
+            </section>
           )}
-        </main>
+        </aside>
       </div>
-
-      {savedSelectors.length > 0 && (
-        <section className="head-editor-saved-panel">
-          <h2>כל התיקונים שנשמרו ({savedSelectors.length})</h2>
-          <p>הדביקו את כל הבלוק הזה ב-PieceView.css בבת אחת — לא צריך להעתיק כל דמות בנפרד.</p>
-          <ul className="head-editor-saved-list">
-            {savedSelectors.map((sel) => (
-              <li key={sel}>
-                <code>{sel}</code>
-                <button type="button" onClick={() => removeFix(sel)} aria-label="הסרה">
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
-          <pre className="head-editor-output">{allFixesCss}</pre>
-          <div className="head-editor-actions">
-            <button type="button" className="head-editor-copy" onClick={() => copyText(allFixesCss)}>
-              העתקת הכל
-            </button>
-            <button
-              type="button"
-              className="head-editor-save"
-              onClick={() => downloadText('piece-mask-fixes.css', allFixesCss)}
-            >
-              הורדה כקובץ .css
-            </button>
-            <button type="button" className="head-editor-clear" onClick={clearFixes}>
-              ניקוי הרשימה
-            </button>
-          </div>
-        </section>
-      )}
     </div>
   );
 }
