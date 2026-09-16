@@ -408,3 +408,89 @@
   --mask-shift-x: -3.5%;
   --mask-shift-y: -10.139%;
 }
+
+/* Per-character corrections specifically for the tie-break shrug body (.piece-body-idk) — its
+   collar/shoulder framing doesn't match the hidden-disguise body these characters' base rules
+   above were tuned against, so a handful need their own position here too. Tuned via the head
+   position editor (?dev=heads). */
+.piece-body-idk .piece-mask-co_aryederi {
+  width: 55.899%;
+  --mask-shift-x: -6.922%;
+  --mask-shift-y: -18.266%;
+}
+
+.piece-body-idk .piece-mask-co_smotrich {
+  width: 53.236%;
+  --mask-shift-x: 3%;
+  --mask-shift-y: -10.59%;
+  --mask-rotate: 10deg;
+}
+
+.piece-body-idk .piece-mask-co_miriregev {
+  width: 53.236%;
+  --mask-shift-x: -5.38%;
+  --mask-shift-y: -9.469%;
+}
+
+.piece-body-idk .piece-mask-co_goldknopf {
+  width: 50.815%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -6.023%;
+  --mask-rotate: -2deg;
+}
+
+.piece-body-idk .piece-mask-co_bibi {
+  width: 51.158%;
+  --mask-shift-x: -5.074%;
+  --mask-shift-y: -5.652%;
+}
+
+.piece-body-idk .piece-mask-co_rottman {
+  width: 52.784%;
+  --mask-shift-x: -7.65%;
+  --mask-shift-y: -6.161%;
+}
+
+.piece-body-idk .piece-mask-co_bengvir {
+  width: 53.236%;
+  --mask-shift-x: -2.691%;
+  --mask-shift-y: -14.817%;
+}
+
+.piece-body-idk .piece-mask-co_taly {
+  width: 53.204%;
+  --mask-shift-x: -14.577%;
+  --mask-shift-y: -11.475%;
+  --mask-rotate: -9deg;
+}
+
+.piece-body-idk .piece-mask-co_katz {
+  width: 56.97%;
+  --mask-shift-x: -4.5%;
+  --mask-shift-y: -11.928%;
+}
+
+.piece-body-idk .piece-mask-op_liberman {
+  width: 50.899%;
+  --mask-shift-x: -9.96%;
+  --mask-shift-y: -0.78%;
+  --mask-rotate: 4deg;
+}
+
+.piece-body-idk .piece-mask-op_lazimi {
+  width: 51.769%;
+  --mask-shift-x: -7.19%;
+  --mask-shift-y: -3.091%;
+}
+
+.piece-body-idk .piece-mask-op_tropper {
+  width: 56.685%;
+  --mask-shift-x: 0%;
+  --mask-shift-y: -12.659%;
+}
+
+.piece-body-idk .piece-mask-op_bennygantz {
+  width: 50.815%;
+  --mask-shift-x: -5.409%;
+  --mask-shift-y: -14.24%;
+}

@@ -39,15 +39,20 @@ function bodyAssetFor(family: BodyFamily, team: Team, hand: RPSHand): string {
 }
 
 /** The exact selector the generated CSS block should target for this family — matching how
- * PieceView.css is actually structured (see the `piece-body-*` classes added alongside this tool
- * and the pre-existing `.piece-victory-pose .piece-mask` rule). One pose regardless of whose
- * attacker it is — the flag body/color only ever depends on the attacker's own team
- * (VICTORY_POSE_ASSET is keyed by team, not by viewer), so there's nothing to branch on here
- * (a previous mine-vs-opponent split existed briefly and was removed — see PieceView.css). */
+ * PieceView.css is actually structured. Always a *descendant* selector (a space), never a
+ * compound one (`.a.b`): `piece-body-weapon`/`piece-body-idk`/`piece-victory-pose` all land on
+ * the outer .piece-view wrapper (see PieceView.tsx), while `piece-mask-<id>` is on the .piece-mask
+ * child — a compound selector would require one element to carry both classes at once, which
+ * never happens, and would silently never match anything (caught live: an earlier version of this
+ * function generated exactly that compound form, and every rule it produced was dead on arrival).
+ * One pose regardless of whose attacker it is for victory specifically — the flag body/color only
+ * ever depends on the attacker's own team (VICTORY_POSE_ASSET is keyed by team, not by viewer), so
+ * there's nothing to branch on there (a previous mine-vs-opponent split existed briefly and was
+ * removed — see PieceView.css). */
 function selectorFor(family: BodyFamily, headId: string): string {
   if (family === 'hidden') return `.piece-mask-${headId}`;
-  if (family === 'weapon') return `.piece-mask-${headId}.piece-body-weapon`;
-  if (family === 'idk') return `.piece-mask-${headId}.piece-body-idk`;
+  if (family === 'weapon') return `.piece-body-weapon .piece-mask-${headId}`;
+  if (family === 'idk') return `.piece-body-idk .piece-mask-${headId}`;
   // Victory pose has no per-character selector today — .piece-victory-pose .piece-mask is one
   // shared rule for every character. Same specificity as this new one (two classes each), so
   // pasting it *after* the existing rule in the file is what makes it win.
