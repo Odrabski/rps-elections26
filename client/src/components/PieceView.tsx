@@ -56,7 +56,7 @@ function boardSrcSet(asset: string): string {
 export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed }: PieceViewProps) {
   const revealedTrap = Boolean(revealed) && piece.kind === 'trap';
   const revealedSoldier = Boolean(revealed) && piece.kind === 'soldier' && Boolean(piece.hand);
-  const { asset, maskAsset, maskId, crown, name } = victoryPose
+  const { asset, maskAsset, maskId, bodyFamily, crown, name } = victoryPose
     ? resolveVictoryPoseVisual(piece, seed)
     : revealedTrap
       ? resolveTrapVictoryVisual(piece)
@@ -80,6 +80,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
         isMine && piece.kind === 'unassigned' ? 'piece-unassigned-dim' : '',
         victoryPose ? 'piece-victory-pose' : '',
         revealedTrap || revealedSoldier ? 'piece-revealed-tilt' : '',
+        bodyFamily ? `piece-body-${bodyFamily}` : '',
       ]
         .filter(Boolean)
         .join(' ')}

@@ -34,9 +34,12 @@ const HANDS: RPSHand[] = ['rock', 'paper', 'scissors'];
  * portrait layered on. The back-view ones face away and carry their own back-of-head, which the
  * mask then has to cover — it worked, but a figure leaning into frame should be facing you.
  */
-function randomBody(team: Team): string {
-  if (Math.random() < 0.4) return HIDDEN_BODY_ASSET[team];
-  return SOLDIER_HAND_ASSET[team][HANDS[Math.floor(Math.random() * HANDS.length)]];
+function randomBody(team: Team): { asset: string; bodyFamily: 'hidden' | 'weapon' } {
+  if (Math.random() < 0.4) return { asset: HIDDEN_BODY_ASSET[team], bodyFamily: 'hidden' };
+  return {
+    asset: SOLDIER_HAND_ASSET[team][HANDS[Math.floor(Math.random() * HANDS.length)]],
+    bodyFamily: 'weapon',
+  };
 }
 
 interface Peeker {
@@ -45,6 +48,7 @@ interface Peeker {
   key: number;
   head: string;
   body: string;
+  bodyFamily: 'hidden' | 'weapon';
   team: Team;
   side: Side;
   /** Where along the edge they arrive: down the screen for the sides, across it for the bottom. */
@@ -55,10 +59,12 @@ function randomPeeker(key: number): Peeker {
   const team: Team = Math.random() < 0.5 ? 'blue' : 'red';
   const pool = HIDDEN_HEAD_POOL[team];
   const side = SIDES[Math.floor(Math.random() * SIDES.length)];
+  const { asset: body, bodyFamily } = randomBody(team);
   return {
     key,
     head: pool[Math.floor(Math.random() * pool.length)],
-    body: randomBody(team),
+    body,
+    bodyFamily,
     team,
     side,
     // Only the middle arrival needs placing: the corner ones hug their corner. Kept off the very
@@ -109,7 +115,7 @@ export function MenuPeekers() {
       {/* The rise lives on its own element so the tilt can stay on the parent: a keyframe that
           sets `transform` replaces the whole value, and would drop the rotation on frame one. */}
       <div className="menu-peeker-rise">
-        <div className="piece-view menu-peeker-figure">
+        <div className={`piece-view menu-peeker-figure piece-body-${peeker.bodyFamily}`}>
           <img src={`/assets/pieces/${peeker.body}`} alt="" className="piece-portrait" />
           <img src={`/assets/pieces/${peeker.head}`} alt="" className={`piece-mask piece-mask-${headId}`} />
         </div>
@@ -138,10 +144,12 @@ export function LogoPeeker() {
     const tick = () => {
       const team: Team = Math.random() < 0.5 ? 'blue' : 'red';
       const pool = HIDDEN_HEAD_POOL[team];
+      const { asset: body, bodyFamily } = randomBody(team);
       setPeeker({
         key: ++n,
         head: pool[Math.floor(Math.random() * pool.length)],
-        body: randomBody(team),
+        body,
+        bodyFamily,
         team,
         side: 'bottom',
         // Across the middle of the logo, skipping dead centre where the crown sits. Kept well off
@@ -165,7 +173,7 @@ export function LogoPeeker() {
   return (
     <div className="logo-peeker" style={{ left: `${peeker.along}%` }} aria-hidden="true">
       <div key={peeker.key} className="logo-peeker-rise">
-        <div className="piece-view menu-peeker-figure">
+        <div className={`piece-view menu-peeker-figure piece-body-${peeker.bodyFamily}`}>
           <img src={`/assets/pieces/${peeker.body}`} alt="" className="piece-portrait" />
           <img src={`/assets/pieces/${peeker.head}`} alt="" className={`piece-mask piece-mask-${headId}`} />
         </div>

@@ -256,8 +256,10 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
 }
 
 function FightFigure({ visual, tiltHead }: { visual: FightVisual; tiltHead?: boolean }) {
+  // Always the front-facing weapon body — resolveFightVisual only ever runs for an actual battle,
+  // which always has a known hand (see its own doc comment).
   return (
-    <div className="piece-view">
+    <div className="piece-view piece-body-weapon">
       <img src={visual.bodyAsset} alt="" className="piece-portrait" draggable={false} />
       <img
         src={visual.headAsset}

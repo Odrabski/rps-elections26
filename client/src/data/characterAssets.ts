@@ -177,12 +177,24 @@ export function resolveFightVisual(piece: ClientPieceView, seed: string): FightV
   };
 }
 
+/**
+ * Which body art `asset` is, grouped by collar/neckline framing rather than by exact file — a
+ * head positioned correctly on one doesn't necessarily sit right on another (see `piece-body-*`
+ * classes in PieceView.tsx and the per-character `.piece-mask-<id>.piece-body-*` overrides they
+ * enable in PieceView.css). The victory-pose flag body is deliberately not one of these: it
+ * already has its own dedicated override (`.piece-victory-pose .piece-mask`), so resolvers that
+ * return it leave this field unset rather than growing a fourth case here.
+ */
+export type BodyFamily = 'hidden' | 'weapon';
+
 export interface PieceVisual {
   asset: string;
   /** A head layered over `asset`'s neckline — only set for unrevealed pieces. */
   maskAsset?: string;
   /** The head portrait's filename stem (e.g. "op_lazimi") — lets CSS target per-portrait sizing. */
   maskId?: string;
+  /** Which body-art family `asset` belongs to — see `BodyFamily`. Unset for the victory pose. */
+  bodyFamily?: BodyFamily;
   /** Draw the crown over the head. Only a King, and only once the match has revealed it. */
   crown?: boolean;
   name: string;
@@ -211,6 +223,7 @@ export function resolvePieceVisual(piece: ClientPieceView, viewerTeam: Team, see
       asset: soldierHandAsset(piece.team, piece.hand),
       maskAsset: head.asset,
       maskId: head.id,
+      bodyFamily: 'weapon',
       name: 'חייל',
     };
   }
@@ -225,6 +238,7 @@ export function resolvePieceVisual(piece: ClientPieceView, viewerTeam: Team, see
         asset: `/assets/pieces/${HIDDEN_BODY_ASSET[piece.team]}`,
         maskAsset: head.asset,
         maskId: head.id,
+        bodyFamily: 'hidden',
         crown: true,
         name: KING_LABEL,
       };
@@ -242,6 +256,7 @@ export function resolvePieceVisual(piece: ClientPieceView, viewerTeam: Team, see
     asset: `/assets/pieces/${HIDDEN_BODY_ASSET[piece.team]}`,
     maskAsset: head.asset,
     maskId: head.id,
+    bodyFamily: 'hidden',
     name: '',
   };
 }
@@ -271,6 +286,7 @@ export function resolveRevealedSoldierVisual(piece: ClientPieceView, seed: strin
     asset: soldierHandAsset(piece.team, piece.hand as RPSHand),
     maskAsset: head.asset,
     maskId: head.id,
+    bodyFamily: 'weapon',
     name: 'חייל',
   };
 }
@@ -285,6 +301,7 @@ export function resolveTrapVictoryVisual(piece: ClientPieceView): PieceVisual {
     asset: `/assets/pieces/${HIDDEN_BODY_ASSET[piece.team]}`,
     maskAsset: `/assets/pieces/${TRAP_HEAD_ASSET}`,
     maskId: 'traphead',
+    bodyFamily: 'hidden',
     name: 'מלכודת',
   };
 }
