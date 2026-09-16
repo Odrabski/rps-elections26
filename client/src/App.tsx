@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useGameSocket } from './hooks/useGameSocket';
+import { HeadPositionEditor } from './components/HeadPositionEditor';
 import { HomeScreen } from './components/HomeScreen';
 import { SetupScreen } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
@@ -21,7 +22,18 @@ import {
 import { APP_VERSION } from './version';
 import './App.css';
 
+// Dev-only head position editor, reached at ?dev=heads — same idea as HomeScreen's ?room= deep
+// link. Entirely inert for everyone else, so it's safe to ship rather than gate behind a build flag.
+const isHeadEditorRoute = () => new URLSearchParams(window.location.search).get('dev') === 'heads';
+
 export default function App() {
+  // A plain top-level branch, not a conditional return inside GameApp: that would call hooks
+  // conditionally depending on the URL, which the editor route never needs any of.
+  if (isHeadEditorRoute()) return <HeadPositionEditor />;
+  return <GameApp />;
+}
+
+function GameApp() {
   const [codeCopied, setCodeCopied] = useState(false);
   // Mobile browsers (Android Chrome especially) routinely discard a backgrounded tab under
   // memory pressure and reload it fresh from scratch the moment it's foregrounded again — with

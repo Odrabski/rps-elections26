@@ -1,0 +1,239 @@
+/* Dev-only tool — not part of the game's own visual language, so it borrows nothing from
+   theme.ts and just uses a plain, legible dark UI instead. */
+.head-editor {
+  min-height: 100vh;
+  background: #14161f;
+  color: #eee;
+  font-family: system-ui, sans-serif;
+  padding: 16px 20px 60px;
+}
+
+.head-editor-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+}
+
+.head-editor-header p {
+  margin: 0 0 16px;
+  color: #999;
+  font-size: 0.85rem;
+}
+
+.head-editor-body {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.head-editor-sidebar {
+  flex: 0 0 260px;
+}
+
+.head-editor-team-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.head-editor-team-toggle button,
+.head-editor-tabs button,
+.head-editor-hand-row button {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #1e2130;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.head-editor-team-toggle button.active,
+.head-editor-tabs button.active,
+.head-editor-hand-row button.active {
+  background: #3a5;
+  border-color: #3a5;
+  color: #fff;
+}
+
+.head-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.head-editor-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #1e2130;
+  cursor: pointer;
+}
+
+.head-editor-thumb.active {
+  border-color: #6cf;
+  background: #23304a;
+}
+
+.head-editor-thumb img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.head-editor-thumb span {
+  font-size: 0.55rem;
+  color: #999;
+  word-break: break-all;
+  text-align: center;
+}
+
+.head-editor-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.head-editor-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.head-editor-hand-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  max-width: 360px;
+}
+
+.head-editor-preview-frame {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+  background: repeating-conic-gradient(#20222e 0% 25%, #1a1c26 0% 50%) 0 0 / 24px 24px;
+  border-radius: 12px;
+  outline: none;
+}
+
+.head-editor-preview-frame:focus-visible {
+  box-shadow: 0 0 0 2px #6cf;
+}
+
+.head-editor-preview {
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+.head-editor-controls {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Forced ltr regardless of the page's own rtl: this is a directional pad, where a grid's implicit
+   column order following the page direction (as everywhere else in this app, deliberately) would
+   put the "move right" button on the physical left — confusing for the one control in this tool
+   where physical direction *is* the whole point. */
+.head-editor-nudge-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+  direction: ltr;
+}
+
+.head-editor-nudge-pad button {
+  border-radius: 8px;
+  border: 1px solid #333;
+  background: #1e2130;
+  color: #eee;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.head-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.head-editor-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: #999;
+}
+
+.head-editor-fields input {
+  background: #1e2130;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #eee;
+  padding: 6px;
+  font-size: 0.85rem;
+}
+
+.head-editor-steppers {
+  display: flex;
+  gap: 24px;
+  font-size: 0.8rem;
+  color: #999;
+}
+
+.head-editor-steppers div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.head-editor-steppers button {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #1e2130;
+  color: #eee;
+  cursor: pointer;
+}
+
+.head-editor-output {
+  width: 100%;
+  max-width: 520px;
+  background: #0c0d13;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  direction: ltr;
+  text-align: left;
+}
+
+.head-editor-copy {
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #6cf;
+  color: #06121a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.head-editor-note {
+  max-width: 520px;
+  font-size: 0.75rem;
+  color: #d9a441;
+  text-align: center;
+}
