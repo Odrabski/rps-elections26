@@ -279,6 +279,10 @@
    big and was dropped, so this head is sized exactly like any other piece's, just relocated onto
    this body's own collar. --mask-shift-x/y are overridden here (rather than left at the shared
    defaults) for that same relocation, not for the size. */
+/* One pose regardless of whose attacker it is: the flag body/color only ever depends on the
+   attacker's own team (VICTORY_POSE_ASSET is keyed by team, not by viewer), so "mine" vs "the
+   opponent's" has no bearing on where the head sits — a previous per-viewer split here was based
+   on that not being true and has been removed. */
 .piece-victory-pose .piece-mask {
   top: -26%;
   left: 43.5%;
@@ -286,12 +290,6 @@
   --mask-shift-x: -2.96%; /* was -2px */
   --mask-shift-y: 42.913%; /* was 29px (-1px + 2px + 3px + 3px + 2px + 3px + 3px + 10px + 4px — successive "lower" nudges) */
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
-}
-
-/* After the opponent wins specifically (their attacker's own pose, not mine — `.piece-mine` is
-   only ever on the viewer's own pieces) — 3px lower than the shared baseline above. */
-.piece-victory-pose:not(.piece-mine) .piece-mask {
-  --mask-shift-y: 44.393%; /* was 30px (29px shared baseline + 3px - 2px) */
 }
 
 /* Continuous side-to-side tilt for the victory pose head — unlike headNod/headNodReverse (a single

@@ -40,17 +40,18 @@ function bodyAssetFor(family: BodyFamily, team: Team, hand: RPSHand): string {
 
 /** The exact selector the generated CSS block should target for this family — matching how
  * PieceView.css is actually structured (see the `piece-body-*` classes added alongside this tool
- * and the pre-existing `.piece-victory-pose .piece-mask` rule). */
-function selectorFor(family: BodyFamily, headId: string, opponentWins: boolean): string {
+ * and the pre-existing `.piece-victory-pose .piece-mask` rule). One pose regardless of whose
+ * attacker it is — the flag body/color only ever depends on the attacker's own team
+ * (VICTORY_POSE_ASSET is keyed by team, not by viewer), so there's nothing to branch on here
+ * (a previous mine-vs-opponent split existed briefly and was removed — see PieceView.css). */
+function selectorFor(family: BodyFamily, headId: string): string {
   if (family === 'hidden') return `.piece-mask-${headId}`;
   if (family === 'weapon') return `.piece-mask-${headId}.piece-body-weapon`;
   if (family === 'idk') return `.piece-mask-${headId}.piece-body-idk`;
   // Victory pose has no per-character selector today — .piece-victory-pose .piece-mask is one
   // shared rule for every character. Same specificity as this new one (two classes each), so
   // pasting it *after* the existing rule in the file is what makes it win.
-  return opponentWins
-    ? `.piece-victory-pose:not(.piece-mine) .piece-mask-${headId}`
-    : `.piece-victory-pose .piece-mask-${headId}`;
+  return `.piece-victory-pose .piece-mask-${headId}`;
 }
 
 function formatCss(selector: string, v: MaskValues): string {
@@ -123,7 +124,6 @@ export function HeadPositionEditor() {
   const [headId, setHeadId] = useState<string>(HIDDEN_HEAD_POOL.blue[0].replace(/\.\w+$/, ''));
   const [family, setFamily] = useState<BodyFamily>('hidden');
   const [hand, setHand] = useState<RPSHand>('rock');
-  const [opponentWins, setOpponentWins] = useState(false);
 
   const [values, setValues] = useState<MaskValues | null>(null);
   const maskRef = useRef<HTMLImageElement | null>(null);
@@ -144,7 +144,7 @@ export function HeadPositionEditor() {
     if (!el) return;
     setValues(readCurrentValues(el));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, team, headId, family, hand, opponentWins]);
+  }, [values, team, headId, family, hand]);
 
   const select = <T,>(setter: (v: T) => void) => (v: T) => {
     setter(v);
@@ -154,7 +154,6 @@ export function HeadPositionEditor() {
   const selectHeadId = select(setHeadId);
   const selectFamily = select(setFamily);
   const selectHand = select(setHand);
-  const selectOpponentWins = select(setOpponentWins);
 
   const nudge = (dx: number, dy: number) => {
     setValues((v) => (v ? { ...v, shiftX: round(v.shiftX + dx), shiftY: round(v.shiftY + dy) } : v));
@@ -218,10 +217,9 @@ export function HeadPositionEditor() {
       } as CSSProperties)
     : undefined;
 
-  const bodyClass =
-    family === 'victory' ? `piece-view piece-victory-pose${opponentWins ? '' : ' piece-mine'}` : `piece-view piece-body-${family}`;
+  const bodyClass = family === 'victory' ? 'piece-view piece-victory-pose' : `piece-view piece-body-${family}`;
 
-  const selector = selectorFor(family, headId, opponentWins);
+  const selector = selectorFor(family, headId);
   const cssBlock = values ? formatCss(selector, values) : '';
 
   const saveFix = () => {
@@ -303,17 +301,6 @@ export function HeadPositionEditor() {
                   {h}
                 </button>
               ))}
-            </div>
-          )}
-
-          {family === 'victory' && (
-            <div className="head-editor-hand-row">
-              <button type="button" className={!opponentWins ? 'active' : ''} onClick={() => selectOpponentWins(false)}>
-                אני מנצח/ת
-              </button>
-              <button type="button" className={opponentWins ? 'active' : ''} onClick={() => selectOpponentWins(true)}>
-                היריב מנצח
-              </button>
             </div>
           )}
 
