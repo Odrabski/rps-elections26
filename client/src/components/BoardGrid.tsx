@@ -638,10 +638,8 @@ export function BoardGrid({
             className="board-tease-cell"
             style={{ gridRow: teaseDisplayBox.current.row + 1, gridColumn: teaseDisplayBox.current.col + 1 }}
           >
-            <div className="board-tease-anchor">
-              <div className={`board-tease-bubble ${teaseDisplayBox.current.col <= 1 ? 'board-tease-bubble-left' : 'board-tease-bubble-right'}`}>
-                {tease.text}
-              </div>
+            <div className="board-tease-bubble">
+              {tease.text}
             </div>
           </div>
         )}
