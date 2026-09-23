@@ -11,10 +11,9 @@ export const TIE_BREAK_SECONDS = 10;
 // an animation the board is locked (not yet interactive) for anyway.
 export const INTRO_START_DELAY_MS = 300; // beat before the viewer's own rows start moving in —
 // the opponent's side is already in place from the very first frame, same as before this existed
-// At least 5s of actual marching, not just "an animation that happens to run this long" — matches
-// BoardGrid.css's pieceIntroSlide duration, and its wobble keyframes' own 0.3s cycle × 18
-// iterations (see there), chosen to land on this same total rather than an arbitrary shorter one.
-export const INTRO_WAVE_MS = 5400;
+// 3s of actual marching — matches BoardGrid.css's pieceIntroSlide duration, and its wobble
+// keyframes' own 0.3s cycle × 10 iterations (see there), chosen to land on this same total.
+export const INTRO_WAVE_MS = 3000;
 export const SETUP_INTRO_MS = INTRO_START_DELAY_MS + INTRO_WAVE_MS;
 
 // The client's collision cinematic (FightSequence: intro countdown → standoff → clash → cloud →

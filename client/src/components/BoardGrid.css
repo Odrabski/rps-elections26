@@ -360,11 +360,10 @@
   transform: translateY(var(--intro-from-y));
 }
 
-/* 5.4s (shared/src/constants.ts's INTRO_WAVE_MS — at least 5s of actual marching, not a quick
-   pop-in) — a single slow approach, not a repeating cycle: the piece only ever needs to cross this
-   distance once. */
+/* 3s (shared/src/constants.ts's INTRO_WAVE_MS) — a single slow approach, not a repeating cycle:
+   the piece only ever needs to cross this distance once. */
 .piece-intro-entering {
-  animation: pieceIntroSlide 5.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: pieceIntroSlide 3s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
 @keyframes pieceIntroSlide {
@@ -381,19 +380,19 @@
    independently, out of phase with the body (peaking in the *opposite* direction at each matching
    step) rather than in lockstep, which is what actually reads as a marching gait instead of the
    whole figure swaying as one rigid unit. Unlike the slide above, this genuinely is a repeating
-   cycle — one "step" is 0.3s, and 18 of them (animation-iteration-count, a plain unitless number
-   here rather than `infinite`) covers the same 5.4s the slide takes, so the last step lands right
+   cycle — one "step" is 0.3s, and 10 of them (animation-iteration-count, a plain unitless number
+   here rather than `infinite`) covers the same 3s the slide takes, so the last step lands right
    as the piece reaches its resting tile. A *fixed* count matters, not just "roughly the same
    duration": .piece-intro-entering never comes off once a piece has arrived (forwards holds the
    slide's own resting position, and the class simply stays applied afterward — see BoardGrid.tsx),
    so `infinite` here would leave every settled piece wobbling forever instead of coming to rest.
-   Each cycle already starts and ends at 0deg/the plain resting mask transform, so the 18th
+   Each cycle already starts and ends at 0deg/the plain resting mask transform, so the 10th
    iteration's own end is indistinguishable from actually stopping — no `forwards` needed. Same
    composed-transform convention .piece-mask's other animations already use (headNod above): every
    step restates the *whole* transform, since a keyframe that sets `transform` replaces the base
    rule's value outright rather than layering onto it. */
 .piece-intro-entering .piece-view {
-  animation: introBodyWobble 0.3s ease-in-out 18;
+  animation: introBodyWobble 0.3s ease-in-out 10;
 }
 
 @keyframes introBodyWobble {
@@ -410,7 +409,7 @@
 }
 
 .piece-intro-entering .piece-mask {
-  animation: introHeadWobble 0.3s ease-in-out 18;
+  animation: introHeadWobble 0.3s ease-in-out 10;
 }
 
 @keyframes introHeadWobble {
