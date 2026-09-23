@@ -140,6 +140,10 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
             numberWeight={500}
             numberSize="2.4rem"
             fallbackLabel={String(SETUP_SECONDS)}
+            // Just a number, not a word like GameBoard's "FIGHT" — it should look exactly like the
+            // real countdown digit it turns into, not a shrunken placeholder (CountdownRing's
+            // default fallbackScale is sized for that longer word).
+            fallbackScale={1}
           />
         }
         />
