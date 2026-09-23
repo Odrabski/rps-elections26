@@ -9,12 +9,15 @@
 # known to drop the tab under memory pressure.
 #
 # 320 rather than something smaller: measured across real viewports, the largest a figure is ever
-# painted is 295 device px on a phone (DPR 3) and 369 on a desktop (DPR 2). PieceView ships both
-# sizes in a srcset with an accurate `sizes`, so phones take these and desktops keep the originals
-# — the memory win lands where memory is actually scarce, at no cost to the big screens.
+# painted is 295 device px on a phone (DPR 3) and 369 on a desktop (DPR 2). PieceView, TieFighter,
+# the menu peekers, and the fight cinematic's own figures (client/src/utils/pieceSrcset.ts) all
+# ship both sizes in a srcset with an accurate `sizes`, so phones take these and desktops keep the
+# originals — the memory win lands where memory is actually scarce, at no cost to the big screens.
 #
-# The originals stay exactly as they are: the fight cinematic and the menu peekers draw the same
-# characters at 216-238 CSS px and genuinely need them.
+# The two elements that stay on the plain original outright aren't character portraits at all:
+# the countdown screen's standalone VS heads (fight-comic-head, 260 CSS px) and the clash cloud
+# graphic (fight-cloud, 238 CSS px) — both genuinely need it, and neither goes through the shared
+# srcset helper.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

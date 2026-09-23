@@ -3,6 +3,7 @@ import { TIE_BREAK_SECONDS } from 'shared';
 import type { ClientPieceView, ClientTieBreakView, RPSHand, Team } from 'shared';
 import { CountdownRing } from './CountdownRing';
 import { resolveFightVisual, soldierHandAsset, soldierIdkAsset, type BodyFamily } from '../data/characterAssets';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play } from '../utils/sfx';
 import './TieBreakPanel.css';
 import './PieceView.css';
@@ -138,6 +139,10 @@ interface TieFighterProps {
   headId: string;
 }
 
+// .tiebreak-fighter's own rendered width (TieBreakPanel.css) — well inside the 320px srcset
+// copy's useful range at any ordinary DPR, so there's no reason this pulls the full 512px source.
+const TIE_FIGHTER_SIZES = '112px';
+
 export function TieFighter({ bodyAsset, bodyFamily, headAsset, headId }: TieFighterProps) {
   // A separate sizing wrapper, not a second class on .piece-view itself — same pattern
   // FightSequence's FightFigure uses. .piece-view's own `width: 100%` (PieceView.css) needs a
@@ -148,8 +153,22 @@ export function TieFighter({ bodyAsset, bodyFamily, headAsset, headId }: TieFigh
   return (
     <div className="tiebreak-fighter">
       <div className={`piece-view piece-body-${bodyFamily}`}>
-        <img src={bodyAsset} alt="" className="piece-portrait" draggable={false} />
-        <img src={headAsset} alt="" className={`piece-mask piece-mask-${headId}`} draggable={false} />
+        <img
+          src={bodyAsset}
+          srcSet={pieceSrcSet(bodyAsset)}
+          sizes={TIE_FIGHTER_SIZES}
+          alt=""
+          className="piece-portrait"
+          draggable={false}
+        />
+        <img
+          src={headAsset}
+          srcSet={pieceSrcSet(headAsset)}
+          sizes={TIE_FIGHTER_SIZES}
+          alt=""
+          className={`piece-mask piece-mask-${headId}`}
+          draggable={false}
+        />
       </div>
     </div>
   );

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { RPSHand, Team } from 'shared';
 import { HIDDEN_BODY_ASSET, HIDDEN_HEAD_POOL, SOLDIER_HAND_ASSET } from 'shared';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import './MenuPeekers.css';
+
+// Match each peeker's own CSS width (MenuPeekers.css) — both are well inside the 320px srcset
+// copy's useful range, so there's no reason either pulls the full 512px source.
+const PEEKER_SIZES = '132px';
+const LOGO_PEEKER_SIZES = '96px';
 
 /** How long one of them is on screen, in and out included. */
 const VISIBLE_MS = 2000;
@@ -116,8 +122,20 @@ export function MenuPeekers() {
           sets `transform` replaces the whole value, and would drop the rotation on frame one. */}
       <div className="menu-peeker-rise">
         <div className={`piece-view menu-peeker-figure piece-body-${peeker.bodyFamily}`}>
-          <img src={`/assets/pieces/${peeker.body}`} alt="" className="piece-portrait" />
-          <img src={`/assets/pieces/${peeker.head}`} alt="" className={`piece-mask piece-mask-${headId}`} />
+          <img
+            src={`/assets/pieces/${peeker.body}`}
+            srcSet={pieceSrcSet(`/assets/pieces/${peeker.body}`)}
+            sizes={PEEKER_SIZES}
+            alt=""
+            className="piece-portrait"
+          />
+          <img
+            src={`/assets/pieces/${peeker.head}`}
+            srcSet={pieceSrcSet(`/assets/pieces/${peeker.head}`)}
+            sizes={PEEKER_SIZES}
+            alt=""
+            className={`piece-mask piece-mask-${headId}`}
+          />
         </div>
       </div>
     </div>
@@ -174,8 +192,20 @@ export function LogoPeeker() {
     <div className="logo-peeker" style={{ left: `${peeker.along}%` }} aria-hidden="true">
       <div key={peeker.key} className="logo-peeker-rise">
         <div className={`piece-view menu-peeker-figure piece-body-${peeker.bodyFamily}`}>
-          <img src={`/assets/pieces/${peeker.body}`} alt="" className="piece-portrait" />
-          <img src={`/assets/pieces/${peeker.head}`} alt="" className={`piece-mask piece-mask-${headId}`} />
+          <img
+            src={`/assets/pieces/${peeker.body}`}
+            srcSet={pieceSrcSet(`/assets/pieces/${peeker.body}`)}
+            sizes={LOGO_PEEKER_SIZES}
+            alt=""
+            className="piece-portrait"
+          />
+          <img
+            src={`/assets/pieces/${peeker.head}`}
+            srcSet={pieceSrcSet(`/assets/pieces/${peeker.head}`)}
+            sizes={LOGO_PEEKER_SIZES}
+            alt=""
+            className={`piece-mask piece-mask-${headId}`}
+          />
         </div>
       </div>
     </div>

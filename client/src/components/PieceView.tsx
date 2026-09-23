@@ -5,6 +5,7 @@ import {
   resolveTrapVictoryVisual,
   resolveVictoryPoseVisual,
 } from '../data/characterAssets';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import './PieceView.css';
 
 interface PieceViewProps {
@@ -32,26 +33,17 @@ interface PieceViewProps {
 const EDGE_MIRROR_ASSET_RE = /_(?:rock|scissors)_x\.webp$/;
 
 /**
- * The board's own copies of the art, at 320px (tools/build-piece-sprites.sh).
+ * The board's own rendered size for the shared `pieceSrcSet` helper (utils/pieceSrcset.ts).
  *
  * The source files are 512x512 but a figure is painted at ~98 CSS px on a phone and ~185 on a
  * desktop — measured, not estimated. Decoding 58 of them at full size costs tens of megabytes of
  * resident bitmap, on exactly the devices least able to spare it.
  *
- * Shipped as a srcset so the browser decides: a phone at DPR 3 needs ~295px and takes the 320, a
- * desktop at DPR 2 needs ~370 and keeps the original. The memory is saved where it is scarce and
- * nothing gets softer where it isn't. `sizes` is measured to match the CSS above — get it wrong in
- * the generous direction and every device just takes the big file, which is only the status quo.
- *
- * PieceView is the board's alone; the fight cinematic and the menu peekers have their own markup
- * and keep the 512px art, which they need at 216-238 CSS px.
+ * A phone at DPR 3 needs ~295px and takes the 320w copy; a desktop at DPR 2 needs ~370 and keeps
+ * the original. `sizes` is measured to match the CSS above — get it wrong in the generous
+ * direction and every device just takes the big file, which is only the status quo.
  */
 const BOARD_SIZES = '(max-width: 600px) 23vw, 185px';
-
-function boardSrcSet(asset: string): string {
-  const small = asset.replace('/assets/pieces/', '/assets/pieces/320/');
-  return `${small} 320w, ${asset} 512w`;
-}
 
 export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed }: PieceViewProps) {
   const revealedTrap = Boolean(revealed) && piece.kind === 'trap';
@@ -88,7 +80,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
     >
       <img
         src={asset}
-        srcSet={boardSrcSet(asset)}
+        srcSet={pieceSrcSet(asset)}
         sizes={BOARD_SIZES}
         alt={name}
         className={['piece-portrait', mirrored ? 'piece-portrait-mirrored' : ''].filter(Boolean).join(' ')}
@@ -98,7 +90,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
       {maskAsset && (
         <img
           src={maskAsset}
-          srcSet={boardSrcSet(maskAsset)}
+          srcSet={pieceSrcSet(maskAsset)}
           sizes={BOARD_SIZES}
           alt=""
           className={['piece-mask', maskId ? `piece-mask-${maskId}` : ''].filter(Boolean).join(' ')}
@@ -112,7 +104,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
            drifting off a wobbling head. Rendered after the mask so it paints on top of it. */
         <img
           src="/assets/pieces/crown.webp"
-          srcSet={boardSrcSet('/assets/pieces/crown.webp')}
+          srcSet={pieceSrcSet('/assets/pieces/crown.webp')}
           sizes={BOARD_SIZES}
           alt=""
           className="piece-crown"

@@ -11,6 +11,7 @@ import {
 } from 'shared';
 import { resolveFightVisual, type FightVisual } from '../data/characterAssets';
 import { TEAM_THEME } from '../data/theme';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play, playClip, prefetchClip } from '../utils/sfx';
 import './FightSequence.css';
 import './PieceView.css';
@@ -188,7 +189,7 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
               it — and each side already hears its own flourish. */}
           <div className="fight-figure-pair">
             <div className="fight-figure-winner">
-              <FightFigure visual={winnerVisual} tiltHead />
+              <FightFigure visual={winnerVisual} tiltHead sizesAttr="180px" />
             </div>
             {/* The one who lost, small and drained of colour beside the winner, fading out over
                 the length of the reveal. Rendered second but placed to the winner's side in CSS,
@@ -200,7 +201,7 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
               // apart: gone just before the winner is, never lingering into the next screen.
               style={{ animationDuration: `${Math.round(FIGHT_REVEAL_MS * 0.92)}ms` }}
             >
-              <FightFigure visual={loserVisual} />
+              <FightFigure visual={loserVisual} sizesAttr="94px" />
             </div>
           </div>
           <div className="fight-result-text" style={{ color: winnerTheme.text }}>
@@ -233,7 +234,7 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
             .filter(Boolean)
             .join(' ')}
         >
-          <FightFigure visual={leftVisual} />
+          <FightFigure visual={leftVisual} sizesAttr="130px" />
         </div>
 
         {inCloud && <img src="/assets/pieces/cloud2.webp" alt="" className="fight-cloud" />}
@@ -248,21 +249,40 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
             .filter(Boolean)
             .join(' ')}
         >
-          <FightFigure visual={rightVisual} />
+          <FightFigure visual={rightVisual} sizesAttr="130px" />
         </div>
       </div>
     </div>
   );
 }
 
-function FightFigure({ visual, tiltHead }: { visual: FightVisual; tiltHead?: boolean }) {
+/**
+ * FightFigure's three call sites (below) render at 130px (clash/standoff), 180px (reveal winner)
+ * and 94px (reveal loser) — all well inside the 320px srcset copy's useful range at ordinary DPRs,
+ * despite an older comment elsewhere claiming this cinematic needs the 512px originals at
+ * "216-238 CSS px": that number describes two *different*, unrelated elements that don't go
+ * through this component at all — the standalone countdown-screen VS heads (`fight-comic-head`,
+ * 260px) and the clash cloud graphic (`fight-cloud`, 238px) — not any actual character figure.
+ * `sizesAttr` is required specifically so a caller can't forget it and silently fall back to
+ * full-res.
+ */
+function FightFigure({ visual, tiltHead, sizesAttr }: { visual: FightVisual; tiltHead?: boolean; sizesAttr: string }) {
   // Always the front-facing weapon body — resolveFightVisual only ever runs for an actual battle,
   // which always has a known hand (see its own doc comment).
   return (
     <div className="piece-view piece-body-weapon">
-      <img src={visual.bodyAsset} alt="" className="piece-portrait" draggable={false} />
+      <img
+        src={visual.bodyAsset}
+        srcSet={pieceSrcSet(visual.bodyAsset)}
+        sizes={sizesAttr}
+        alt=""
+        className="piece-portrait"
+        draggable={false}
+      />
       <img
         src={visual.headAsset}
+        srcSet={pieceSrcSet(visual.headAsset)}
+        sizes={sizesAttr}
         alt=""
         className={[
           'piece-mask',
