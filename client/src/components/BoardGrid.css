@@ -349,6 +349,38 @@
   }
 }
 
+/* Setup screen's one-time "soldiers march onto the board" intro (BoardGrid.tsx's introStage prop,
+   set only by SetupScreen — every other caller leaves it undefined and never sees either class
+   below). --intro-from-y (set inline per piece, same convention as --jump-from-x/y above) is in
+   vh, not tile-relative % — genuinely off the top/bottom of the screen, not just off the (much
+   smaller) board frame, so the piece is seen flying in the whole way rather than popping into
+   view only once it crosses into the frame's own bounds. */
+.piece-intro-waiting {
+  transform: translateY(var(--intro-from-y));
+}
+
+.piece-intro-entering {
+  animation: pieceIntroSlide 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes pieceIntroSlide {
+  from {
+    transform: translateY(var(--intro-from-y));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Temporarily raises the whole frame's stacking order (BoardGrid.tsx's raiseDuringIntro prop) for
+   exactly the window a row is still travelling in from off-screen, so it visibly flies *over* the
+   setup header/score bar on the way in (those sit at z-index 4-5) — under the always-on-top
+   fixed overlays (SoundToggle etc., 50+) so this never fights something that has to stay above
+   everything regardless. */
+.board-frame-intro-raised {
+  z-index: 20;
+}
+
 /* The trap and the soldier that triggers it both dissolve in place once spent — must re-declare
    .board-piece-wrap's own centering transform (translateX(-50%)) or the fade would also snap
    sideways. */
@@ -721,6 +753,15 @@
   .board-arrow,
   .board-clash-cloud {
     animation: none;
+  }
+
+  /* Belt-and-suspenders alongside SetupScreen's own reduced-motion skip (which never sets
+     introStage away from undefined there in the first place, so these classes are never even
+     applied) — if that ever changes, this alone still leaves every piece resting in place. */
+  .piece-intro-waiting,
+  .piece-intro-entering {
+    animation: none;
+    transform: none;
   }
 
   @keyframes pieceJumpReduced {

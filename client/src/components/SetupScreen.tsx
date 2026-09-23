@@ -13,6 +13,15 @@ import { HowToPlayButton } from './HowToPlayButton';
 import { play } from '../utils/sfx';
 import './SetupScreen.css';
 
+type IntroStage = 'hidden' | 'inner' | 'outer' | 'done';
+
+/** The one-time "soldiers march onto the board" intro's own timing — see BoardGrid's introStage
+ *  prop for what each stage actually does visually. Inner rows (nearer the empty middle) arrive
+ *  first, then the outer/back rows, each announced with its own swoosh. */
+const INTRO_START_DELAY_MS = 300; // the bare-board beat before anything moves
+const INTRO_WAVE_MS = 900; // matches BoardGrid.css's pieceIntroSlide duration
+const INTRO_WAVE_GAP_MS = 200; // between the inner wave landing and the outer wave starting
+
 interface SetupScreenProps {
   view: ClientGameView;
   team: Team;
@@ -34,6 +43,40 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
   const [confirmingExit, setConfirmingExit] = useState(false);
   const seed = gameSeed(view);
 
+  // Skips straight to 'done' (no animation, no sound, board just appears fully populated) for a
+  // reduced-motion visitor — lazy initializer, so this is decided once, before the very first
+  // paint, rather than flashing the intro's hidden state first and correcting a frame later.
+  const [introStage, setIntroStage] = useState<IntroStage>(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'hidden',
+  );
+  const introDone = introStage === 'done';
+
+  useEffect(() => {
+    if (introStage !== 'hidden') return; // already 'done' — the reduced-motion skip above
+    const toInner = setTimeout(() => {
+      setIntroStage('inner');
+      play('intro.swoosh');
+    }, INTRO_START_DELAY_MS);
+    const toOuter = setTimeout(
+      () => {
+        setIntroStage('outer');
+        play('intro.swoosh');
+      },
+      INTRO_START_DELAY_MS + INTRO_WAVE_MS + INTRO_WAVE_GAP_MS,
+    );
+    const toDone = setTimeout(
+      () => setIntroStage('done'),
+      INTRO_START_DELAY_MS + INTRO_WAVE_MS + INTRO_WAVE_GAP_MS + INTRO_WAVE_MS,
+    );
+    return () => {
+      clearTimeout(toInner);
+      clearTimeout(toOuter);
+      clearTimeout(toDone);
+    };
+    // Runs once, off the fixed schedule above — not meant to react to anything else changing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const ownPieces = view.pieces.filter((p) => p.team === team);
   const ownKing = ownPieces.find((p) => p.kind === 'king');
   const ownTrap = ownPieces.find((p) => p.kind === 'trap');
@@ -49,7 +92,7 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
 
   /** A tile can take the next designation only if it's your own piece and still unassigned. */
   const isDesignatable = (actual: Position): boolean => {
-    if (isReady || step === 'ready') return false;
+    if (!introDone || isReady || step === 'ready') return false;
     if (actual.row < zoneStart || actual.row > zoneEnd) return false;
     const occupant = ownPieces.find((p) => p.position.row === actual.row && p.position.col === actual.col);
     return occupant?.kind === 'unassigned';
@@ -67,6 +110,9 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
   useEffect(() => () => { if (misclickTimer.current) clearTimeout(misclickTimer.current); }, []);
 
   const handleTileClick = (actual: Position) => {
+    // Inert for the length of the march-in intro — including the misclick warning below, not
+    // just placement, so a tap during the animation does nothing at all rather than half-reacting.
+    if (!introDone) return;
     if (step === 'ready') return;
 
     if (!isDesignatable(actual)) {
@@ -125,13 +171,15 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
           team={team}
           seed={seed}
           getPieceAt={(actual) => view.pieces.find((p) => p.position.row === actual.row && p.position.col === actual.col)}
-          isClickable={(actual) => isDesignatable(actual) || isOpponentTile(actual)}
+          isClickable={(actual) => introDone && (isDesignatable(actual) || isOpponentTile(actual))}
           isLegalTarget={isDesignatable}
           onTileClick={handleTileClick}
           pulsePosition={pulsePosition}
+          introStage={introStage}
+          raiseDuringIntro={!introDone}
         />
 
-        {!isReady && step !== 'ready' && (
+        {introDone && !isReady && step !== 'ready' && (
           <div
             className={`setup-onboard-banner${misclick ? ' setup-onboard-banner-warn' : ''}`}
             // The team colours are dropped while correcting, so the warn class's own red isn't

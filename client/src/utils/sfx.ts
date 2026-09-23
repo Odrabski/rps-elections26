@@ -26,6 +26,8 @@ const CUES = {
   'setup.wrong-side': 1,
   'setup.shuffle': 1,
   'setup.begin': 1,
+  // The setup screen's own soldier march-in intro — one per wave (inner rows, then outer).
+  'intro.swoosh': 1,
   'piece.select': 4,
   'move.step': 2,
   'move.opponent': 2,
