@@ -26,6 +26,12 @@ interface PieceViewProps {
    *  show. Every revealed head tilts side to side for as long as this is on. Ignored (victoryPose
    *  wins) for the attacker itself. */
   revealed?: boolean;
+  /** Shows this head instead of whatever the resolved visual would otherwise use — everything
+   *  else about the piece (body, name, bodyFamily) stays as the normal resolver's own call. For
+   *  the setup intro's whack-a-mole pop-up (BoardGrid.tsx) specifically: a popped opponent piece's
+   *  body is already exactly the same hidden-disguise body every unrevealed piece renders, only
+   *  the face itself needs to be swappable to something other than that piece's own real head. */
+  headOverride?: { asset: string; id: string };
 }
 
 /** Only these two revealed-back sprites (per team) have the off-center weapon-arm that can spill
@@ -45,16 +51,19 @@ const EDGE_MIRROR_ASSET_RE = /_(?:rock|scissors)_x\.webp$/;
  */
 const BOARD_SIZES = '(max-width: 600px) 23vw, 185px';
 
-export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed }: PieceViewProps) {
+export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed, headOverride }: PieceViewProps) {
   const revealedTrap = Boolean(revealed) && piece.kind === 'trap';
   const revealedSoldier = Boolean(revealed) && piece.kind === 'soldier' && Boolean(piece.hand);
-  const { asset, maskAsset, maskId, bodyFamily, crown, name } = victoryPose
+  const resolved = victoryPose
     ? resolveVictoryPoseVisual(piece, seed)
     : revealedTrap
       ? resolveTrapVictoryVisual(piece)
       : revealedSoldier
         ? resolveRevealedSoldierVisual(piece, seed)
         : resolvePieceVisual(piece, team, seed);
+  const { asset, bodyFamily, crown, name } = resolved;
+  const maskAsset = headOverride ? headOverride.asset : resolved.maskAsset;
+  const maskId = headOverride ? headOverride.id : resolved.maskId;
   const isMine = piece.team === team;
   const mirrored = Boolean(mirrorAtEdge) && EDGE_MIRROR_ASSET_RE.test(asset);
 

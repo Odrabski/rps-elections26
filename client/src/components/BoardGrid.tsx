@@ -12,6 +12,7 @@ import {
 } from 'shared';
 import type { ClientPieceView, Position, Team } from 'shared';
 import { PieceView } from './PieceView';
+import { randomHeadAsset } from '../data/characterAssets';
 import { mirrorPosition } from '../utils/boardMirror';
 import { play } from '../utils/sfx';
 import './BoardGrid.css';
@@ -100,6 +101,19 @@ const TILT_MIN_DELAY_MS = 2500;
 const TILT_MAX_DELAY_MS = 6000;
 const TILT_FIXED_INTERVAL_MS = 8000;
 
+// The setup intro's opponent-side whack-a-mole pop-up (see poppedPieces below) — client-only,
+// unlike the march's own timing (INTRO_START_DELAY_MS/INTRO_WAVE_MS in shared/src/constants.ts):
+// purely cosmetic, so there's nothing here the server needs to know about or synchronize.
+const POP_RISE_MS = 200;
+const POP_HOLD_MS = 300;
+const POP_SINK_MS = 200;
+const POP_LIFECYCLE_MS = POP_RISE_MS + POP_HOLD_MS + POP_SINK_MS; // 700 — matches BoardGrid.css's
+// piecePopRise duration exactly (same "mount only while active, let the CSS keyframe play once"
+// convention as .piece-dissolving/.piece-falling elsewhere in this file).
+const POP_SCHEDULE_MIN_MS = 350;
+const POP_SCHEDULE_MAX_MS = 700; // shorter than POP_LIFECYCLE_MS, so pops naturally overlap
+// sometimes — several holes at once, not strictly one mole at a time.
+
 type TrapPhase = 'attacker-jump' | 'attacker-fall' | 'fallen' | 'trap-return';
 
 /** Total lifetime of the trap sequence — GameBoard clears its `trapEvent` after this. Also used
@@ -136,6 +150,12 @@ function jumpOffset(fromActual: Position, toActual: Position, team: Team): { x: 
  * viewer-relative. The two middle rows never hold a piece either way. */
 function isOwnIntroRow(displayRow: number): boolean {
   return displayRow === 4 || displayRow === 5;
+}
+
+/** The opponent's two rows — same reasoning as isOwnIntroRow, inverted. During the setup intro
+ * these play the whack-a-mole pop-up instead of marching in (see poppedPieces below). */
+function isOpponentIntroRow(displayRow: number): boolean {
+  return displayRow === 0 || displayRow === 1;
 }
 
 type ArrowDirection = 'up' | 'down' | 'left' | 'right';
@@ -364,6 +384,58 @@ export function BoardGrid({
     };
   }, [wobbleRandomPiece]);
 
+  // The setup intro's opponent-side whack-a-mole pop-up (see isOpponentIntroRow above) — active
+  // only while introStage === 'entering', keyed by piece id so several holes can pop at once.
+  // Mirrored into a ref alongside the state: the scheduling closure below reads the *current* set
+  // of popped ids to avoid re-popping one that's already up, and a plain state read there would be
+  // stale (captured at effect-setup time, never updated across re-schedules) the same way
+  // teaseDisplayBox elsewhere in this file needs a ref for exactly this reason.
+  const [poppedPieces, setPoppedPieces] = useState<Map<string, { asset: string; id: string }>>(new Map());
+  const poppedPiecesRef = useRef(poppedPieces);
+  poppedPiecesRef.current = poppedPieces;
+
+  useEffect(() => {
+    if (introStage !== 'entering') {
+      setPoppedPieces(new Map());
+      return;
+    }
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const popTimers = new Set<ReturnType<typeof setTimeout>>();
+
+    const scheduleNext = () => {
+      const delay = POP_SCHEDULE_MIN_MS + Math.random() * (POP_SCHEDULE_MAX_MS - POP_SCHEDULE_MIN_MS);
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        const candidates = cells
+          .filter(({ display }) => isOpponentIntroRow(display.row))
+          .map(({ actual }) => getPieceAt(actual))
+          .filter((p): p is ClientPieceView => Boolean(p) && !poppedPiecesRef.current.has(p!.id));
+        if (candidates.length > 0) {
+          const piece = candidates[Math.floor(Math.random() * candidates.length)];
+          setPoppedPieces((prev) => new Map(prev).set(piece.id, randomHeadAsset(piece.team)));
+          const clear = setTimeout(() => {
+            popTimers.delete(clear);
+            if (cancelled) return;
+            setPoppedPieces((prev) => {
+              const next = new Map(prev);
+              next.delete(piece.id);
+              return next;
+            });
+          }, POP_LIFECYCLE_MS);
+          popTimers.add(clear);
+        }
+        scheduleNext();
+      }, delay);
+    };
+    scheduleNext();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      for (const t of popTimers) clearTimeout(t);
+    };
+  }, [introStage, cells, getPieceAt]);
+
   // The trap sequence's own phase clock — restarts whenever a genuinely new trapEvent arrives
   // (GameBoard clears it to null between events, so two distinct triggers always toggle through
   // null in between).
@@ -567,6 +639,12 @@ export function BoardGrid({
           // carry this at all.
           const introFromY = '120vh';
 
+          // The opponent's own rows never march — instead they play the whack-a-mole pop-up (see
+          // poppedPieces above) for the whole 'hidden'/'entering' window, settling into their real,
+          // ordinary standing figure the instant introStage reaches 'done'.
+          const introOpponentHiding = Boolean(introStage) && introStage !== 'done' && isOpponentIntroRow(display.row);
+          const introOpponentPop = introOpponentHiding && piece ? poppedPieces.get(piece.id) : undefined;
+
           const legal = isLegalTarget?.(actual) ?? false;
           const isPulsing = pulsePosition && samePos(actual, pulsePosition);
           const arrowDir = legal && selectedPosition ? arrowDirection(selectedPosition, actual, team) : null;
@@ -612,6 +690,22 @@ export function BoardGrid({
                   className={`board-hole${holeClosing ? ' board-hole-closing' : ''}`}
                 />
               )}
+              {introOpponentHiding && piece && !introOpponentPop && (
+                <img src="/assets/pieces/hole.webp" alt="" className="board-hole" />
+              )}
+              {introOpponentPop && piece && (
+                <div className="board-piece-anim" style={{ '--piece-row': display.row } as CSSProperties}>
+                  <div className="board-piece-wrap board-pop-figure">
+                    <PieceView
+                      piece={piece}
+                      team={team}
+                      seed={seed}
+                      mirrorAtEdge={display.col === 0}
+                      headOverride={introOpponentPop}
+                    />
+                  </div>
+                </div>
+              )}
               {arrowDir && <span className={`board-arrow board-arrow-${arrowDir}`} aria-hidden="true" />}
               {trapDissolving && (
                 <div className="board-piece-anim" style={{ '--piece-row': display.row } as CSSProperties}>
@@ -634,7 +728,7 @@ export function BoardGrid({
                   </div>
                 </div>
               )}
-              {piece && (
+              {piece && !introOpponentHiding && (
                 <div
                   className={[
                     'board-piece-anim',
