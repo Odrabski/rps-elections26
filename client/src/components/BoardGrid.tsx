@@ -555,9 +555,16 @@ export function BoardGrid({
             kingCaptureEvent && atCapturedKing && kingCapturePhase === 'dissolve' ? kingCaptureEvent.king : null;
 
           // Only the viewer's own rows ever join the intro — the opponent's side is exempt
-          // (isOwnIntroRow), so this stays false for it regardless of introStage.
-          const introApplies = Boolean(introStage) && isOwnIntroRow(display.row);
-          const introHasArrived = introStage === 'entering' || introStage === 'done';
+          // (isOwnIntroRow), so this stays false for it regardless of introStage. Excludes 'done'
+          // deliberately, not just 'hidden'/'entering' as a loose check: a piece that mounts
+          // straight into 'done' (a refresh mid-setup skips replaying the intro it already showed
+          // once — see hasSeenSetupIntro in SetupScreen — or a reduced-motion visitor) must never
+          // pick up piece-intro-entering at all, since a freshly-mounted element gaining a class
+          // with a CSS animation attached runs that animation regardless of *why* the class ended
+          // up there — there's no such thing as "apply this class, but skip its animation because
+          // stage was already 'done' when it first appeared".
+          const introApplies = (introStage === 'hidden' || introStage === 'entering') && isOwnIntroRow(display.row);
+          const introHasArrived = introStage === 'entering';
           // Viewport-relative (vh), not tile-relative like the ordinary move slide's
           // --jump-from-x/-y below: this needs to start genuinely off the bottom of the *screen*
           // regardless of tile size, so it visibly flies in over the setup header and score bar on

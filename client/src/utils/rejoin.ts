@@ -35,3 +35,26 @@ export function clearSession(): void {
     // Ignore.
   }
 }
+
+const INTRO_SEEN_KEY = 'rps-politika-intro-seen';
+
+/** Whether the setup screen's one-time "soldiers march onto the board" intro has already played
+ * for this room in this tab — a page refresh mid-setup rejoins the same room (see loadSession
+ * above) but shouldn't replay the animation a second time. Keyed by room code, not just a bare
+ * flag, so a genuinely new match still gets its own intro. sessionStorage for the same reason as
+ * the session itself: scoped to this tab, not shared across tabs. */
+export function hasSeenSetupIntro(roomCode: string): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === roomCode;
+  } catch {
+    return false;
+  }
+}
+
+export function markSetupIntroSeen(roomCode: string): void {
+  try {
+    sessionStorage.setItem(INTRO_SEEN_KEY, roomCode);
+  } catch {
+    // Ignore storage failures — worst case the intro replays once.
+  }
+}

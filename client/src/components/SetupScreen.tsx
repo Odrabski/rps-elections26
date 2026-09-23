@@ -10,6 +10,7 @@ import { ScoreHeader } from './ScoreHeader';
 import { LockedInOverlay } from './LockedInOverlay';
 import { BoardGrid } from './BoardGrid';
 import { HowToPlayButton } from './HowToPlayButton';
+import { hasSeenSetupIntro, markSetupIntroSeen } from '../utils/rejoin';
 import { play } from '../utils/sfx';
 import './SetupScreen.css';
 
@@ -37,15 +38,22 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
   const seed = gameSeed(view);
 
   // Skips straight to 'done' (no animation, no sound, board just appears fully populated) for a
-  // reduced-motion visitor — lazy initializer, so this is decided once, before the very first
-  // paint, rather than flashing the intro's hidden state first and correcting a frame later.
+  // reduced-motion visitor, or a refresh mid-setup — a page reload rejoins the same room (see
+  // rejoin.ts) rather than starting a new one, and the intro has already played once for it.
+  // Lazy initializer, so this is decided once, before the very first paint, rather than flashing
+  // the intro's hidden state first and correcting a frame later.
   const [introStage, setIntroStage] = useState<IntroStage>(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'hidden',
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches || hasSeenSetupIntro(view.roomCode)
+      ? 'done'
+      : 'hidden',
   );
   const introDone = introStage === 'done';
 
   useEffect(() => {
-    if (introStage !== 'hidden') return; // already 'done' — the reduced-motion skip above
+    if (introStage !== 'hidden') return; // already 'done' — the reduced-motion/already-seen skip above
+    // Marked the moment the intro is committed to playing, not once it finishes — a refresh
+    // partway through should resume at 'done', not replay from the start.
+    markSetupIntroSeen(view.roomCode);
     const toEntering = setTimeout(() => {
       setIntroStage('entering');
       play('intro.swoosh');
