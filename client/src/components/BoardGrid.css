@@ -372,6 +372,63 @@
   }
 }
 
+/* A flat slide read as gliding, not marching — layered on top of it (same "add a class, one pass,
+   settle at rest" mechanism, on the body and head elements nested inside the slide instead of on
+   it), the body rocks side to side and the head nods independently, out of phase with the body
+   (peaking in the *opposite* direction each time — see the two keyframes' matching percentage
+   steps) rather than in lockstep, which is what actually reads as a marching gait instead of the
+   whole figure swaying as one rigid unit. Both keyframes end back at each element's own plain
+   resting transform, matching their un-animated base rules exactly, so no `forwards` is needed —
+   letting the animation simply end leaves them at rest on its own. Same composed-transform
+   convention .piece-mask's other animations already use (headNod above): every step restates the
+   *whole* transform, since a keyframe that sets `transform` replaces the base rule's value
+   outright rather than layering onto it. */
+.piece-intro-entering .piece-view {
+  animation: introBodyWobble 0.9s ease-in-out;
+}
+
+@keyframes introBodyWobble {
+  0%,
+  25%,
+  50%,
+  75%,
+  100% {
+    transform: translateY(var(--piece-lift, 0px)) rotate(0deg);
+  }
+  12.5%,
+  62.5% {
+    transform: translateY(var(--piece-lift, 0px)) rotate(6deg);
+  }
+  37.5%,
+  87.5% {
+    transform: translateY(var(--piece-lift, 0px)) rotate(-6deg);
+  }
+}
+
+.piece-intro-entering .piece-mask {
+  animation: introHeadWobble 0.9s ease-in-out;
+}
+
+@keyframes introHeadWobble {
+  0%,
+  25%,
+  50%,
+  75%,
+  100% {
+    transform: translate(calc(-50% + var(--mask-shift-x)), var(--mask-shift-y)) scale(1.3225) rotate(var(--mask-rotate));
+  }
+  12.5%,
+  62.5% {
+    transform: translate(calc(-50% + var(--mask-shift-x)), var(--mask-shift-y)) scale(1.3225) rotate(var(--mask-rotate))
+      translateY(65%) rotate(-6deg) translateY(-65%);
+  }
+  37.5%,
+  87.5% {
+    transform: translate(calc(-50% + var(--mask-shift-x)), var(--mask-shift-y)) scale(1.3225) rotate(var(--mask-rotate))
+      translateY(65%) rotate(6deg) translateY(-65%);
+  }
+}
+
 /* Temporarily raises the whole frame's stacking order (BoardGrid.tsx's raiseDuringIntro prop) for
    exactly the window a row is still travelling in from off-screen, so it visibly flies *over* the
    setup header/score bar on the way in (those sit at z-index 4-5) — under the always-on-top
@@ -762,6 +819,15 @@
   .piece-intro-entering {
     animation: none;
     transform: none;
+  }
+
+  /* Animation only, no transform:none here unlike the pair above — .piece-view/.piece-mask's own
+     base rules already carry their correct resting transform (the mask's own shift/scale/rotate
+     in particular), and flattening it to none would misplace the head rather than just stop it
+     wobbling. */
+  .piece-intro-entering .piece-view,
+  .piece-intro-entering .piece-mask {
+    animation: none;
   }
 
   @keyframes pieceJumpReduced {
