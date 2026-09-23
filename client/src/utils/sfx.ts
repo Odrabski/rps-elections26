@@ -204,6 +204,20 @@ export function prefetch(name: Sfx): void {
 }
 
 /**
+ * Same warm-up as prefetch(), but ignores the current mute state — for the splash's own start
+ * button specifically (see SplashScreen), which is the one place `prefetch`'s silenced() gate
+ * defeats its own purpose: a *returning* visitor whose stored preference is muted has that gate
+ * true when this runs, so the cue is never warmed — and their "start with sound" click, a moment
+ * later, calls play() before the async decode preload() kicks off there can possibly finish,
+ * landing silent on the one click whose whole point is turning sound on. Decoding a few KB ahead
+ * of time costs nothing if they stay muted (play() still checks silenced() before ever using it),
+ * so there's no reason to gate this one warm-up the way every other prefetch call is.
+ */
+export function prefetchIgnoringMute(name: Sfx): void {
+  for (const stem of fileStems(name)) void loadClip(stem);
+}
+
+/**
  * Plays a clip by filename stem. Returns null if it isn't loaded yet, so the caller can fall back
  * to an ordinary cue rather than have the moment pass in silence — the same "a late sound is worse
  * than none" rule play() follows. Returns the playing node itself (truthy) on success, rather than

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { play, preload, prefetch, setSfxOn } from '../utils/sfx';
+import { play, preload, prefetchIgnoringMute, setSfxOn } from '../utils/sfx';
 import { trackSoundOff } from '../utils/analytics';
 import './SplashScreen.css';
 
@@ -57,9 +57,13 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
   // Warms the start button's own click cue as soon as it's about to appear — not on the click
   // itself. play() never sounds a cue's first, uncached play (see sfx.ts), and this button's tap
   // is structurally the very first thing any session ever plays: nothing could have warmed it
-  // before now, so without this the button was reliably silent on every visit.
+  // before now, so without this the button was reliably silent on every visit. Deliberately the
+  // mute-ignoring variant: a *returning* visitor whose stored preference is muted would otherwise
+  // never get this cue warmed at all (the ordinary prefetch() gates on the current mute state),
+  // and then land silent on their own "start with sound" click a moment later — the one click
+  // whose entire point is turning sound on.
   useEffect(() => {
-    if (ready) prefetch('team.pick');
+    if (ready) prefetchIgnoringMute('team.pick');
   }, [ready]);
 
   useEffect(() => {
