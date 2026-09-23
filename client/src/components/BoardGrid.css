@@ -359,8 +359,11 @@
   transform: translateY(var(--intro-from-y));
 }
 
+/* 5.4s (shared/src/constants.ts's INTRO_WAVE_MS — at least 5s of actual marching, not a quick
+   pop-in) — a single slow approach, not a repeating cycle: the piece only ever needs to cross this
+   distance once. */
 .piece-intro-entering {
-  animation: pieceIntroSlide 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: pieceIntroSlide 5.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
 @keyframes pieceIntroSlide {
@@ -372,58 +375,53 @@
   }
 }
 
-/* A flat slide read as gliding, not marching — layered on top of it (same "add a class, one pass,
-   settle at rest" mechanism, on the body and head elements nested inside the slide instead of on
-   it), the body rocks side to side and the head nods independently, out of phase with the body
-   (peaking in the *opposite* direction each time — see the two keyframes' matching percentage
-   steps) rather than in lockstep, which is what actually reads as a marching gait instead of the
-   whole figure swaying as one rigid unit. Both keyframes end back at each element's own plain
-   resting transform, matching their un-animated base rules exactly, so no `forwards` is needed —
-   letting the animation simply end leaves them at rest on its own. Same composed-transform
-   convention .piece-mask's other animations already use (headNod above): every step restates the
-   *whole* transform, since a keyframe that sets `transform` replaces the base rule's value
-   outright rather than layering onto it. */
+/* A flat slide read as gliding, not marching — layered on top of it (on the body and head elements
+   nested inside the slide instead of on it), the body rocks side to side and the head nods
+   independently, out of phase with the body (peaking in the *opposite* direction at each matching
+   step) rather than in lockstep, which is what actually reads as a marching gait instead of the
+   whole figure swaying as one rigid unit. Unlike the slide above, this genuinely is a repeating
+   cycle — one "step" is 0.3s, and 18 of them (animation-iteration-count, a plain unitless number
+   here rather than `infinite`) covers the same 5.4s the slide takes, so the last step lands right
+   as the piece reaches its resting tile. A *fixed* count matters, not just "roughly the same
+   duration": .piece-intro-entering never comes off once a piece has arrived (forwards holds the
+   slide's own resting position, and the class simply stays applied afterward — see BoardGrid.tsx),
+   so `infinite` here would leave every settled piece wobbling forever instead of coming to rest.
+   Each cycle already starts and ends at 0deg/the plain resting mask transform, so the 18th
+   iteration's own end is indistinguishable from actually stopping — no `forwards` needed. Same
+   composed-transform convention .piece-mask's other animations already use (headNod above): every
+   step restates the *whole* transform, since a keyframe that sets `transform` replaces the base
+   rule's value outright rather than layering onto it. */
 .piece-intro-entering .piece-view {
-  animation: introBodyWobble 0.9s ease-in-out;
+  animation: introBodyWobble 0.3s ease-in-out 18;
 }
 
 @keyframes introBodyWobble {
   0%,
-  25%,
-  50%,
-  75%,
   100% {
     transform: translateY(var(--piece-lift, 0px)) rotate(0deg);
   }
-  12.5%,
-  62.5% {
+  25% {
     transform: translateY(var(--piece-lift, 0px)) rotate(6deg);
   }
-  37.5%,
-  87.5% {
+  75% {
     transform: translateY(var(--piece-lift, 0px)) rotate(-6deg);
   }
 }
 
 .piece-intro-entering .piece-mask {
-  animation: introHeadWobble 0.9s ease-in-out;
+  animation: introHeadWobble 0.3s ease-in-out 18;
 }
 
 @keyframes introHeadWobble {
   0%,
-  25%,
-  50%,
-  75%,
   100% {
     transform: translate(calc(-50% + var(--mask-shift-x)), var(--mask-shift-y)) scale(1.3225) rotate(var(--mask-rotate));
   }
-  12.5%,
-  62.5% {
+  25% {
     transform: translate(calc(-50% + var(--mask-shift-x)), var(--mask-shift-y)) scale(1.3225) rotate(var(--mask-rotate))
       translateY(65%) rotate(-6deg) translateY(-65%);
   }
-  37.5%,
-  87.5% {
+  75% {
     transform: translate(calc(-50% + var(--mask-shift-x)), var(--mask-shift-y)) scale(1.3225) rotate(var(--mask-rotate))
       translateY(65%) rotate(6deg) translateY(-65%);
   }

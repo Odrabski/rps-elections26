@@ -10,7 +10,10 @@ export const TIE_BREAK_SECONDS = 10;
 // countdown's own deadline back by the same amount: the player shouldn't lose real think time to
 // an animation the board is locked (not yet interactive) for anyway.
 export const INTRO_START_DELAY_MS = 300; // the bare-board beat before anything moves
-export const INTRO_WAVE_MS = 900; // the slide itself — matches BoardGrid.css's pieceIntroSlide
+// At least 5s of actual marching, not just "an animation that happens to run this long" — matches
+// BoardGrid.css's pieceIntroSlide duration, and its wobble keyframes' own 0.3s cycle × 18
+// iterations (see there), chosen to land on this same total rather than an arbitrary shorter one.
+export const INTRO_WAVE_MS = 5400;
 export const SETUP_INTRO_MS = INTRO_START_DELAY_MS + INTRO_WAVE_MS;
 
 // The client's collision cinematic (FightSequence: intro countdown → standoff → clash → cloud →
