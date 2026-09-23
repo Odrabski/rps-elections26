@@ -599,16 +599,21 @@ export function BoardGrid({
                       // Every other living piece — both sides, not just the winning one — turns to
                       // face the camera at the same beat the attacker strikes its own victory pose:
                       // the match is over, so there is no more fog of war left on either side to
-                      // preserve. Previously scoped to the winner's own team only, which meant the
-                      // loser's trap (the one piece resolvePieceVisual never keys its rendering off
-                      // `revealed` for on its own — see there) stayed on its plain, still-anonymous
-                      // trap_back sprite instead of getting the same dummy-head unmask
-                      // (resolveTrapVictoryVisual) the winner's own trap already received here.
+                      // preserve. A Trap is the one exception to waiting for that beat: unlike a
+                      // soldier (whose real weapon/head are already visible the instant `known`
+                      // flips true, `revealed` prop or not — see resolvePieceVisual's opponent
+                      // branch), a Trap's resolvePieceVisual branch never looks at `revealed` at
+                      // all, so gating it the same way as everything else left it showing the
+                      // plain, still-anonymous trap_back sprite for the whole 'dissolve' phase
+                      // (the first CLASH_JUMP_MS) before finally unmasking — a piece that was
+                      // supposedly already revealed still reading as hidden for half a second.
+                      // Its own `resolveTrapVictoryVisual` unmask (dummy head, PieceView.tsx) fires
+                      // the instant the capture itself is known instead, no phase gate needed.
                       revealed={
                         kingCaptureEvent &&
-                        kingCapturePhase === 'victory' &&
                         piece.id !== kingCaptureEvent.attacker.id &&
-                        piece.alive
+                        piece.alive &&
+                        (piece.kind === 'trap' || kingCapturePhase === 'victory')
                           ? true
                           : undefined
                       }
