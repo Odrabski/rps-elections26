@@ -596,13 +596,17 @@ export function BoardGrid({
                       selected={isSelected?.(piece) ?? false}
                       mirrorAtEdge={display.col === 0}
                       victoryPose={kingCaptureEvent && atCapturedKing && kingCapturePhase === 'victory' && piece.id === kingCaptureEvent.attacker.id ? true : undefined}
-                      // The rest of the winning army turns to face the camera at the same beat the
-                      // attacker strikes its own victory pose — the match is over, so there is no
-                      // more fog of war left on either side to preserve.
+                      // Every other living piece — both sides, not just the winning one — turns to
+                      // face the camera at the same beat the attacker strikes its own victory pose:
+                      // the match is over, so there is no more fog of war left on either side to
+                      // preserve. Previously scoped to the winner's own team only, which meant the
+                      // loser's trap (the one piece resolvePieceVisual never keys its rendering off
+                      // `revealed` for on its own — see there) stayed on its plain, still-anonymous
+                      // trap_back sprite instead of getting the same dummy-head unmask
+                      // (resolveTrapVictoryVisual) the winner's own trap already received here.
                       revealed={
                         kingCaptureEvent &&
                         kingCapturePhase === 'victory' &&
-                        piece.team === kingCaptureEvent.attacker.team &&
                         piece.id !== kingCaptureEvent.attacker.id &&
                         piece.alive
                           ? true
