@@ -182,9 +182,15 @@
   }
 }
 
+/* Dead center (top:50%) used to land the number squeezed inside the lightning bolt's own narrow
+   white zigzag — barely readable against it, and pinned at the same height as the two heads
+   themselves, crowding both. Moved up into the open, mostly-empty band above the heads instead
+   (.fight-comic-side starts at top:38% in portrait, or is vertically centered in landscape — 12%
+   clears both comfortably) — verified against the actual art with a scratch render in both
+   orientations. */
 .fight-comic-countdown {
   position: absolute;
-  top: 50%;
+  top: 12%;
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 3.2rem;
