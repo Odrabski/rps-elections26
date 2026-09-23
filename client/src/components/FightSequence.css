@@ -183,11 +183,13 @@
 }
 
 /* Dead center (top:50%) used to land the number squeezed inside the lightning bolt's own narrow
-   white zigzag — barely readable against it, and pinned at the same height as the two heads
-   themselves, crowding both. Moved up into the open, mostly-empty band above the heads instead
-   (.fight-comic-side starts at top:38% in portrait, or is vertically centered in landscape — 12%
-   clears both comfortably) — verified against the actual art with a scratch render in both
-   orientations. */
+   white zigzag on mobile — barely readable against it, and pinned at the same height as the two
+   heads themselves, crowding both. Moved up into the open, mostly-empty band above the heads
+   there instead (.fight-comic-side starts at top:38% in portrait — 12% clears it comfortably).
+   On web/landscape the frame is wide enough that dead center doesn't fight the heads (they sit
+   further apart, .fight-comic-side is vertically centered rather than anchored near the top) and
+   reads better back at the traditional centered "VS countdown" spot — see the landscape override
+   below. */
 .fight-comic-countdown {
   position: absolute;
   top: 12%;
@@ -201,6 +203,12 @@
     0 4px 14px rgba(0, 0, 0, 0.7);
   animation: fightCountPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 2;
+}
+
+@media (orientation: landscape) {
+  .fight-comic-countdown {
+    top: 50%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
