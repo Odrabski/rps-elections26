@@ -82,15 +82,16 @@ interface BoardGridProps {
   tease?: { pieceId: string; text: string } | null;
   /** Drives the setup screen's one-time "soldiers march onto the board" intro (SetupScreen) —
    * undefined everywhere else (GameBoard never passes this), so every other caller is completely
-   * unaffected. `'hidden'` holds every intro row off-board (bare board); `'entering'` slides every
-   * row in at once (the two rows on each side, all in one unstaggered wave); `'done'` is the
-   * resting state thereafter. */
+   * unaffected. Only the viewer's own two rows ever animate (see isOwnIntroRow) — the opponent's
+   * side renders in place from the start, same as before this existed. `'hidden'` holds the
+   * viewer's own rows off-board; `'entering'` slides them in together, one unstaggered wave;
+   * `'done'` is the resting state thereafter. */
   introStage?: 'hidden' | 'entering' | 'done';
   /** True for the same window `introStage` is anything but `'done'` — see SetupScreen. Temporarily
-   * raises the whole board frame's stacking order so a row still travelling in from genuinely off
-   * the top/bottom of the *screen* (not just off the frame) visibly flies over the setup header
-   * and score bar on its way in, rather than being hidden behind them the whole trip and only
-   * appearing once it crosses into the frame's own bounds. */
+   * raises the whole board frame's stacking order so the viewer's own rows, still travelling in
+   * from genuinely off the bottom of the *screen* (not just off the frame), visibly fly up over
+   * anything below the frame on their way in, rather than being hidden behind it the whole trip
+   * and only appearing once they cross into the frame's own bounds. */
   raiseDuringIntro?: boolean;
 }
 
@@ -129,16 +130,12 @@ function jumpOffset(fromActual: Position, toActual: Position, team: Team): { x: 
   return { x: `${(to.col - from.col) * 100}%`, y: `${(from.row - to.row) * 100}%` };
 }
 
-type IntroGroup = 'top' | 'bottom';
-
-/** Which side of the board a display row flies in from — null for the two middle rows, which
- * never hold a piece anyway. Fixed regardless of team: every viewer already sees their own two
- * rows at the bottom and the opponent's at the top (boardMirror.ts). All four rows arrive in one
- * unstaggered wave; this only decides *which* screen edge a given row comes from. */
-function introGroupFor(displayRow: number): IntroGroup | null {
-  if (displayRow === 0 || displayRow === 1) return 'top';
-  if (displayRow === 4 || displayRow === 5) return 'bottom';
-  return null;
+/** Only the viewer's own two rows (always the bottom two on screen — boardMirror.ts) play the
+ * march-in intro; the opponent's side just renders in place from the start, unanimated, exactly
+ * like before this existed. Fixed regardless of team, since display rows are already
+ * viewer-relative. The two middle rows never hold a piece either way. */
+function isOwnIntroRow(displayRow: number): boolean {
+  return displayRow === 4 || displayRow === 5;
 }
 
 type ArrowDirection = 'up' | 'down' | 'left' | 'right';
@@ -557,14 +554,18 @@ export function BoardGrid({
           const kingDissolving =
             kingCaptureEvent && atCapturedKing && kingCapturePhase === 'dissolve' ? kingCaptureEvent.king : null;
 
-          const introGroup = introStage ? introGroupFor(display.row) : null;
+          // Only the viewer's own rows ever join the intro — the opponent's side is exempt
+          // (isOwnIntroRow), so this stays false for it regardless of introStage.
+          const introApplies = Boolean(introStage) && isOwnIntroRow(display.row);
           const introHasArrived = introStage === 'entering' || introStage === 'done';
           // Viewport-relative (vh), not tile-relative like the ordinary move slide's
-          // --jump-from-x/-y below: this needs to start genuinely off the top/bottom of the
-          // *screen* regardless of tile size, so it visibly flies in over the setup header and
-          // score bar (raiseDuringIntro lifts the whole frame's stacking order for exactly that)
-          // rather than just clearing the board frame's own, much smaller, bounds.
-          const introFromY = introGroup === 'top' ? '-120vh' : '120vh';
+          // --jump-from-x/-y below: this needs to start genuinely off the bottom of the *screen*
+          // regardless of tile size, so it visibly flies in over the setup header and score bar on
+          // its way up (raiseDuringIntro lifts the whole frame's stacking order for exactly that)
+          // rather than just clearing the board frame's own, much smaller, bounds. Always up from
+          // the bottom now — only the viewer's own rows (always the bottom two on screen) ever
+          // carry this at all.
+          const introFromY = '120vh';
 
           const legal = isLegalTarget?.(actual) ?? false;
           const isPulsing = pulsePosition && samePos(actual, pulsePosition);
@@ -638,8 +639,8 @@ export function BoardGrid({
                   className={[
                     'board-piece-anim',
                     jump ? 'piece-jumping' : '',
-                    introGroup && !introHasArrived ? 'piece-intro-waiting' : '',
-                    introGroup && introHasArrived ? 'piece-intro-entering' : '',
+                    introApplies && !introHasArrived ? 'piece-intro-waiting' : '',
+                    introApplies && introHasArrived ? 'piece-intro-entering' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -647,7 +648,7 @@ export function BoardGrid({
                     {
                       '--piece-row': display.row,
                       ...(jump ? { '--jump-from-x': jump.x, '--jump-from-y': jump.y } : {}),
-                      ...(introGroup ? { '--intro-from-y': introFromY } : {}),
+                      ...(introApplies ? { '--intro-from-y': introFromY } : {}),
                     } as CSSProperties
                   }
                   // target === currentTarget so a child's animation (the idle tilt on .piece-view,

@@ -9,7 +9,8 @@ export const TIE_BREAK_SECONDS = 10;
 // introStage prop) — defined here, not just client-side, so the server can push the setup
 // countdown's own deadline back by the same amount: the player shouldn't lose real think time to
 // an animation the board is locked (not yet interactive) for anyway.
-export const INTRO_START_DELAY_MS = 300; // the bare-board beat before anything moves
+export const INTRO_START_DELAY_MS = 300; // beat before the viewer's own rows start moving in —
+// the opponent's side is already in place from the very first frame, same as before this existed
 // At least 5s of actual marching, not just "an animation that happens to run this long" — matches
 // BoardGrid.css's pieceIntroSlide duration, and its wobble keyframes' own 0.3s cycle × 18
 // iterations (see there), chosen to land on this same total rather than an arbitrary shorter one.
