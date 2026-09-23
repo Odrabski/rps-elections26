@@ -102,19 +102,25 @@ function randomBetween(min: number, max: number): number {
 }
 
 /**
- * One floater per head in the winning team's pool — fourteen faces, each exactly once. (It once
- * drew ten at random with replacement, which both left some of the winners out and doubled others
- * up; and briefly ran two of each, which was twice as many heads as the screen wanted.)
+ * One floater per head in the winning team's pool — fourteen faces, each exactly once — doubled to
+ * two of each on web (landscape, this app's own established "web" signal — see the fight
+ * cinematic's own landscape override for the same convention). (It once drew ten at random with
+ * replacement, which both left some of the winners out and doubled others up; and briefly ran two
+ * of each everywhere, which was twice as many heads as a *phone* screen wanted — the doubled count
+ * is back, but web-only now, where there's actually room for a livelier crowd.)
  *
- * The size range is deliberately wide, rolled per floater, so a crowd of fourteen distinct faces
- * reads as depth rather than as a row of identical bubbles.
+ * The size range is deliberately wide, rolled per floater, so a crowd of distinct faces reads as
+ * depth rather than as a row of identical bubbles. Duplicated pool entries are safe here: nothing
+ * downstream keys off the head asset itself, only the array index (see `key={`head-${i}`}` below).
  */
 function makeFloaters(team: Team): Floater[] {
   const pool = HIDDEN_HEAD_POOL[team];
+  const isWeb = window.matchMedia('(orientation: landscape)').matches;
+  const heads = isWeb ? [...pool, ...pool] : pool;
   const width = window.innerWidth;
   const height = window.innerHeight;
 
-  return pool.map((head) => {
+  return heads.map((head) => {
     const size = randomBetween(34, 190);
     return {
       asset: `/assets/pieces/${head}`,
