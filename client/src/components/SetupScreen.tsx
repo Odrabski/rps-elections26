@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { SETUP_SECONDS, ZONE_ROWS } from 'shared';
+import { INTRO_START_DELAY_MS, INTRO_WAVE_MS, SETUP_SECONDS, ZONE_ROWS } from 'shared';
 import type { ClientGameView, Position, Team } from 'shared';
 import { TEAM_THEME } from '../data/theme';
 import { gameSeed } from '../data/characterAssets';
@@ -13,14 +13,7 @@ import { HowToPlayButton } from './HowToPlayButton';
 import { play } from '../utils/sfx';
 import './SetupScreen.css';
 
-type IntroStage = 'hidden' | 'inner' | 'outer' | 'done';
-
-/** The one-time "soldiers march onto the board" intro's own timing — see BoardGrid's introStage
- *  prop for what each stage actually does visually. Inner rows (nearer the empty middle) arrive
- *  first, then the outer/back rows, each announced with its own swoosh. */
-const INTRO_START_DELAY_MS = 300; // the bare-board beat before anything moves
-const INTRO_WAVE_MS = 900; // matches BoardGrid.css's pieceIntroSlide duration
-const INTRO_WAVE_GAP_MS = 200; // between the inner wave landing and the outer wave starting
+type IntroStage = 'hidden' | 'entering' | 'done';
 
 interface SetupScreenProps {
   view: ClientGameView;
@@ -53,24 +46,13 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
 
   useEffect(() => {
     if (introStage !== 'hidden') return; // already 'done' — the reduced-motion skip above
-    const toInner = setTimeout(() => {
-      setIntroStage('inner');
+    const toEntering = setTimeout(() => {
+      setIntroStage('entering');
       play('intro.swoosh');
     }, INTRO_START_DELAY_MS);
-    const toOuter = setTimeout(
-      () => {
-        setIntroStage('outer');
-        play('intro.swoosh');
-      },
-      INTRO_START_DELAY_MS + INTRO_WAVE_MS + INTRO_WAVE_GAP_MS,
-    );
-    const toDone = setTimeout(
-      () => setIntroStage('done'),
-      INTRO_START_DELAY_MS + INTRO_WAVE_MS + INTRO_WAVE_GAP_MS + INTRO_WAVE_MS,
-    );
+    const toDone = setTimeout(() => setIntroStage('done'), INTRO_START_DELAY_MS + INTRO_WAVE_MS);
     return () => {
-      clearTimeout(toInner);
-      clearTimeout(toOuter);
+      clearTimeout(toEntering);
       clearTimeout(toDone);
     };
     // Runs once, off the fixed schedule above — not meant to react to anything else changing.
@@ -145,12 +127,19 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
         pieces={view.pieces}
         center={
           <CountdownRing
-            deadline={view.setupDeadline}
+            // Held at a full ring showing the plain starting number throughout the intro — the
+            // real deadline (extended by SETUP_INTRO_MS server-side, see Room.ts) would otherwise
+            // read a few seconds over SETUP_SECONDS for this brief window, which the ring's own
+            // fraction clamps visually but the digit itself would still show, and counting "62...
+            // 61... 60" before settling into the real countdown reads as a glitch rather than the
+            // held-steady "nothing's ticking yet" this is going for.
+            deadline={introDone ? view.setupDeadline : null}
             totalSeconds={SETUP_SECONDS}
             color={theme.solid}
             size={88}
             numberWeight={500}
             numberSize="2.4rem"
+            fallbackLabel={String(SETUP_SECONDS)}
           />
         }
         />

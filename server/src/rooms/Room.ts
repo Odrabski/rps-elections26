@@ -3,6 +3,7 @@ import {
   BATTLE_SEQUENCE_MS,
   CLASH_REVEAL_DELAY_MS,
   KING_CAPTURE_SEQUENCE_MS,
+  SETUP_INTRO_MS,
   SETUP_SECONDS,
   TRAP_SEQUENCE_MS,
   TURN_SECONDS,
@@ -176,8 +177,12 @@ export class Room {
     for (const team of ['red', 'blue'] as Team[]) {
       initializeTeamPieces(this.state, team);
     }
-    this.state.setupDeadline = Date.now() + SETUP_SECONDS * 1000;
-    this.setupTimer = setTimeout(() => this.forceFinalizeSetup(), SETUP_SECONDS * 1000);
+    // Pushed back by SETUP_INTRO_MS on top of the usual window: the client plays a one-time
+    // "soldiers march onto the board" intro before the setup screen is interactive at all (board
+    // locked, no tile taps land — see SetupScreen.tsx), so the countdown shouldn't burn any of the
+    // player's actual think time on an animation they couldn't have acted on regardless.
+    this.state.setupDeadline = Date.now() + SETUP_INTRO_MS + SETUP_SECONDS * 1000;
+    this.setupTimer = setTimeout(() => this.forceFinalizeSetup(), SETUP_INTRO_MS + SETUP_SECONDS * 1000);
     // A bot is instantly "ready" — random king/trap placement and hand shuffle carry no
     // strategic signal the opponent could ever see, so there's nothing for difficulty to change
     // here. Play only actually begins once the human also readies up.

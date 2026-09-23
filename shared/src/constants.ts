@@ -5,6 +5,14 @@ export const SETUP_SECONDS = 60;
 export const TURN_SECONDS = 20;
 export const TIE_BREAK_SECONDS = 10;
 
+// The setup screen's one-time "soldiers march onto the board" intro (SetupScreen.tsx, BoardGrid's
+// introStage prop) — defined here, not just client-side, so the server can push the setup
+// countdown's own deadline back by the same amount: the player shouldn't lose real think time to
+// an animation the board is locked (not yet interactive) for anyway.
+export const INTRO_START_DELAY_MS = 300; // the bare-board beat before anything moves
+export const INTRO_WAVE_MS = 900; // the slide itself — matches BoardGrid.css's pieceIntroSlide
+export const SETUP_INTRO_MS = INTRO_START_DELAY_MS + INTRO_WAVE_MS;
+
 // The client's collision cinematic (FightSequence: intro countdown → standoff → clash → cloud →
 // reveal) shares its build-up between a decisive battle and a tie, differing only in how long the
 // reveal itself is shown. Defined here (not just in FightSequence.tsx) so the server can delay

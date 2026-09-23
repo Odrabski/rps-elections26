@@ -82,10 +82,10 @@ interface BoardGridProps {
   tease?: { pieceId: string; text: string } | null;
   /** Drives the setup screen's one-time "soldiers march onto the board" intro (SetupScreen) —
    * undefined everywhere else (GameBoard never passes this), so every other caller is completely
-   * unaffected. `'hidden'` holds every intro row off-board (bare board); `'inner'` slides the two
-   * rows nearer the empty middle into place; `'outer'` does the same for the two back rows (the
-   * inner rows, already arrived, are unaffected); `'done'` is the resting state thereafter. */
-  introStage?: 'hidden' | 'inner' | 'outer' | 'done';
+   * unaffected. `'hidden'` holds every intro row off-board (bare board); `'entering'` slides every
+   * row in at once (the two rows on each side, all in one unstaggered wave); `'done'` is the
+   * resting state thereafter. */
+  introStage?: 'hidden' | 'entering' | 'done';
   /** True for the same window `introStage` is anything but `'done'` — see SetupScreen. Temporarily
    * raises the whole board frame's stacking order so a row still travelling in from genuinely off
    * the top/bottom of the *screen* (not just off the frame) visibly flies over the setup header
@@ -129,26 +129,16 @@ function jumpOffset(fromActual: Position, toActual: Position, team: Team): { x: 
   return { x: `${(to.col - from.col) * 100}%`, y: `${(from.row - to.row) * 100}%` };
 }
 
-type IntroGroup = 'outer-top' | 'inner-top' | 'inner-bottom' | 'outer-bottom';
+type IntroGroup = 'top' | 'bottom';
 
-/** Which setup-intro wave a display row belongs to — null for the two middle rows, which never
- * hold a piece anyway. Fixed regardless of team: every viewer already sees their own two rows at
- * the bottom and the opponent's at the top (boardMirror.ts), so "inner" (nearer the empty middle)
- * and "outer" (the back row) land on the same display indices for both sides. */
+/** Which side of the board a display row flies in from — null for the two middle rows, which
+ * never hold a piece anyway. Fixed regardless of team: every viewer already sees their own two
+ * rows at the bottom and the opponent's at the top (boardMirror.ts). All four rows arrive in one
+ * unstaggered wave; this only decides *which* screen edge a given row comes from. */
 function introGroupFor(displayRow: number): IntroGroup | null {
-  if (displayRow === 0) return 'outer-top';
-  if (displayRow === 1) return 'inner-top';
-  if (displayRow === 4) return 'inner-bottom';
-  if (displayRow === 5) return 'outer-bottom';
+  if (displayRow === 0 || displayRow === 1) return 'top';
+  if (displayRow === 4 || displayRow === 5) return 'bottom';
   return null;
-}
-
-/** Whether a given intro group's wave has started (and is animating in, or has already settled)
- * as of the current stage — see BoardGridProps.introStage. */
-function introArrived(group: IntroGroup, stage: NonNullable<BoardGridProps['introStage']>): boolean {
-  if (stage === 'hidden') return false;
-  if (stage === 'inner') return group.startsWith('inner');
-  return true; // 'outer' or 'done' — both waves are moving or already settled
 }
 
 type ArrowDirection = 'up' | 'down' | 'left' | 'right';
@@ -568,13 +558,13 @@ export function BoardGrid({
             kingCaptureEvent && atCapturedKing && kingCapturePhase === 'dissolve' ? kingCaptureEvent.king : null;
 
           const introGroup = introStage ? introGroupFor(display.row) : null;
-          const introHasArrived = introGroup && introStage ? introArrived(introGroup, introStage) : true;
+          const introHasArrived = introStage === 'entering' || introStage === 'done';
           // Viewport-relative (vh), not tile-relative like the ordinary move slide's
           // --jump-from-x/-y below: this needs to start genuinely off the top/bottom of the
           // *screen* regardless of tile size, so it visibly flies in over the setup header and
           // score bar (raiseDuringIntro lifts the whole frame's stacking order for exactly that)
           // rather than just clearing the board frame's own, much smaller, bounds.
-          const introFromY = introGroup === 'outer-top' || introGroup === 'inner-top' ? '-120vh' : '120vh';
+          const introFromY = introGroup === 'top' ? '-120vh' : '120vh';
 
           const legal = isLegalTarget?.(actual) ?? false;
           const isPulsing = pulsePosition && samePos(actual, pulsePosition);
