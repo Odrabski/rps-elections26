@@ -112,15 +112,6 @@ export function pieceHeadAsset(piece: ClientPieceView, seed: string): string {
   return hiddenHeadAsset(piece.team, piece.id, seed).asset;
 }
 
-/** A random (deliberately *not* seeded/deterministic like hiddenHeadAsset) head from a team's
- * pool — for the setup intro's whack-a-mole pop-up (BoardGrid.tsx), where a popped figure showing
- * a different face each time is the whole point, unlike every other use of this pool. */
-export function randomHeadAsset(team: Team): { asset: string; id: string } {
-  const pool = HIDDEN_HEAD_POOL[team];
-  const file = pool[Math.floor(Math.random() * pool.length)];
-  return { asset: `/assets/pieces/${file}`, id: file.replace(/\.\w+$/, '') };
-}
-
 /** Corrected display name per head portrait — keyed by the full headId (with its co_/op_
  * prefix). Falls back to the raw prefix-stripped, upper-cased filename for any id not listed
  * here, so a newly added portrait never ends up with a blank name. */

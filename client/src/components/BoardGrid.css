@@ -525,30 +525,6 @@
   }
 }
 
-/* The setup intro's opponent whack-a-mole pop-up (BoardGrid.tsx's poppedPieces) — a figure rising
-   out of its empty hole, holding, then sinking back down, on repeat for the whole intro window.
-   Directly on .board-piece-wrap like piece-falling/piece-returning above, so it needs the same
-   translateX(-50%) centering restated at every step. Timed to match POP_RISE_MS/POP_HOLD_MS/
-   POP_SINK_MS in BoardGrid.tsx (200/300/200 of this animation's 700ms total). */
-.board-pop-figure {
-  animation: piecePopRise 0.7s ease-in-out;
-}
-
-@keyframes piecePopRise {
-  0% {
-    transform: translateX(-50%) translateY(100%);
-  }
-  28.6% {
-    transform: translateX(-50%) translateY(0);
-  }
-  71.4% {
-    transform: translateX(-50%) translateY(0);
-  }
-  100% {
-    transform: translateX(-50%) translateY(100%);
-  }
-}
-
 /* The hole filling back in behind it. Fades rather than cutting, and shrinks toward its own
    centre so the ground reads as closing over rather than the image simply switching off. */
 .board-hole-closing {
@@ -851,14 +827,6 @@
   .piece-intro-entering .piece-view,
   .piece-intro-entering .piece-mask {
     animation: none;
-  }
-
-  /* Moot in practice — reduced motion skips straight to introStage 'done' on mount
-     (SetupScreen.tsx), so poppedPieces never populates and this class is never applied — but kept
-     for the same belt-and-suspenders reasoning as the pair above. */
-  .board-pop-figure {
-    animation: none;
-    transform: translateX(-50%);
   }
 
   @keyframes pieceJumpReduced {
