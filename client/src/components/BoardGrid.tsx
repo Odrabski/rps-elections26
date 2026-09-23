@@ -278,8 +278,16 @@ export function BoardGrid({
     jumpTimersRef.current.add(timer);
   }, []);
 
+  // Neither of these two idle-wobble loops has any business running for a match's whole length
+  // regardless of what's actually on screen — skipped outright for a reduced-motion visitor (the
+  // CSS keyframes they trigger are already silenced by @media (prefers-reduced-motion: reduce),
+  // but until now the JS scheduling/DOM-query/class-toggle work behind them kept happening anyway,
+  // for no visible result), and paused while the tab is hidden rather than left ticking away for
+  // the whole time someone's tabbed away mid-match.
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
 
     const scheduleNext = () => {
@@ -291,18 +299,46 @@ export function BoardGrid({
       }, delay);
     };
 
-    scheduleNext();
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        clearTimeout(timer);
+      } else {
+        scheduleNext();
+      }
+    };
+
+    if (!document.hidden) scheduleNext();
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [wobbleRandomPiece]);
 
   // A second, independent idle wobble — fixed 8s cadence (not randomized like the one above) and
-  // tilted the opposite direction, so the board never reads as just one recurring animation.
+  // tilted the opposite direction, so the board never reads as just one recurring animation. Same
+  // reduced-motion skip and tab-visibility pause as the loop above.
   useEffect(() => {
-    const interval = setInterval(() => wobbleRandomPiece('board-piece-tilt-reverse'), TILT_FIXED_INTERVAL_MS);
-    return () => clearInterval(interval);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const start = () => {
+      interval = setInterval(() => wobbleRandomPiece('board-piece-tilt-reverse'), TILT_FIXED_INTERVAL_MS);
+    };
+    const stop = () => {
+      clearInterval(interval);
+      interval = undefined;
+    };
+
+    const onVisibilityChange = () => (document.hidden ? stop() : start());
+
+    if (!document.hidden) start();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [wobbleRandomPiece]);
 
   // The trap sequence's own phase clock — restarts whenever a genuinely new trapEvent arrives
