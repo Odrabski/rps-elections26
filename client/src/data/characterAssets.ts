@@ -152,6 +152,52 @@ function headDisplayName(headId: string): string {
   return HEAD_DISPLAY_NAME[headId] ?? headId.replace(/^(co_|op_)/, '').toUpperCase();
 }
 
+/** Each portrait's real surname in Hebrew, and whether the person behind it is a woman — for the
+ *  fight reveal's "<NAME> ניצח/ניצחה" line (FightSequence.tsx), replacing the old generic
+ *  "ניצחון לקואליציה/לאופוזיציה". `fem` defaults to false (ניצח) where unmarked below.
+ *
+ *  co_strook, op_tropper and op_ronen are unconfirmed guesses (spelling and gender both) — ask
+ *  before trusting those three if it matters. */
+const HEAD_HEBREW_NAME: Record<string, { name: string; fem?: boolean }> = {
+  co_aryederi: { name: 'דרעי' },
+  co_asher: { name: 'אשר' },
+  co_bengvir: { name: 'בן גביר' },
+  co_bibi: { name: 'נתניהו' },
+  co_goldknopf: { name: 'גולדקנופף' },
+  co_karii: { name: 'קרעי' },
+  co_katz: { name: 'כץ' },
+  co_levin: { name: 'לוין' },
+  co_miriregev: { name: 'רגב', fem: true },
+  co_rottman: { name: 'רוטמן' },
+  co_saar: { name: 'סער' },
+  co_smotrich: { name: 'סמוטריץ׳' },
+  co_strook: { name: 'שטרוק' },
+  co_taly: { name: 'גוטליב', fem: true },
+  op_bennet: { name: 'בנט' },
+  op_lapid: { name: 'לפיד' },
+  op_yairgolan: { name: 'גולן' },
+  op_liberman: { name: 'ליברמן' },
+  op_lazimi: { name: 'לזימי', fem: true },
+  op_gadi: { name: 'איזנקוט' },
+  op_tropper: { name: 'טרופר' },
+  op_bennygantz: { name: 'גנץ' },
+  op_keren: { name: 'טרנר', fem: true },
+  op_efrat: { name: 'רייטן', fem: true },
+  op_gilad: { name: 'קריב' },
+  op_ronen: { name: 'רונן' },
+  op_yoaz: { name: 'הנדל' },
+  op_merav: { name: 'בן ארי', fem: true },
+};
+
+/** "<NAME> ניצח"/"<NAME> ניצחה" for whichever portrait just won a fight — see HEAD_HEBREW_NAME.
+ *  Falls back to the plain (transliterated) display name for a portrait not listed there, so a
+ *  newly added one never renders blank. */
+export function headWinPhrase(headId: string): string {
+  const entry = HEAD_HEBREW_NAME[headId];
+  const name = entry?.name ?? headDisplayName(headId);
+  return `${name} ${entry?.fem ? 'ניצחה' : 'ניצח'}`;
+}
+
 export interface FightVisual {
   bodyAsset: string;
   headAsset: string;

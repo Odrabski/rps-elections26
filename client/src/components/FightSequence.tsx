@@ -9,7 +9,7 @@ import {
   FIGHT_SEQUENCE_MS,
   TIE_SEQUENCE_MS,
 } from 'shared';
-import { resolveFightVisual, type FightVisual } from '../data/characterAssets';
+import { headWinPhrase, resolveFightVisual, type FightVisual } from '../data/characterAssets';
 import { TEAM_THEME } from '../data/theme';
 import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play, playClip, prefetchClip } from '../utils/sfx';
@@ -207,12 +207,9 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
           <div className="fight-result-text" style={{ color: winnerTheme.text }}>
             {winnerVisual.headName.toUpperCase()}
           </div>
-          {/* Written out per bloc rather than composed from the team label: the labels carry a
-              definite article (הקואליציה), and Hebrew's ל absorbs it — "ניצחון להקואליציה" is
-              wrong where "ניצחון לקואליציה" is right. */}
-          <div className="fight-result-subtext">
-            {winner.team === 'blue' ? 'ניצחון לקואליציה' : 'ניצחון לאופוזיציה'}
-          </div>
+          {/* The winner's own surname, not the bloc — "<NAME> ניצח/ניצחה" (headWinPhrase,
+              characterAssets.ts), gendered per the actual person behind the portrait. */}
+          <div className="fight-result-subtext">{headWinPhrase(winnerHeadId)}</div>
         </div>
       </div>
     );
