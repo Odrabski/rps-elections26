@@ -38,9 +38,9 @@ const COUNT_LABELS = ['3', '2', '1', 'FIGHT'];
  *
  * The trumpet is 1.75s and starts decaying around 0.95s in, so the voice enters at 1.15s — over
  * the ringing tail rather than after silence, which is how a herald actually sounds. The longest
- * name call is 2.19s, putting the pair at about 3.34s: inside the 3.6s the reveal holds
- * (FIGHT_REVEAL_MS), with ~260ms spare. Re-record a name much longer than that and this needs to
- * come down, or FIGHT_REVEAL_MS up.
+ * call is 3.84s (LAZIMI, real recording — see tools/build-winner-calls.mjs), putting the pair at
+ * about 4.99s: inside the 5.3s the reveal holds (FIGHT_REVEAL_MS), with ~310ms spare. Re-record a
+ * name much longer than that and this needs to come down, or FIGHT_REVEAL_MS up.
  */
 const WIN_CALL_DELAY_MS = 1150;
 
