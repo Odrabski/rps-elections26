@@ -26,8 +26,11 @@ const CUES = {
   'setup.wrong-side': 1,
   'setup.shuffle': 1,
   'setup.begin': 1,
-  // The setup screen's own soldier march-in intro — one per wave (inner rows, then outer).
+  // The setup screen's own soldier march-in intro.
   'intro.swoosh': 1,
+  // One shared footfall per wobble cycle, standing in for the whole dozen marching pieces at
+  // once — see SetupScreen's own MARCH_STEP_MS. A few variants since it repeats ~9 times a game.
+  'intro.march': 3,
   'piece.select': 4,
   'move.step': 2,
   'move.opponent': 2,
@@ -60,6 +63,9 @@ const GAIN: Partial<Record<Sfx, number>> = {
   'piece.select': 0.5,
   'move.step': 0.45,
   'move.opponent': 0.45,
+  // Punchy and close by design (kenney_impact-sounds' concrete footsteps) — trimmed down since it
+  // repeats every 300ms for most of the intro and has no other cue playing over it to blend into.
+  'intro.march': 0.5,
   'ui.tap': 0.5,
   'setup.wrong-side': 0.6,
   'setup.shuffle': 0.7,

@@ -27,6 +27,9 @@ interface SetupScreenProps {
 }
 
 const PULSE_DURATION_MS = 700;
+/** The march's own footfall cadence — matches BoardGrid.css's introBodyWobble/introHeadWobble
+ *  step length exactly (see the intro effect below), not tuned independently. */
+const MARCH_STEP_MS = 300;
 
 export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, onReady, onExit }: SetupScreenProps) {
   const theme = TEAM_THEME[team];
@@ -54,15 +57,23 @@ export function SetupScreen({ view, team, onPlaceSpecial, onShuffle, onReset, on
     // Marked the moment the intro is committed to playing, not once it finishes — a refresh
     // partway through should resume at 'done', not replay from the start.
     markSetupIntroSeen(view.roomCode);
-    const toEntering = setTimeout(() => {
-      setIntroStage('entering');
-      play('intro.swoosh');
-    }, INTRO_START_DELAY_MS);
-    const toDone = setTimeout(() => setIntroStage('done'), INTRO_START_DELAY_MS + INTRO_WAVE_MS);
-    return () => {
-      clearTimeout(toEntering);
-      clearTimeout(toDone);
-    };
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    timers.push(
+      setTimeout(() => {
+        setIntroStage('entering');
+        play('intro.swoosh');
+        // One footfall per wobble cycle — BoardGrid.css's introBodyWobble/introHeadWobble run a
+        // fixed 10 iterations of 0.3s (MARCH_STEP_MS) to cover the same INTRO_WAVE_MS the march
+        // takes, so this rides the exact same cadence rather than a separately-tuned one. A single
+        // shared cue stands in for the whole dozen pieces landing together — one footstep per
+        // piece per beat would be an actual stampede.
+        for (let at = MARCH_STEP_MS; at < INTRO_WAVE_MS; at += MARCH_STEP_MS) {
+          timers.push(setTimeout(() => play('intro.march'), at));
+        }
+      }, INTRO_START_DELAY_MS),
+    );
+    timers.push(setTimeout(() => setIntroStage('done'), INTRO_START_DELAY_MS + INTRO_WAVE_MS));
+    return () => timers.forEach(clearTimeout);
     // Runs once, off the fixed schedule above — not meant to react to anything else changing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

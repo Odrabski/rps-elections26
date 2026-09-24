@@ -102,6 +102,11 @@
     ],
     "intro.swoosh": [
       "kenney_casino-audio/Audio/card-shove-1.ogg"
+    ],
+    "intro.march": [
+      "kenney_impact-sounds/Audio/footstep_concrete_000.ogg",
+      "kenney_impact-sounds/Audio/footstep_concrete_002.ogg",
+      "kenney_impact-sounds/Audio/footstep_concrete_004.ogg"
     ]
   }
 }
