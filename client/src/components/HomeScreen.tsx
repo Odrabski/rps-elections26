@@ -100,7 +100,7 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
   useEffect(() => {
     if (hasProcessedRoomParam.current) return;
     const params = new URLSearchParams(window.location.search);
-    const roomCode = params.get('room')?.trim().toUpperCase();
+    const roomCode = params.get('room')?.trim();
     if (roomCode && roomCode.length > 0) {
       hasProcessedRoomParam.current = true;
       setCode(roomCode);
@@ -326,10 +326,11 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
             value={code}
             onFocus={() => setTyping(true)}
             onBlur={() => setTyping(false)}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            onChange={(e) => setCode(e.target.value)}
             placeholder="קוד משחק"
-            maxLength={4}
-            autoCapitalize="characters"
+            maxLength={5}
+            inputMode="numeric"
+            pattern="[0-9]*"
           />
           {/* Load-bearing preventDefault: without it this tap blurs the field first, the menu
               springs back, and the button moves out from under the finger before the tap lands.
