@@ -328,7 +328,7 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
             onBlur={() => setTyping(false)}
             onChange={(e) => setCode(e.target.value)}
             placeholder="קוד משחק"
-            maxLength={5}
+            maxLength={4}
             inputMode="numeric"
             pattern="[0-9]*"
           />

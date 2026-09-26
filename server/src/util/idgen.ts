@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 // alphanumeric code was.
 const CODE_CHARS = '0123456789';
 
-export function generateRoomCode(length = 5): string {
+export function generateRoomCode(length = 4): string {
   let code = '';
   for (let i = 0; i < length; i++) {
     code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
