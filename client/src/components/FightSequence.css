@@ -344,6 +344,13 @@
   top: 65px;
   left: 50%;
   width: 238px;
+  /* cloud2.webp is 512x512. Same reasoning as .board-clash-cloud's own aspect-ratio (BoardGrid.css)
+     — the keyframe below centers via translate(-50%, -50%), which shifts by half the element's
+     OWN height, and without this that height is 0 until the bitmap actually arrives. The cloud
+     then hangs downward from `top` instead of straddling it — plainly wrong on the very first
+     fight of a match, before the file is cached, which is exactly the moment a player is most
+     likely to notice it. */
+  aspect-ratio: 1;
   animation: fightCloudLoop 750ms ease-in-out forwards;
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5));
 }
