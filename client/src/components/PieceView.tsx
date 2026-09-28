@@ -26,6 +26,11 @@ interface PieceViewProps {
    *  show. Every revealed head tilts side to side for as long as this is on. Ignored (victoryPose
    *  wins) for the attacker itself. */
   revealed?: boolean;
+  /** Never draws the crown even if the resolved visual calls for one — for the winning side's own
+   *  revealed-but-alive king during a king-capture reveal (BoardGrid.tsx), which reuses the same
+   *  revealed-king visual (body/head) resolvePieceVisual already gives the captured king, minus
+   *  the crown: it never actually fell, so crowning it here would read as a second king. */
+  hideCrown?: boolean;
 }
 
 /** Only these two revealed-back sprites (per team) have the off-center weapon-arm that can spill
@@ -45,7 +50,7 @@ const EDGE_MIRROR_ASSET_RE = /_(?:rock|scissors)_x\.webp$/;
  */
 const BOARD_SIZES = '(max-width: 600px) 23vw, 185px';
 
-export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed }: PieceViewProps) {
+export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPose, revealed, hideCrown }: PieceViewProps) {
   const revealedTrap = Boolean(revealed) && piece.kind === 'trap';
   const revealedSoldier = Boolean(revealed) && piece.kind === 'soldier' && Boolean(piece.hand);
   const { asset, maskAsset, maskId, bodyFamily, crown, name } = victoryPose
@@ -98,7 +103,7 @@ export function PieceView({ piece, team, seed, selected, mirrorAtEdge, victoryPo
           decoding="async"
         />
       )}
-      {crown && (
+      {crown && !hideCrown && (
         /* Sits over the head rather than in it — same left/shift/scale conventions as the mask
            above, so it rides the per-portrait head corrections and the nod keyframes instead of
            drifting off a wobbling head. Rendered after the mask so it paints on top of it. */

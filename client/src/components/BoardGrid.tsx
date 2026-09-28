@@ -441,6 +441,16 @@ export function BoardGrid({
     return () => clearTimeout(timer);
   }, [kingCaptureEvent]);
 
+  // The winning side's own, still-alive king — wherever it actually stands, not the captured
+  // king's tile. Computed once rather than per-cell: a full scan is fine here, this only ever
+  // runs during the rare 'victory' beat of a match-ending capture.
+  const winningKingPosition =
+    kingCaptureEvent && kingCapturePhase === 'victory'
+      ? cells
+          .map(({ actual }) => getPieceAt(actual))
+          .find((p) => p?.kind === 'king' && p.alive && p.team !== kingCaptureEvent.fadingTeam)?.position
+      : undefined;
+
   // Captured during the cell loop below rather than looked up separately: BoardGrid only knows
   // `tease` by piece id, and the loop is already finding that exact piece (through whichever
   // override — clash, trap, king-capture — currently applies to its tile) to decide what renders
@@ -604,7 +614,11 @@ export function BoardGrid({
                   'board-tile',
                   legal ? 'board-tile-legal' : '',
                   lastMoveTeam ? `board-tile-last-move-${lastMoveTeam}` : '',
-                  kingCaptureEvent && samePos(actual, kingCaptureEvent.king.position) ? 'board-tile-king-capture' : '',
+                  kingCaptureEvent &&
+                  (samePos(actual, kingCaptureEvent.king.position) ||
+                    (winningKingPosition && samePos(actual, winningKingPosition)))
+                    ? 'board-tile-king-capture'
+                    : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -636,7 +650,9 @@ export function BoardGrid({
               )}
               {kingDissolving && (
                 <div className="board-piece-anim" style={{ '--piece-row': display.row } as CSSProperties}>
-                  <div className="board-piece-wrap piece-dissolving">
+                  {/* Faster than piece-dissolving's own default — the captured king should vanish
+                      right away, not linger through the beat the way a spent trap does. */}
+                  <div className="board-piece-wrap piece-dissolving king-dissolving-fast">
                     <PieceView piece={kingDissolving} team={team} seed={seed} mirrorAtEdge={display.col === 0} />
                   </div>
                 </div>
@@ -715,6 +731,14 @@ export function BoardGrid({
                           ? true
                           : undefined
                       }
+                      // The winning side's own king reuses the same revealed-king visual as the
+                      // captured one (resolvePieceVisual's king branch) — real body/head, just
+                      // without the crown, since it never actually fell. The captured king (whose
+                      // own team is always kingCaptureEvent.fadingTeam) keeps its crown, briefly,
+                      // during its own dissolve beat — see kingDissolving above, unaffected by this.
+                      hideCrown={Boolean(
+                        kingCaptureEvent && piece.kind === 'king' && piece.team !== kingCaptureEvent.fadingTeam,
+                      )}
                     />
                   </div>
                 </div>

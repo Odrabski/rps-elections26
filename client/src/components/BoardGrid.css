@@ -495,6 +495,14 @@
   animation: pieceDissolve 0.4s ease-in forwards;
 }
 
+/* The captured king specifically (BoardGrid.tsx's kingDissolving) — shouldn't linger through the
+   full 0.4s every other dissolve gets; it should read as gone right away. Same keyframe, just
+   faster — a longhand override rather than restating the whole shorthand, so it only needs to win
+   on duration. */
+.king-dissolving-fast {
+  animation-duration: 0.15s;
+}
+
 @keyframes pieceDissolve {
   from {
     transform: translateX(-50%) scale(1);
