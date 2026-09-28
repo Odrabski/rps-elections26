@@ -36,13 +36,17 @@ const COUNT_LABELS = ['3', '2', '1', 'FIGHT'];
 /**
  * How long after the reveal the winner's name is called.
  *
- * The trumpet is 1.75s and starts decaying around 0.95s in, so the voice enters at 1.15s — over
- * the ringing tail rather than after silence, which is how a herald actually sounds. The longest
- * call is 3.84s (LAZIMI, real recording — see tools/build-winner-calls.mjs), putting the pair at
- * about 4.99s: inside the 5.3s the reveal holds (FIGHT_REVEAL_MS), with ~310ms spare. Re-record a
- * name much longer than that and this needs to come down, or FIGHT_REVEAL_MS up.
+ * The trumpet is 1.75s and starts decaying around 0.95s in, so the voice enters right at 1.0s —
+ * over the start of the ringing tail rather than after silence, which is how a herald actually
+ * sounds, while starting as soon as that tail begins rather than waiting further into it.
+ *
+ * Not sized to fit inside FIGHT_REVEAL_MS (3.6s) — the call is fire-and-forget (see the constant's
+ * own comment in shared/src/constants.ts) and is allowed to keep playing after the reveal ends, so
+ * a name longer than the remaining window (LAZIMI, 3.84s, real recording — see
+ * tools/build-winner-calls.mjs) just finishes audibly over the next turn or two instead of being
+ * cut off.
  */
-const WIN_CALL_DELAY_MS = 1150;
+const WIN_CALL_DELAY_MS = 1000;
 
 export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }: FightSequenceProps) {
   const [phase, setPhase] = useState<Phase>('intro');

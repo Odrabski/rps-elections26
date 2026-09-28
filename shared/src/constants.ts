@@ -28,11 +28,13 @@ const FIGHT_BUILD_UP_MS = FIGHT_BEAT_MS * 4 + FIGHT_STANDOFF_MS + FIGHT_CLASH_MS
 /** How long the winner is held on screen after the cloud clears. Exported because the
  * client sizes the loser's dissolve to it — see .fight-figure-loser.
  *
- * Sized to the longest winner-call clip, not a round number: FightSequence's WIN_CALL_DELAY_MS
- * (1150ms) plus the longest of the win.<id>.mp3 announcements (3.84s, LAZIMI, once real
- * recordings replaced the synthesised ones — see tools/build-winner-calls.mjs) is 4.99s; this
- * leaves that ~310ms of spare before the reveal moves on. */
-export const FIGHT_REVEAL_MS = 5300;
+ * Purely the visual hold / board-lock duration — not sized to the winner-call voice
+ * (win.<id>.mp3, FightSequence.tsx's WIN_CALL_DELAY_MS). That clip is fire-and-forget: once
+ * started it keeps playing to completion regardless of this reveal ending or the board
+ * returning to interactive play, the same as any other sfx cue, so a name longer than this
+ * window (LAZIMI, 3.84s) simply finishes audibly over the next turn or two rather than being
+ * cut off. */
+export const FIGHT_REVEAL_MS = 3600;
 /** A tie has no reveal screen of its own — the weapon picker itself is the "reveal", so the
  * cinematic ends the instant the clash-cloud beat finishes. */
 export const TIE_REVEAL_MS = 0;
