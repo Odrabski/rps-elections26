@@ -549,6 +549,7 @@
   position: relative;
   align-self: center;
   width: 149.04px; /* 82.8px * 1.2 * 1.5 */
+  margin-top: -20px;
   opacity: 0.88;
   transform-origin: bottom center;
   animation: aboutFigureWobble 4s ease-in-out infinite;
