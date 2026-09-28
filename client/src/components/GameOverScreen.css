@@ -17,6 +17,20 @@
   align-items: center;
   gap: 12px;
   text-align: center;
+  /* This screen replaces the board with a hard React unmount/mount, no cross-fade of its own —
+     without this the panel would just appear instantly rather than land. */
+  animation: gameoverPanelIn 0.4s ease-out;
+}
+
+@keyframes gameoverPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .gameover-emoji {
@@ -132,6 +146,10 @@
   .gameover-invite-heading {
     animation: none;
     color: var(--gold, #d4af37);
+  }
+
+  .gameover-panel {
+    animation: none;
   }
 }
 

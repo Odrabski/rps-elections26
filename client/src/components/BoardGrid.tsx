@@ -672,6 +672,17 @@ export function BoardGrid({
                       falling ? 'piece-falling' : '',
                       returning ? 'piece-returning' : '',
                       kingCaptureEvent && piece.team === kingCaptureEvent.fadingTeam && piece.id !== kingCaptureEvent.attacker.id ? 'piece-army-fading' : '',
+                      // The winning side's *other* soldiers turn to face the camera at this same
+                      // beat (see the revealed prop just below) but get no equivalent treatment of
+                      // their own without this — piece-army-fading above only ever applies to the
+                      // losing side, so these would otherwise hard-cut from the back-facing
+                      // disguise to the front-facing revealed art with nothing to cushion it.
+                      kingCaptureEvent &&
+                      kingCapturePhase === 'victory' &&
+                      piece.team !== kingCaptureEvent.fadingTeam &&
+                      piece.id !== kingCaptureEvent.attacker.id
+                        ? 'piece-army-revealing'
+                        : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -745,6 +756,20 @@ export function BoardGrid({
           {trapEvent.attacker.team === team
             ? 'אופס, נפלת לתרגיל פוליטי מלוכלך'
             : 'הופה! הפלת את היריב שלך בפח'}
+        </div>
+      )}
+      {/* Lands on the same beat as the crown/fanfare (both fire at CLASH_JUMP_MS after the event —
+          see GameBoard.tsx's own `crown` timeout) and stays up for the rest of the reveal, same
+          window armyFadeGray already holds. Viewer-relative, like every other win/lose read in this
+          game (GameOverScreen's own won/lost split) — the same capture reads as VICTORY to one side
+          and GAME OVER to the other. */}
+      {kingCapturePhase === 'victory' && kingCaptureEvent && (
+        <div
+          className={`king-result-banner ${
+            kingCaptureEvent.attacker.team === team ? 'king-result-banner-victory' : 'king-result-banner-defeat'
+          }`}
+        >
+          {kingCaptureEvent.attacker.team === team ? 'VICTORY' : 'GAME OVER'}
         </div>
       )}
     </div>
