@@ -95,15 +95,30 @@ button {
   touch-action: manipulation;
 }
 
-/* Keeps the artwork out of a long-press "Save Image" sheet on iOS and out of a drag on desktop.
-   A deterrent against picking the art up by accident or on a whim — not protection: every file is
-   still an ordinary URL the browser has already downloaded, and anyone who wants one can take it
-   from the network panel or by typing the path. */
-img {
+/* Keeps the artwork out of a long-press "Save Image" sheet on iOS and out of a drag on desktop —
+   originally img-only, widened to the whole app: on a touchscreen a tap that starts on or drifts
+   onto *any* plain text/element near the board (a score number, a team label, the phase pill) can
+   trigger the browser's native text-selection highlight just as easily as an image can trigger its
+   save sheet, and either one eats the touch that was meant to land as a tile tap. A deterrent
+   against picking the art up by accident or on a whim — not protection: every file is still an
+   ordinary URL the browser has already downloaded, and anyone who wants one can take it from the
+   network panel or by typing the path. */
+#root,
+#root * {
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* The one place actual text selection/editing still has to work — the join-code field and (dev
+   only) the head-position editor's numeric inputs. Prefixed with #root (matching the blanket
+   rule's own specificity) rather than a bare `input, textarea` — a plain type selector loses to
+   `#root *`'s ID specificity regardless of source order otherwise. */
+#root input,
+#root textarea {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 h1,

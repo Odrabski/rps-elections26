@@ -30,6 +30,9 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-template-rows: repeat(6, 1fr);
+  /* Same reasoning as .board-tile below — belt-and-suspenders for any touch that lands on the
+     grid itself rather than squarely on one tile's own hit area. */
+  touch-action: none;
 }
 
 .board-cell {
@@ -45,6 +48,10 @@
   border: none;
   background: transparent;
   cursor: pointer;
+  /* Overrides index.css's button default of `manipulation`, which still permits panning — a touch
+     that drifts even slightly during a tap can otherwise be read as a scroll instead of a tap. The
+     board never needs to scroll or pinch-zoom, so there's nothing to lose by disabling it outright. */
+  touch-action: none;
 }
 
 .board-tile:disabled {
