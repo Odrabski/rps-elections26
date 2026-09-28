@@ -5,6 +5,7 @@ import { TEAM_THEME } from '../data/theme';
 import { play, preload } from '../utils/sfx';
 import { LogoPeeker, MenuPeekers } from './MenuPeekers';
 import { Modal, HowToPlayModal } from './HowToPlayModal';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import './HomeScreen.css';
 
 interface HomeScreenProps {
@@ -245,9 +246,27 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
                     disabled={chosenTeam !== null}
                   >
                     <span className={`team-pick-fan ${chosenTeam === team ? '' : 'team-pick-head-gray'}`}>
-                      <img src={`/assets/pieces/${heads[team][1]}`} alt="" className="team-pick-head team-pick-head-side team-pick-head-left" />
-                      <img src={`/assets/pieces/${heads[team][2]}`} alt="" className="team-pick-head team-pick-head-side team-pick-head-right" />
-                      <img src={`/assets/pieces/${heads[team][0]}`} alt="" className="team-pick-head team-pick-head-center" />
+                      <img
+                        src={`/assets/pieces/${heads[team][1]}`}
+                        srcSet={pieceSrcSet(`/assets/pieces/${heads[team][1]}`)}
+                        sizes="60px"
+                        alt=""
+                        className="team-pick-head team-pick-head-side team-pick-head-left"
+                      />
+                      <img
+                        src={`/assets/pieces/${heads[team][2]}`}
+                        srcSet={pieceSrcSet(`/assets/pieces/${heads[team][2]}`)}
+                        sizes="60px"
+                        alt=""
+                        className="team-pick-head team-pick-head-side team-pick-head-right"
+                      />
+                      <img
+                        src={`/assets/pieces/${heads[team][0]}`}
+                        srcSet={pieceSrcSet(`/assets/pieces/${heads[team][0]}`)}
+                        sizes="79px"
+                        alt=""
+                        className="team-pick-head team-pick-head-center"
+                      />
                     </span>
                     <span className="team-pick-label" style={{ color: theme.text }}>
                       {theme.label}
@@ -393,7 +412,13 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
                   onClick={() => setFigureIndex((i) => nextRandom(i, ABOUT_BODIES.length))}
                   aria-label="החליפו נשק"
                 >
-                  <img src={`/assets/pieces/${ABOUT_BODIES[figureIndex]}`} alt="" className="about-figure-body" />
+                  <img
+                    src={`/assets/pieces/${ABOUT_BODIES[figureIndex]}`}
+                    srcSet={pieceSrcSet(`/assets/pieces/${ABOUT_BODIES[figureIndex]}`)}
+                    sizes="149px"
+                    alt=""
+                    className="about-figure-body"
+                  />
                 </button>
                 <button
                   type="button"
@@ -401,7 +426,13 @@ export function HomeScreen({ onCreate, onJoin, errorMessage }: HomeScreenProps) 
                   onClick={() => setHeadIndex((i) => nextRandom(i, ABOUT_HEADS.length))}
                   aria-label="החליפו דמות"
                 >
-                  <img src={`/assets/pieces/${ABOUT_HEADS[headIndex]}`} alt="" className="about-figure-head" />
+                  <img
+                    src={`/assets/pieces/${ABOUT_HEADS[headIndex]}`}
+                    srcSet={pieceSrcSet(`/assets/pieces/${ABOUT_HEADS[headIndex]}`)}
+                    sizes="91px"
+                    alt=""
+                    className="about-figure-head"
+                  />
                 </button>
               </div>
               <p className="about-caption">המשחק נוצר על ידי עמרי דרבסקי</p>

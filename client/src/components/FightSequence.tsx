@@ -238,7 +238,15 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
           <FightFigure visual={leftVisual} sizesAttr="130px" />
         </div>
 
-        {inCloud && <img src="/assets/pieces/cloud2.webp" alt="" className="fight-cloud" />}
+        {inCloud && (
+          <img
+            src="/assets/pieces/cloud2.webp"
+            srcSet={pieceSrcSet('/assets/pieces/cloud2.webp')}
+            sizes="238px"
+            alt=""
+            className="fight-cloud"
+          />
+        )}
 
         <div
           className={[

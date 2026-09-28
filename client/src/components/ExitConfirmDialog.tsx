@@ -1,4 +1,5 @@
 import { play } from '../utils/sfx';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import './ExitConfirmDialog.css';
 
 interface ExitConfirmDialogProps {
@@ -18,7 +19,13 @@ export function ExitConfirmDialog({ onConfirm, onCancel }: ExitConfirmDialogProp
   return (
     <div className="exit-confirm-overlay" onClick={onCancel}>
       <div className="exit-confirm-panel" onClick={(e) => e.stopPropagation()}>
-        <img src="/assets/pieces/crown.webp" alt="" className="exit-confirm-crown" />
+        <img
+          src="/assets/pieces/crown.webp"
+          srcSet={pieceSrcSet('/assets/pieces/crown.webp')}
+          sizes="84px"
+          alt=""
+          className="exit-confirm-crown"
+        />
         <p className="exit-confirm-text">
           לפרוש מהחיים
           <br />

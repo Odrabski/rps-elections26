@@ -13,6 +13,7 @@ import {
 import type { ClientPieceView, Position, Team } from 'shared';
 import { PieceView } from './PieceView';
 import { mirrorPosition } from '../utils/boardMirror';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play } from '../utils/sfx';
 import './BoardGrid.css';
 
@@ -746,6 +747,12 @@ export function BoardGrid({
               {showClashCloud && (
                 <img
                   src="/assets/pieces/cloud2.webp"
+                  // Measured live across phone/tablet/desktop viewports: the cloud (182% of a
+                  // tile) never actually exceeds ~240px even on a large desktop board, capped by
+                  // the board's own min(96vw, 88svh) sizing — so the 320w copy comfortably covers
+                  // every case up to a fairly high DPR.
+                  srcSet={pieceSrcSet('/assets/pieces/cloud2.webp')}
+                  sizes="(max-width: 600px) 25vw, 240px"
                   alt=""
                   className={`board-clash-cloud${clashPhase === 'dissolving' ? ' board-clash-cloud-dissolving' : ''}`}
                 />
