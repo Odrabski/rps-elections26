@@ -148,7 +148,7 @@ export function GameOverScreen({
     <div className="gameover-screen">
       <GameOverEffects winner={winner} won={won} />
       <div className="gameover-panel panel">
-        <div className="gameover-emoji">{won ? '🏆' : '🏳️'}</div>
+        <div className={`gameover-emoji${won ? ' gameover-emoji-shine' : ''}`}>{won ? '🏆' : '🏳️'}</div>
         <h1 className="gradient-heading">{won ? 'קולולו! ניצחת' : 'הפסדתם'}</h1>
         <p className="gameover-detail" style={{ color: theme.text }}>
           {detail}

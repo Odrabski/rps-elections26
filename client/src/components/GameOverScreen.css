@@ -37,6 +37,29 @@
   font-size: 3rem;
 }
 
+/* A one-time "ta-da" on the trophy specifically — a win's single focal image, otherwise fully
+   static. Same convention as tiebreakPickPop/fightCountPop elsewhere: a bounce-in that plays once
+   on mount, not a looping idle animation (this is a moment, not an invitation to tap). Lose keeps
+   the plain flag with no flourish, so a bad result is never dressed up. */
+.gameover-emoji-shine {
+  animation: gameoverTrophyShine 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes gameoverTrophyShine {
+  0% {
+    transform: scale(0.4) rotate(-15deg);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(212, 175, 55, 0));
+  }
+  60% {
+    transform: scale(1.25) rotate(8deg);
+    filter: brightness(1.5) drop-shadow(0 0 18px rgba(212, 175, 55, 0.9));
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(212, 175, 55, 0));
+  }
+}
+
 /* Sized here rather than left at the browser's 2em default, so the longest of the two results
    ("קולולו! ניצחת") still holds one line on a narrow phone. Margin zeroed because the panel is a
    flex column and already spaces its children with `gap`. */
@@ -149,6 +172,10 @@
   }
 
   .gameover-panel {
+    animation: none;
+  }
+
+  .gameover-emoji-shine {
     animation: none;
   }
 }

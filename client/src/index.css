@@ -2,8 +2,10 @@
   --text: #d9e6d2;
   --text-h: #f4faf0;
   --text-dim: rgba(224, 240, 216, 0.5);
-  --panel: rgba(12, 26, 12, 0.92);
-  --panel-border: rgba(180, 230, 150, 0.14);
+  /* Dark navy with a faint gold edge — matches the rest of the app's palette (the splash/logo art,
+     the board, every overlay) instead of the off-brand dark green this used to be. */
+  --panel: rgba(8, 15, 32, 0.92);
+  --panel-border: rgba(212, 175, 55, 0.18);
   --amber-from: #f59e0b;
   --amber-to: #d97706;
   --gold: #d4af37;
@@ -163,6 +165,22 @@ button {
   transition:
     transform 0.15s ease,
     filter 0.15s ease;
+  /* A slow breathing glow at rest — this is the button a player is deciding *whether* to tap
+     (home screen's two entry points, setup's "start playing", game-over's rematch), so it should
+     invite the tap instead of only reacting once you're already on it. Restates the box-shadow as
+     the keyframe's own base/peak, same convention as every other animated property in this
+     codebase — a keyframe that touches a property replaces the static rule's value outright. */
+  animation: btnPrimaryGlow 2.6s ease-in-out infinite;
+}
+
+@keyframes btnPrimaryGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 28px rgba(245, 158, 11, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(245, 158, 11, 0.65);
+  }
 }
 
 /* Stroke-only button glyphs, inheriting the button's own ink via currentColor rather than being a
@@ -199,6 +217,15 @@ button {
   cursor: not-allowed;
   opacity: 0.4;
   box-shadow: none;
+  /* Otherwise the idle glow keeps animating box-shadow right past this rule's own `none` — an
+     animation's per-frame value always wins over a plain static rule on the same property. */
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary {
+    animation: none;
+  }
 }
 
 .btn-secondary {
