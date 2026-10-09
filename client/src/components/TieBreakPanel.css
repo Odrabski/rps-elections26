@@ -23,14 +23,15 @@
      card's border above it (see .tiebreak-timer) instead of sitting under it. */
   padding-top: 60px;
   animation: tiebreakPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Overrides .panel's own flat, faintly-green fill (--panel) with a frosted-glass look — a light
-     gradient over the blurred backdrop, noticeably more solid than the original near-see-through
-     take (0.18/0.09) without going fully opaque white: the card's own text (--text/--text-dim,
-     both light colors meant for a dark background) would lose its contrast against a solid white
-     fill, so this stops well short of that. Plus a bright hairline border and a top inner
-     highlight to sell the "pane of glass" edge. */
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.4));
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  /* Overrides .panel's own flat, faintly-green fill (--panel) with a proper frosted-glass look —
+     a low-opacity light gradient over the heavily blurred/saturated backdrop (see backdrop-filter
+     below) rather than a solid tint, so the card reads as a pane of glass with the dark page
+     showing through it. Important for contrast, not just looks: the card's own text
+     (--text/--text-dim/--gold) are all light colors meant for a dark background — raising this
+     background's opacity (tried once, reverted) washes that text out, since it stops being "light
+     text over dark-showing-through-glass" and starts being "light text over a solid light panel". */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.09));
+  border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
   box-shadow:
