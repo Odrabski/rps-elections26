@@ -49,3 +49,8 @@ node_modules/
 /*.jpeg
 /*.jpg
 /*.mp3
+
+# Cloudflare
+cloudflare/node_modules
+cloudflare/.wrangler
+cloudflare/.dev.vars

@@ -1,0 +1,28 @@
+// RPS Politika on Cloudflare (Workers Free plan).
+//  - The built client is served as static assets: free and not counted against any request quota.
+//  - Only /ws and /stats run the Worker; both go to one Durable Object that hosts every room,
+//    exactly as the single Node process on Fly did.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rps-politika",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "../client/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/ws", "/stats"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "GAME", "class_name": "GameServer" }]
+  },
+  // The Free plan only offers SQLite-backed Durable Objects.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameServer"] }],
+  "vars": {
+    // Public by design (the browser fetches clarity.ms/tag/<id>); only used for the /stats link.
+    "VITE_CLARITY_ID": "ye8yai5w8h",
+    "STATS_USER": "omri"
+  }
+  // STATS_PASSWORD is a secret: `npx wrangler secret put STATS_PASSWORD`.
+  // Without it /stats does not exist and serves the app, same as on Fly.
+}

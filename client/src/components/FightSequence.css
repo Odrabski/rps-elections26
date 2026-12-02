@@ -5,6 +5,219 @@
   gap: 20px;
 }
 
+/* EXPERIMENT — comic-book red/blue VS split screen, replacing the old floating-heads intro on
+   this branch only. Two backgrounds per orientation, mirror images of each other (see
+   .fight-comic-bg below) — which one is shown depends on viewerTeam (a modifier class on this
+   element, set by the component), so the viewer's own side is always the one on the left, same
+   convention as everywhere else in this component.
+   Full screen on every device now, not just landscape/web — breaks out of .combat-overlay's
+   centered/padded card layout entirely (fixed + inset:0, the same way that overlay itself is
+   positioned) since there's no reason to leave any of the window showing around it either way.
+   `.fight-comic-bg`'s own background-size:cover absorbs whatever the viewport's actual aspect
+   ratio is; the media query below only swaps which art is used, not the layout. */
+.fight-comic-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fight-comic-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.fight-comic-intro-red .fight-comic-bg {
+  background-image: url('/assets/fight-vs-comic-red.webp');
+}
+
+.fight-comic-intro-blue .fight-comic-bg {
+  background-image: url('/assets/fight-vs-comic-blue.webp');
+}
+
+/* Landscape/web gets its own wider art (see splash's own splash-landscape.webp for the same
+   pattern) rather than the portrait art's own crop stretched to fit. */
+@media (orientation: landscape) {
+  .fight-comic-intro-red .fight-comic-bg {
+    background-image: url('/assets/fight-vs-comic-red-landscape.webp');
+  }
+
+  .fight-comic-intro-blue .fight-comic-bg {
+    background-image: url('/assets/fight-vs-comic-blue-landscape.webp');
+  }
+}
+
+/* Purely a positioning box (no transform of its own) — split from .fight-comic-anim below
+   specifically so a *static* vertical centering offset (top:50% + translateY(-50%), see the
+   landscape override) can live here without fighting the fly-in/shake animation's own transform,
+   which needs to own that property outright on its own element. Named by screen side, not team
+   colour: which visual actually lands on which side is the component's call (viewer-relative, see
+   FightSequence.tsx), not fixed here. */
+.fight-comic-side {
+  position: absolute;
+  top: 38%;
+  width: 50%;
+}
+
+.fight-comic-side-left {
+  left: 2%;
+}
+
+.fight-comic-side-right {
+  right: 2%;
+}
+
+/* On web/landscape the whole screen is the frame (see .fight-comic-intro's own landscape
+   override), so the fixed 38%-from-top that reads right on a tall portrait card would land too
+   high — centered vertically instead. */
+@media (orientation: landscape) {
+  .fight-comic-side {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+/* The head and its name, flying/shaking as a single unit rather than syncing two separately-
+   animated elements. Flies in once from off-screen on its own side, then hands off to a continuous
+   small shake — same two-animation handoff as the splash logo's drop-in (SplashScreen.css): the
+   shake is listed second and delayed to start exactly when the fly-in's `forwards` hold would
+   otherwise freeze it, so the transform baton passes cleanly with no jump. */
+.fight-comic-anim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.fight-comic-anim-left {
+  animation:
+    fightComicFlyInLeft 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fightComicShake 0.32s ease-in-out 0.65s infinite;
+}
+
+.fight-comic-anim-right {
+  animation:
+    fightComicFlyInRight 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fightComicShake 0.32s ease-in-out 0.65s infinite;
+}
+
+/* Sat right on top of the background rather than composited some cleverer way — the requested
+   look is literally the portrait showing through partially transparent over its own team's solid
+   colour, not a hue-shifted filter, so plain opacity already gets there on its own. Constant, not
+   part of the fly-in keyframes: the head is already off-screen (and so invisible) for the start of
+   that animation regardless, so there was nothing for a fade-in to add. */
+.fight-comic-head {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.85;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
+}
+
+/* Placed *after* the base rule above deliberately — an earlier attempt at this put a landscape
+   override for the same `width` property ahead of the base declaration instead, and at equal
+   specificity a same-property redeclaration later in the file always wins regardless of whether
+   its own media query matches, silently overriding it with plain 100% on every landscape screen.
+   .fight-comic-side is 50% of the *whole screen* here (the intro fills it edge to edge — see
+   .fight-comic-intro's own landscape override), not 50% of a ~420px portrait card, so the same
+   100%-of-side head width that looked right there reads oversized on an actual desktop screen. */
+@media (orientation: landscape) {
+  .fight-comic-head {
+    width: 60%; /* 40% * 1.5 — 50% bigger */
+  }
+}
+
+.fight-comic-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.85),
+    0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Placed after the base rule above, not before — see the comment on .fight-comic-head's own
+   landscape override for why a same-property redeclaration ahead of the base rule silently loses
+   to it regardless of the media query. */
+@media (orientation: landscape) {
+  .fight-comic-name {
+    font-size: 2.3rem; /* twice the portrait size */
+  }
+}
+
+@keyframes fightComicFlyInLeft {
+  0% {
+    transform: translateX(-160%) rotate(-10deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes fightComicFlyInRight {
+  0% {
+    transform: translateX(160%) rotate(10deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+/* Small and fast rather than a slow wobble — reads as adrenaline/tension, not a float. */
+@keyframes fightComicShake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-1.6deg);
+  }
+  75% {
+    transform: translateX(4px) rotate(1.6deg);
+  }
+}
+
+/* Dead center (top:50%) used to land the number squeezed inside the lightning bolt's own narrow
+   white zigzag on mobile — barely readable against it, and pinned at the same height as the two
+   heads themselves, crowding both. Moved up into the open, mostly-empty band above the heads
+   there instead (.fight-comic-side starts at top:38% in portrait — 12% clears it comfortably).
+   On web/landscape the frame is wide enough that dead center doesn't fight the heads (they sit
+   further apart, .fight-comic-side is vertically centered rather than anchored near the top) and
+   reads better back at the traditional centered "VS countdown" spot — see the landscape override
+   below. */
+.fight-comic-countdown {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0 0 10px rgba(0, 0, 0, 0.8),
+    0 4px 14px rgba(0, 0, 0, 0.7);
+  animation: fightCountPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 2;
+}
+
+@media (orientation: landscape) {
+  .fight-comic-countdown {
+    top: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fight-comic-anim-left,
+  .fight-comic-anim-right {
+    animation: none;
+  }
+}
+
 .fight-countdown {
   font-size: 3rem;
   font-weight: 900;
@@ -131,6 +344,13 @@
   top: 65px;
   left: 50%;
   width: 238px;
+  /* cloud2.webp is 512x512. Same reasoning as .board-clash-cloud's own aspect-ratio (BoardGrid.css)
+     — the keyframe below centers via translate(-50%, -50%), which shifts by half the element's
+     OWN height, and without this that height is 0 until the bitmap actually arrives. The cloud
+     then hangs downward from `top` instead of straddling it — plainly wrong on the very first
+     fight of a match, before the file is cached, which is exactly the moment a player is most
+     likely to notice it. */
+  aspect-ratio: 1;
   animation: fightCloudLoop 750ms ease-in-out forwards;
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5));
 }

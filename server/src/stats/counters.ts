@@ -52,15 +52,29 @@ const counters: Counters = {
   durations: [],
 };
 
+/** Called after every change. The Node host leaves it unset (memory only); the Cloudflare host
+ *  uses it to save the counters, since its Durable Object is unloaded whenever nobody is playing. */
+let onChange: (() => void) | null = null;
+export function onCountersChanged(cb: () => void): void {
+  onChange = cb;
+}
+
+/** Loads counters a host saved earlier, over the fresh ones this module starts with. */
+export function restoreCounters(saved: Counters): void {
+  Object.assign(counters, saved);
+}
+
 export function recordRoomCreated(team: Team): void {
   counters.roomsCreated++;
   counters.picksByTeam[team]++;
+  onChange?.();
 }
 
 export function recordGameStarted(vsBot: boolean): void {
   counters.gamesStarted++;
   if (vsBot) counters.botGames++;
   else counters.humanGames++;
+  onChange?.();
 }
 
 export function recordGameEnded(winner: Team | null, reason: string, seconds: number): void {
@@ -73,6 +87,7 @@ export function recordGameEnded(winner: Team | null, reason: string, seconds: nu
     // week, not the first hour after it booted.
     if (counters.durations.length > MAX_DURATIONS) counters.durations.shift();
   }
+  onChange?.();
 }
 
 export function readCounters(): Counters {

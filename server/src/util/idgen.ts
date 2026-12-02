@@ -1,7 +1,6 @@
-import { randomUUID } from 'node:crypto';
-
-// No ambiguous chars (0/O, 1/I) so a spoken/typed room code isn't error-prone.
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// Digits only — easier to type on a phone's numeric keypad and to read aloud than a mixed
+// alphanumeric code was.
+const CODE_CHARS = '0123456789';
 
 export function generateRoomCode(length = 4): string {
   let code = '';
@@ -12,5 +11,6 @@ export function generateRoomCode(length = 4): string {
 }
 
 export function generateToken(): string {
-  return randomUUID();
+  // Web Crypto, not node:crypto: the same code runs on Node and on Cloudflare Workers.
+  return crypto.randomUUID();
 }

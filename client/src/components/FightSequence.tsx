@@ -9,8 +9,9 @@ import {
   FIGHT_SEQUENCE_MS,
   TIE_SEQUENCE_MS,
 } from 'shared';
-import { resolveFightVisual, type FightVisual } from '../data/characterAssets';
+import { headWinPhrase, resolveFightVisual, type FightVisual } from '../data/characterAssets';
 import { TEAM_THEME } from '../data/theme';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play, playClip, prefetchClip } from '../utils/sfx';
 import './FightSequence.css';
 import './PieceView.css';
@@ -35,13 +36,17 @@ const COUNT_LABELS = ['3', '2', '1', 'FIGHT'];
 /**
  * How long after the reveal the winner's name is called.
  *
- * The trumpet is 1.75s and starts decaying around 0.95s in, so the voice enters at 1.15s — over
- * the ringing tail rather than after silence, which is how a herald actually sounds. The longest
- * name call is 2.19s, putting the pair at about 3.34s: inside the 3.6s the reveal holds
- * (FIGHT_REVEAL_MS), with ~260ms spare. Re-record a name much longer than that and this needs to
- * come down, or FIGHT_REVEAL_MS up.
+ * The trumpet is 1.75s and starts decaying around 0.95s in, so the voice enters right at 1.0s —
+ * over the start of the ringing tail rather than after silence, which is how a herald actually
+ * sounds, while starting as soon as that tail begins rather than waiting further into it.
+ *
+ * Not sized to fit inside FIGHT_REVEAL_MS (3.6s) — the call is fire-and-forget (see the constant's
+ * own comment in shared/src/constants.ts) and is allowed to keep playing after the reveal ends, so
+ * a name longer than the remaining window (LAZIMI, 3.84s, real recording — see
+ * tools/build-winner-calls.mjs) just finishes audibly over the next turn or two instead of being
+ * cut off.
  */
-const WIN_CALL_DELAY_MS = 1150;
+const WIN_CALL_DELAY_MS = 1000;
 
 export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }: FightSequenceProps) {
   const [phase, setPhase] = useState<Phase>('intro');
@@ -134,30 +139,37 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
   const leftVisual = viewerIsAttacker ? attackerVisual : defenderVisual;
   const rightVisual = viewerIsAttacker ? defenderVisual : attackerVisual;
 
-  // The intro screen puts the viewer's own soldier on the left too, but getting there needs two
-  // *opposite* fixes because of how the page's RTL direction (index.html dir="rtl") affects each
-  // kind of content differently:
-  //  - .fight-intro-heads is a flex row of <img> elements — flex items reverse under RTL (the
-  //    first item lands at the inline-start edge, which is the *right* for RTL) — so the DOM
-  //    order here must be [opponent, mine] to make mine land on the left.
-  //  - .fight-intro-title is plain Latin-script text (head names are never Hebrew) — a bidi run
-  //    with no RTL characters in it just reads in its own literal left-to-right order regardless
-  //    of the RTL container, so this one is NOT reversed — it needs [mine, opponent] instead, the
-  //    exact opposite DOM order from the images, to read the same way.
-  const introHeadsLeft = rightVisual;
-  const introHeadsRight = leftVisual;
-
   if (phase === 'intro') {
+    // EXPERIMENT: the comic-book red/blue split screen — see fight-comic-* in FightSequence.css.
+    // Kept here rather than behind a flag since this whole branch exists only to try it.
+    //
+    // Viewer-relative, like the rest of this component: the background art comes in a matched
+    // pair (red-left/blue-right and its mirror, blue-left/red-right — see
+    // .fight-comic-intro-red/-blue in the CSS), so "my own side on the left" holds here too
+    // instead of the screen sometimes putting the viewer's own soldier on the right.
     return (
-      <div className="fight-sequence">
-        <div className="fight-intro-title">
-          {leftVisual.headName} <span className="fight-vs">VS</span> {rightVisual.headName}
+      <div className={`fight-comic-intro fight-comic-intro-${viewerTeam}`}>
+        <div className="fight-comic-bg" />
+        <div className="fight-comic-side fight-comic-side-left">
+          <div className="fight-comic-anim fight-comic-anim-left">
+            {/* Left is always the viewer's own soldier (see leftVisual above), so its team is
+                always viewerTeam — a team-specific class here (e.g. for opacity) doesn't need its
+                own lookup. */}
+            <img src={leftVisual.headAsset} alt="" className={`fight-comic-head team-${viewerTeam}`} />
+            <div className="fight-comic-name">{leftVisual.headName}</div>
+          </div>
         </div>
-        <div className="fight-intro-heads">
-          <img src={introHeadsLeft.headAsset} alt="" className="fight-intro-head" />
-          <img src={introHeadsRight.headAsset} alt="" className="fight-intro-head" />
+        <div className="fight-comic-side fight-comic-side-right">
+          <div className="fight-comic-anim fight-comic-anim-right">
+            <img
+              src={rightVisual.headAsset}
+              alt=""
+              className={`fight-comic-head team-${viewerTeam === 'red' ? 'blue' : 'red'}`}
+            />
+            <div className="fight-comic-name">{rightVisual.headName}</div>
+          </div>
         </div>
-        <div className="fight-countdown">{COUNT_LABELS[beat]}</div>
+        <div className="fight-comic-countdown">{COUNT_LABELS[beat]}</div>
       </div>
     );
   }
@@ -181,7 +193,7 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
               it — and each side already hears its own flourish. */}
           <div className="fight-figure-pair">
             <div className="fight-figure-winner">
-              <FightFigure visual={winnerVisual} tiltHead />
+              <FightFigure visual={winnerVisual} tiltHead sizesAttr="180px" />
             </div>
             {/* The one who lost, small and drained of colour beside the winner, fading out over
                 the length of the reveal. Rendered second but placed to the winner's side in CSS,
@@ -193,18 +205,15 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
               // apart: gone just before the winner is, never lingering into the next screen.
               style={{ animationDuration: `${Math.round(FIGHT_REVEAL_MS * 0.92)}ms` }}
             >
-              <FightFigure visual={loserVisual} />
+              <FightFigure visual={loserVisual} sizesAttr="94px" />
             </div>
           </div>
           <div className="fight-result-text" style={{ color: winnerTheme.text }}>
             {winnerVisual.headName.toUpperCase()}
           </div>
-          {/* Written out per bloc rather than composed from the team label: the labels carry a
-              definite article (הקואליציה), and Hebrew's ל absorbs it — "ניצחון להקואליציה" is
-              wrong where "ניצחון לקואליציה" is right. */}
-          <div className="fight-result-subtext">
-            {winner.team === 'blue' ? 'ניצחון לקואליציה' : 'ניצחון לאופוזיציה'}
-          </div>
+          {/* The winner's own surname, not the bloc — "<NAME> ניצח/ניצחה" (headWinPhrase,
+              characterAssets.ts), gendered per the actual person behind the portrait. */}
+          <div className="fight-result-subtext">{headWinPhrase(winnerHeadId)}</div>
         </div>
       </div>
     );
@@ -226,10 +235,18 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
             .filter(Boolean)
             .join(' ')}
         >
-          <FightFigure visual={leftVisual} />
+          <FightFigure visual={leftVisual} sizesAttr="130px" />
         </div>
 
-        {inCloud && <img src="/assets/pieces/cloud2.webp" alt="" className="fight-cloud" />}
+        {inCloud && (
+          <img
+            src="/assets/pieces/cloud2.webp"
+            srcSet={pieceSrcSet('/assets/pieces/cloud2.webp')}
+            sizes="238px"
+            alt=""
+            className="fight-cloud"
+          />
+        )}
 
         <div
           className={[
@@ -241,19 +258,40 @@ export function FightSequence({ attacker, defender, outcome, seed, viewerTeam }:
             .filter(Boolean)
             .join(' ')}
         >
-          <FightFigure visual={rightVisual} />
+          <FightFigure visual={rightVisual} sizesAttr="130px" />
         </div>
       </div>
     </div>
   );
 }
 
-function FightFigure({ visual, tiltHead }: { visual: FightVisual; tiltHead?: boolean }) {
+/**
+ * FightFigure's three call sites (below) render at 130px (clash/standoff), 180px (reveal winner)
+ * and 94px (reveal loser) — all well inside the 320px srcset copy's useful range at ordinary DPRs,
+ * despite an older comment elsewhere claiming this cinematic needs the 512px originals at
+ * "216-238 CSS px": that number describes two *different*, unrelated elements that don't go
+ * through this component at all — the standalone countdown-screen VS heads (`fight-comic-head`,
+ * 260px) and the clash cloud graphic (`fight-cloud`, 238px) — not any actual character figure.
+ * `sizesAttr` is required specifically so a caller can't forget it and silently fall back to
+ * full-res.
+ */
+function FightFigure({ visual, tiltHead, sizesAttr }: { visual: FightVisual; tiltHead?: boolean; sizesAttr: string }) {
+  // Always the front-facing weapon body — resolveFightVisual only ever runs for an actual battle,
+  // which always has a known hand (see its own doc comment).
   return (
-    <div className="piece-view">
-      <img src={visual.bodyAsset} alt="" className="piece-portrait" draggable={false} />
+    <div className="piece-view piece-body-weapon">
+      <img
+        src={visual.bodyAsset}
+        srcSet={pieceSrcSet(visual.bodyAsset)}
+        sizes={sizesAttr}
+        alt=""
+        className="piece-portrait"
+        draggable={false}
+      />
       <img
         src={visual.headAsset}
+        srcSet={pieceSrcSet(visual.headAsset)}
+        sizes={sizesAttr}
         alt=""
         className={[
           'piece-mask',

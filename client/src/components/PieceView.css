@@ -147,14 +147,23 @@
    body's neckline. Most portraits in the pool share the same full-canvas framing, so one rule
    fits most of them by default — --mask-shift-x/--mask-shift-y are variables (not literals in
    the transform below) so a per-portrait override (further down) also carries into the headNod
-   tilt keyframes in BoardGrid.css without those needing their own per-portrait rule. */
+   tilt keyframes in BoardGrid.css without those needing their own per-portrait rule.
+
+   --mask-shift-x/-y are `%`, not `px`: CSS resolves a translate() percentage against the element's
+   *own* border box (the same reference the `-50%` centering term below already uses), and that box
+   is always a `%` of whatever container this renders in — so a `%` shift lands on the same visual
+   point at every size this same head+body renders at (board, tie-break panel, fight cinematic, menu
+   peeker), where a fixed `px` value only ever matched the one size it was tuned against. Every value
+   below was converted from its previous `px` figure by measuring that head's actual rendered
+   (unscaled) box on the board and dividing — the `was Npx` comment on each keeps the original number
+   for reference. */
 .piece-mask {
   position: absolute;
   left: 50%;
   top: -23%;
   width: 48.4%; /* base 44% + a global +10% bump applied to every portrait */
-  --mask-shift-x: 0px;
-  --mask-shift-y: -0.5px; /* 5px baseline - a global 1px-up bump applied to every portrait - 2.5px - 2px */
+  --mask-shift-x: 0%;
+  --mask-shift-y: -0.74%; /* was -0.5px (5px baseline - a global 1px-up bump applied to every portrait - 2.5px - 2px) */
   /* Per-portrait tilt for art that sits crooked in its own frame. A variable for the same reason
      as the shifts above: it composes with the nod keyframes' own rotate() instead of being wiped
      by them. Positive is clockwise. */
@@ -169,105 +178,321 @@
    shared framing. Widths already include the global +10% bump above (i.e. each is its old
    per-portrait width * 1.1). */
 .piece-mask-op_lazimi {
-  width: 59.77%; /* 62.92% * 0.95 */
-  --mask-shift-x: -6px; /* -2px - 2px - 2px */
-  --mask-shift-y: -5.5px; /* 5px shared baseline + 8px - 4px - 1px - 1px - 2px - 1px - 2px - 2.5px - 2px - 1px - 2px */
+  width: 54.769%;
+  --mask-shift-x: -7.19%;
+  --mask-shift-y: -3.091%;
 }
 
 .piece-mask-op_yairgolan {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -4.2px; /* -1.5px - 0.7px - 2px */
-  --mask-shift-y: -0.5px; /* 5px shared baseline + 6px - 6px - 1px - 2.5px - 2px */
+  width: 53.239%;
+  --mask-shift-x: -2.149%;
+  --mask-shift-y: -0.673%;
+  --mask-rotate: 13deg;
 }
 
 .piece-mask-op_lapid {
-  width: 53.76%; /* 58.44% * 0.92 */
-  --mask-shift-x: -2px;
-  --mask-shift-y: -5.5px; /* 5px shared baseline + 4px - 5px - 1px - 2px - 2px - 2.5px - 2px */
+  width: 53.758%;
+  --mask-shift-x: -4.664%;
+  --mask-shift-y: -9.827%;
 }
 
 .piece-mask-co_goldknopf {
-  width: 50.82%; /* (44% + 5%) * 1.1 */
-  --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px (coalition 2px up) */
+  width: 50.817%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -6.023%;
+  --mask-rotate: 21deg;
 }
 
 .piece-mask-op_liberman {
-  --mask-shift-x: -2px;
-  --mask-shift-y: 1.5px; /* -0.5px shared baseline + 2px down */
+  width: 48.399%;
+  --mask-shift-x: -5.96%;
+  --mask-shift-y: 2.22%;
 }
 
 .piece-mask-co_aryederi {
-  width: 55.9%; /* (44% + 5%) * 1.1 * 1.1 */
-  --mask-shift-x: -1.5px;
-  --mask-shift-y: -4.5px; /* 4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) */
+  width: 55.899%;
+  --mask-shift-x: -6.922%;
+  --mask-shift-y: -21.266%;
 }
 
 .piece-mask-co_taly {
-  width: 52.704%; /* (44% + 10%) * 1.1 * 1.1 * 0.9 — 10% smaller */
-  --mask-shift-x: -3px; /* -1px - 2px */
-  --mask-shift-y: -5.5px; /* 4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) - 1px */
+  width: 52.704%;
+  --mask-shift-x: -6.077%;
+  --mask-shift-y: -7.475%;
 }
 
 .piece-mask-co_miriregev {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -4px; /* 0px base - 2px - 2px - 2px - 1px + 1px + 2px */
-  --mask-shift-y: -11.5px; /* -0.5px base - 2px - 2px (coalition 2px up) - 2px - 3px - 2px */
+  width: 53.239%;
+  --mask-shift-x: -5.38%;
+  --mask-shift-y: -16.469%;
 }
 
 .piece-mask-co_levin {
-  width: 55.66%; /* 48.4% * 1.15 */
-  --mask-shift-x: -4px; /* -1px - 2px - 1px */
-  --mask-shift-y: -7.5px; /* 4px shared baseline - 2px - 2.5px - 2px - 2px (coalition 2px up) - 3px */
+  width: 55.659%;
+  --mask-shift-x: -8.148%;
+  --mask-shift-y: -10.652%;
 }
 
 .piece-mask-co_karii {
-  width: 53.24%; /* 48.4% * 1.1 */
-  --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px (coalition 2px up) */
+  width: 53.239%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -8.363%;
 }
 
 .piece-mask-op_keren {
   width: 53.24%; /* 48.4% * 1.1 */
-  --mask-shift-x: -5px; /* -2px - 1px - 2px */
-  --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px */
+  --mask-shift-x: -6.727%; /* was -5px (-2px - 1px - 2px) */
+  --mask-shift-y: -3.363%; /* was -2.5px (-0.5px shared baseline - 2px) */
 }
 
 .piece-mask-op_ronen {
-  width: 53.24%; /* 48.4% * 1.1 */
-  --mask-shift-y: -1.5px; /* 4px shared baseline - 1px - 2.5px - 2px */
+  width: 53.239%;
+  --mask-shift-x: -2%;
+  --mask-shift-y: -12.422%;
 }
 
 .piece-mask-co_bengvir {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -2px;
-  --mask-shift-y: -12.5px; /* 5px shared baseline - 4px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 2px - 4px */
+  width: 53.239%;
+  --mask-shift-x: -2.691%;
+  --mask-shift-y: -18.817%;
 }
 
 .piece-mask-op_bennygantz {
-  width: 50.82%; /* (44% + 5%) * 1.1 */
-  --mask-shift-x: -1px;
+  width: 50.817%;
+  --mask-shift-x: -5.409%;
+  --mask-shift-y: -10.74%;
 }
 
 .piece-mask-op_tropper {
-  width: 56.69%; /* 48.4% * 1.17 — the default leaves the hidden body's own head showing past the
-                    ears on both sides; this covers it */
-  --mask-shift-y: -2.5px;
+  width: 56.688%;
+  --mask-shift-x: 0%;
+  --mask-shift-y: -9.159%;
 }
 
 /* The victory pose is a loose full-body stance (flag raised, arm out) rather than the tightly
    cropped bust shot every other body asset uses, so the shared mask's *position* reads wrong on
    it and left is repositioned to the neck opening (which sits left of the container's horizontal
-   center since the raised flag's canvas space pulls the visible figure to the left). Width is the
+   center since the raised flag's canvas space pulls the visible figure to the left). Tried at the
+   plain shared default once — the head floated off this body's own collar instead of sitting on
+   it, since the two arts don't share a collar position the way the default assumes. Width is the
    same as the shared default though — an earlier oversized "bobblehead" treatment here read as too
    big and was dropped, so this head is sized exactly like any other piece's, just relocated onto
    this body's own collar. --mask-shift-x/y are overridden here (rather than left at the shared
    defaults) for that same relocation, not for the size. */
+/* One pose regardless of whose attacker it is: the flag body/color only ever depends on the
+   attacker's own team (VICTORY_POSE_ASSET is keyed by team, not by viewer), so "mine" vs "the
+   opponent's" has no bearing on where the head sits — a previous per-viewer split here was based
+   on that not being true and has been removed. */
 .piece-victory-pose .piece-mask {
   top: -26%;
   left: 43.5%;
   width: 48.4%; /* same as the default .piece-mask — no more oversized bobblehead effect */
-  --mask-shift-x: -2px;
-  --mask-shift-y: 15px; /* -1px + 2px + 3px + 3px + 2px + 3px + 3px — successive "lower" nudges */
+  --mask-shift-x: -2.96%; /* was -2px */
+  --mask-shift-y: 42.913%; /* was 29px (-1px + 2px + 3px + 3px + 2px + 3px + 3px + 10px + 4px — successive "lower" nudges) */
   animation: victoryHeadTilt 1.6s ease-in-out infinite;
+}
+
+/* Per-character corrections for the victory-pose flag body — its own collar/framing (a loose
+   full-body stance, not the tightly cropped bust the other overrides above assume) needs its own
+   adjustment per character on top of the shared rule. Same specificity as that shared rule (two
+   classes each), so source order — these coming *after* it — is what makes them win.
+
+   Width here used to be left at (essentially) the shared default for every character — only
+   shift/rotate were ever tuned, by eye, against that default width. That was the bug: the
+   *ordinary* per-character rules above/below (`.piece-mask-<id>`, no `.piece-victory-pose`) needed
+   real per-character width corrections (48.4% up to 58.1%) for this exact same head image, and
+   those corrections just weren't carried over here, so anyone who needed a big one read as
+   noticeably too small on this pose specifically.
+
+   Fixed by deriving each width from that already-correct ordinary-rule width, then re-solving
+   shift-x/y so the head lands on the same collar point a bigger/smaller box would otherwise miss:
+   left:43.5% + translateX(-50% + shiftX) puts the box's horizontal *centre* at
+   43.5% + width*(shiftX/100), and top:-26% + translateY(shiftY) (no centring term there) puts its
+   vertical anchor at top + shiftY% of its own (now-taller, same aspect ratio) height — so holding
+   that centre/anchor fixed while width changes by a factor k = new/old means both shifts simply
+   scale by 1/k (shiftX_new = shiftX_old / k, same for shiftY). Rotation is unaffected by width and
+   carries over unchanged. Verified by rendering all 21 corrected characters at once (a scratch
+   harness, not the live editor) and spot-checking the three biggest corrections individually. */
+.piece-victory-pose .piece-mask-co_aryederi {
+  width: 55.899%;
+  --mask-shift-x: 0.9%;
+  --mask-shift-y: 45.816%;
+}
+
+.piece-victory-pose .piece-mask-co_smotrich {
+  width: 53.239%;
+  --mask-shift-x: 5.491%;
+  --mask-shift-y: 42.194%;
+}
+
+.piece-victory-pose .piece-mask-co_miriregev {
+  width: 53.239%;
+  --mask-shift-x: 2.309%;
+  --mask-shift-y: 49.012%;
+}
+
+.piece-victory-pose .piece-mask-co_goldknopf {
+  width: 50.817%;
+  --mask-shift-x: 15.276%;
+  --mask-shift-y: 58.965%;
+  --mask-rotate: 21deg;
+}
+
+.piece-victory-pose .piece-mask-co_bibi {
+  width: 51.159%;
+  --mask-shift-x: 3.349%;
+  --mask-shift-y: 50.056%;
+}
+
+.piece-victory-pose .piece-mask-co_saar {
+  width: 49.509%;
+  --mask-shift-x: 1.995%;
+  --mask-shift-y: 45.372%;
+}
+
+.piece-victory-pose .piece-mask-co_rottman {
+  width: 53.286%;
+  --mask-shift-x: -2.689%;
+  --mask-shift-y: 48.97%;
+}
+
+.piece-victory-pose .piece-mask-co_bengvir {
+  width: 53.239%;
+  --mask-shift-x: 1.4%;
+  --mask-shift-y: 45.375%;
+}
+
+.piece-victory-pose .piece-mask-co_taly {
+  width: 52.704%;
+  --mask-shift-x: -0.882%;
+  --mask-shift-y: 55.02%;
+}
+
+.piece-victory-pose .piece-mask-co_katz {
+  width: 56.97%;
+  --mask-shift-x: 2.583%;
+  --mask-shift-y: 44.947%;
+}
+
+/* co_asher's ordinary width (48.399%) already matches the shared default, so this one keeps its
+   original by-eye values as-is — nothing to re-derive. */
+.piece-victory-pose .piece-mask-co_asher {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 46.413%;
+}
+
+.piece-victory-pose .piece-mask-co_levin {
+  width: 55.659%;
+  --mask-shift-x: 4.029%;
+  --mask-shift-y: 51.848%;
+  --mask-rotate: 11deg;
+}
+
+/* Same as co_asher above — co_strook's ordinary width is already the shared default. */
+.piece-victory-pose .piece-mask-co_strook {
+  width: 48.399%;
+  --mask-shift-x: 13.04%;
+  --mask-shift-y: 58.413%;
+  --mask-rotate: 24deg;
+}
+
+.piece-victory-pose .piece-mask-co_karii {
+  width: 53.239%;
+  --mask-shift-x: 2.764%;
+  --mask-shift-y: 52.648%;
+}
+
+/* op_bennet's ordinary width is already the shared default. */
+.piece-victory-pose .piece-mask-op_bennet {
+  width: 48.399%;
+  --mask-shift-x: 8.54%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_lapid {
+  width: 53.758%;
+  --mask-shift-x: 4.988%;
+  --mask-shift-y: 41.784%;
+}
+
+.piece-victory-pose .piece-mask-op_yairgolan {
+  width: 53.239%;
+  --mask-shift-x: 7.764%;
+  --mask-shift-y: 46.284%;
+  --mask-rotate: 13deg;
+}
+
+/* op_liberman's ordinary width is already the shared default. */
+.piece-victory-pose .piece-mask-op_liberman {
+  width: 48.399%;
+  --mask-shift-x: 5.04%;
+  --mask-shift-y: 52.413%;
+  --mask-rotate: 12deg;
+}
+
+.piece-victory-pose .piece-mask-op_lazimi {
+  width: 54.769%;
+  --mask-shift-x: 4.896%;
+  --mask-shift-y: 50.296%;
+}
+
+/* op_gadi's ordinary width is already the shared default. */
+.piece-victory-pose .piece-mask-op_gadi {
+  width: 48.399%;
+  --mask-shift-x: 3.54%;
+  --mask-shift-y: 45.913%;
+}
+
+.piece-victory-pose .piece-mask-op_tropper {
+  width: 56.688%;
+  --mask-shift-x: 9.853%;
+  --mask-shift-y: 41.759%;
+}
+
+.piece-victory-pose .piece-mask-op_bennygantz {
+  width: 50.817%;
+  --mask-shift-x: 5.276%;
+  --mask-shift-y: 40.869%;
+}
+
+.piece-victory-pose .piece-mask-op_keren {
+  width: 53.24%;
+  --mask-shift-x: 4.629%;
+  --mask-shift-y: 48.14%;
+}
+
+.piece-victory-pose .piece-mask-op_efrat {
+  width: 58.077%;
+  --mask-shift-x: 8.783%;
+  --mask-shift-y: 49.511%;
+}
+
+/* op_gilad's ordinary width is already the shared default. */
+.piece-victory-pose .piece-mask-op_gilad {
+  width: 48.399%;
+  --mask-shift-x: 3.04%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_ronen {
+  width: 53.239%;
+  --mask-shift-x: 5.036%;
+  --mask-shift-y: 39.012%;
+}
+
+/* op_yoaz's ordinary width is already the shared default. */
+.piece-victory-pose .piece-mask-op_yoaz {
+  width: 48.399%;
+  --mask-shift-x: 5.54%;
+  --mask-shift-y: 42.913%;
+}
+
+.piece-victory-pose .piece-mask-op_merav {
+  width: 53.239%;
+  --mask-shift-x: 11.058%;
+  --mask-shift-y: 51.352%;
+  --mask-rotate: 9deg;
 }
 
 /* Continuous side-to-side tilt for the victory pose head — unlike headNod/headNodReverse (a single
@@ -304,56 +529,332 @@
 }
 
 .piece-mask-co_rottman {
-  width: 51.788%; /* (44% + 7%) * 1.1 */
-  --mask-shift-x: -3px; /* -1px - 2px */
-  --mask-shift-y: -5.9px; /* -0.5px shared baseline - 2px (coalition 2px up) - 3.4px */
+  width: 53.286%;
+  --mask-shift-x: -7.65%;
+  --mask-shift-y: -9.661%;
 }
 
 .piece-mask-op_efrat {
-  width: 58.08%; /* (44% + 20%) * 1.1 */
-  --mask-shift-x: -2px;
+  width: 58.077%;
+  --mask-shift-x: -4.966%;
+  --mask-shift-y: -4.74%;
 }
 
 .piece-mask-op_tibon {
   width: 50.82%; /* (44% + 5%) * 1.1 */
-  --mask-shift-x: -1px;
+  --mask-shift-x: -1.479%; /* was -1px */
 }
 
 .piece-mask-op_yoaz {
-  --mask-shift-x: -1.5px;
+  width: 48.399%;
+  --mask-shift-x: -5.72%;
+  --mask-shift-y: -11.74%;
 }
 
 .piece-mask-op_merav {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-x: -1px;
-  --mask-shift-y: -0.1px; /* 5px shared baseline + 0.4px - 1px - 2.5px - 2px */
+  width: 53.239%;
+  --mask-shift-x: -4.345%;
+  --mask-shift-y: 3.9%; /* was -0.135% — nudged 3px lower (this box's own ratio, ~1.345%/px,
+    matches op_keren's own already-documented px->% conversion since the two are nearly the same
+    width: 53.239% here vs 53.24% there) */
+  --mask-rotate: 4deg;
+}
+
+.piece-mask-op_bennet {
+  width: 48.399%;
+  --mask-shift-x: -4%;
+  --mask-shift-y: -0.74%;
+}
+
+.piece-mask-op_gadi {
+  width: 48.399%;
+  --mask-shift-x: -4%;
+  --mask-shift-y: -0.74%;
+}
+
+.piece-mask-op_gilad {
+  width: 48.399%;
+  --mask-shift-x: -6%;
+  --mask-shift-y: -3.74%;
 }
 
 .piece-mask-co_smotrich {
-  width: 53.24%; /* (44% + 10%) * 1.1 */
-  --mask-shift-y: -7.5px; /* 5px shared baseline - 1px - 1px - 2.5px - 2px - 2px (coalition 2px up) - 3px - 1px */
+  width: 53.239%;
+  --mask-shift-x: -2%;
+  --mask-shift-y: -14.09%;
 }
 
 .piece-mask-co_katz {
-  width: 56.97%; /* 53.24% * 1.07 */
-  --mask-shift-y: -7.5px; /* 5px shared baseline - 1px - 1px - 1.5px - 0.5px - 2.5px - 2px - 2px (coalition 2px up) - 2px */
+  width: 56.97%;
+  --mask-shift-x: -2%;
+  --mask-shift-y: -11.928%;
 }
 
 .piece-mask-co_bibi {
-  width: 55.66%; /* (44% + 5% + 10%) * 1.1 */
-  --mask-shift-x: -2px; /* -1px - 1px */
-  --mask-shift-y: -7.5px; /* 5px shared baseline - 1px (global) - 2px - 2.5px - 2px - 2px (coalition 2px up) - 3px */
+  width: 51.159%;
+  --mask-shift-x: -5.074%;
+  --mask-shift-y: -8.152%;
 }
 
 .piece-mask-co_saar {
-  width: 49.51%; /* 48.4% shared baseline * 1.1 * 0.93 */
-  --mask-shift-y: -4px; /* -0.5px shared baseline - 1.5px - 2px (coalition 2px up) */
+  width: 49.509%;
+  --mask-shift-x: -5.5%;
+  --mask-shift-y: -10.787%;
 }
 
 .piece-mask-co_asher {
-  --mask-shift-y: -2.5px; /* -0.5px shared baseline - 2px (coalition 2px up) */
+  width: 48.399%;
+  --mask-shift-x: 0%;
+  --mask-shift-y: -9.199%;
 }
 
 .piece-mask-co_strook {
-  --mask-shift-y: -5.5px; /* -0.5px shared baseline - 2px (coalition 2px up) - 3px */
+  width: 48.399%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -10.139%;
+}
+
+/* Per-character corrections specifically for the tie-break shrug body (.piece-body-idk) — its
+   collar/shoulder framing doesn't match the hidden-disguise body these characters' base rules
+   above were tuned against, so a handful need their own position here too. Tuned via the head
+   position editor (?dev=heads). */
+.piece-body-idk .piece-mask-co_aryederi {
+  width: 55.899%;
+  --mask-shift-x: -6.922%;
+  --mask-shift-y: -18.266%;
+}
+
+.piece-body-idk .piece-mask-co_smotrich {
+  width: 53.236%;
+  --mask-shift-x: 3%;
+  --mask-shift-y: -10.59%;
+  --mask-rotate: 10deg;
+}
+
+.piece-body-idk .piece-mask-co_miriregev {
+  width: 53.236%;
+  --mask-shift-x: -5.38%;
+  --mask-shift-y: -9.469%;
+}
+
+.piece-body-idk .piece-mask-co_goldknopf {
+  width: 50.815%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -6.023%;
+  --mask-rotate: -2deg;
+}
+
+.piece-body-idk .piece-mask-co_bibi {
+  width: 51.158%;
+  --mask-shift-x: -5.074%;
+  --mask-shift-y: -5.652%;
+}
+
+.piece-body-idk .piece-mask-co_rottman {
+  width: 52.784%;
+  --mask-shift-x: -7.65%;
+  --mask-shift-y: -6.161%;
+}
+
+.piece-body-idk .piece-mask-co_bengvir {
+  width: 53.236%;
+  --mask-shift-x: -2.691%;
+  --mask-shift-y: -14.817%;
+}
+
+.piece-body-idk .piece-mask-co_taly {
+  width: 53.204%;
+  --mask-shift-x: -14.577%;
+  --mask-shift-y: -11.475%;
+  --mask-rotate: -9deg;
+}
+
+.piece-body-idk .piece-mask-co_katz {
+  width: 56.97%;
+  --mask-shift-x: -4.5%;
+  --mask-shift-y: -11.928%;
+}
+
+.piece-body-idk .piece-mask-op_liberman {
+  width: 50.899%;
+  --mask-shift-x: -9.96%;
+  --mask-shift-y: -0.78%;
+  --mask-rotate: 4deg;
+}
+
+.piece-body-idk .piece-mask-op_lazimi {
+  width: 51.769%;
+  --mask-shift-x: -7.19%;
+  --mask-shift-y: -3.091%;
+}
+
+.piece-body-idk .piece-mask-op_tropper {
+  width: 56.685%;
+  --mask-shift-x: 0%;
+  --mask-shift-y: -12.659%;
+}
+
+.piece-body-idk .piece-mask-op_bennygantz {
+  width: 50.815%;
+  --mask-shift-x: -5.409%;
+  --mask-shift-y: -14.24%;
+}
+
+/* Per-character corrections for the revealed rock/paper/scissors body (.piece-body-weapon) —
+   its own collar/shoulder framing doesn't match the hidden-disguise body these characters' base
+   rules above were tuned against. Tuned via the head position editor (?dev=heads). Missing:
+   co_bibi, co_goldknopf, co_saar — not yet tuned for this body, still fall through to their
+   hidden-disguise default above. */
+.piece-body-weapon .piece-mask-op_merav {
+  width: 53.236%;
+  --mask-shift-x: -4.345%;
+  --mask-shift-y: -15.635%;
+  --mask-rotate: 4deg;
+}
+
+.piece-body-weapon .piece-mask-op_yoaz {
+  width: 48.399%;
+  --mask-shift-x: -9.22%;
+  --mask-shift-y: -17.74%;
+}
+
+.piece-body-weapon .piece-mask-op_ronen {
+  width: 53.236%;
+  --mask-shift-x: -4.5%;
+  --mask-shift-y: -23.922%;
+}
+
+.piece-body-weapon .piece-mask-op_gilad {
+  width: 48.399%;
+  --mask-shift-x: -9%;
+  --mask-shift-y: -13.74%;
+  --mask-rotate: -10deg;
+}
+
+.piece-body-weapon .piece-mask-op_efrat {
+  width: 58.075%;
+  --mask-shift-x: -2.466%;
+  --mask-shift-y: -10.24%;
+}
+
+.piece-body-weapon .piece-mask-op_keren {
+  width: 53.239%;
+  --mask-shift-x: -10.727%;
+  --mask-shift-y: -8.863%;
+}
+
+.piece-body-weapon .piece-mask-op_bennygantz {
+  width: 50.815%;
+  --mask-shift-x: -7.909%;
+  --mask-shift-y: -21.24%;
+}
+
+.piece-body-weapon .piece-mask-op_tropper {
+  width: 56.685%;
+  --mask-shift-x: -3.5%;
+  --mask-shift-y: -23.159%;
+}
+
+.piece-body-weapon .piece-mask-op_gadi {
+  width: 48.399%;
+  --mask-shift-x: -8.5%;
+  --mask-shift-y: 2.76%;
+}
+
+.piece-body-weapon .piece-mask-op_lazimi {
+  width: 52.269%;
+  --mask-shift-x: -9.19%;
+  --mask-shift-y: -3.091%;
+}
+
+.piece-body-weapon .piece-mask-op_liberman {
+  width: 48.399%;
+  --mask-shift-x: -7.46%;
+  --mask-shift-y: -4.78%;
+  --mask-rotate: 13deg;
+}
+
+.piece-body-weapon .piece-mask-op_yairgolan {
+  width: 53.236%;
+  --mask-shift-x: -6.149%;
+  --mask-shift-y: -3.173%;
+  --mask-rotate: 13deg;
+}
+
+.piece-body-weapon .piece-mask-op_lapid {
+  width: 53.756%;
+  --mask-shift-x: -8.164%;
+  --mask-shift-y: -19.327%;
+}
+
+.piece-body-weapon .piece-mask-op_bennet {
+  width: 48.399%;
+  --mask-shift-x: -8%;
+  --mask-shift-y: -3.24%;
+}
+
+.piece-body-weapon .piece-mask-co_aryederi {
+  width: 55.899%;
+  --mask-shift-x: -11.922%;
+  --mask-shift-y: -21.266%;
+}
+
+.piece-body-weapon .piece-mask-co_smotrich {
+  width: 53.236%;
+  --mask-shift-x: -6%;
+  --mask-shift-y: -14.59%;
+}
+
+.piece-body-weapon .piece-mask-co_miriregev {
+  width: 53.236%;
+  --mask-shift-x: -9.88%;
+  --mask-shift-y: -19.969%;
+}
+
+.piece-body-weapon .piece-mask-co_katz {
+  width: 56.97%;
+  --mask-shift-x: -7.5%;
+  --mask-shift-y: -19.428%;
+}
+
+.piece-body-weapon .piece-mask-co_asher {
+  width: 48.399%;
+  --mask-shift-x: -8%;
+  --mask-shift-y: -12.699%;
+}
+
+.piece-body-weapon .piece-mask-co_levin {
+  width: 55.659%;
+  --mask-shift-x: -12.148%;
+  --mask-shift-y: -15.152%;
+}
+
+.piece-body-weapon .piece-mask-co_taly {
+  width: 52.704%;
+  --mask-shift-x: -11.077%;
+  --mask-shift-y: -7.475%;
+}
+
+.piece-body-weapon .piece-mask-co_bengvir {
+  width: 53.236%;
+  --mask-shift-x: -7.691%;
+  --mask-shift-y: -23.317%;
+}
+
+.piece-body-weapon .piece-mask-co_rottman {
+  width: 53.284%;
+  --mask-shift-x: -11.65%;
+  --mask-shift-y: -14.661%;
+}
+
+.piece-body-weapon .piece-mask-co_karii {
+  width: 53.236%;
+  --mask-shift-x: -5%;
+  --mask-shift-y: -11.863%;
+}
+
+.piece-body-weapon .piece-mask-co_strook {
+  width: 48.399%;
+  --mask-shift-x: -8%;
+  --mask-shift-y: -10.139%;
 }

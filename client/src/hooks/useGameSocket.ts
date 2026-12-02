@@ -12,8 +12,10 @@ function socketUrl(): string {
   // Local dev runs the server on its own fixed port (see server/src/index.ts). A deployed build
   // has the same process serving both the page and the socket — `location.host` (not
   // `hostname`) already carries whatever port that actually is (or none, for 80/443).
-  if (import.meta.env.DEV) return `${protocol}://${window.location.hostname}:8787`;
-  return `${protocol}://${window.location.host}`;
+  // `/ws` is the one path Cloudflare routes to the game server (everything else is static files);
+  // the Node server accepts the upgrade on any path, so this works against either host.
+  if (import.meta.env.DEV) return `${protocol}://${window.location.hostname}:8787/ws`;
+  return `${protocol}://${window.location.host}/ws`;
 }
 
 /** Backoff between reconnect attempts. Starts fast (a phone waking up is usually back instantly)

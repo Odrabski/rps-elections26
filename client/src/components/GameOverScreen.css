@@ -17,10 +17,47 @@
   align-items: center;
   gap: 12px;
   text-align: center;
+  /* This screen replaces the board with a hard React unmount/mount, no cross-fade of its own —
+     without this the panel would just appear instantly rather than land. */
+  animation: gameoverPanelIn 0.4s ease-out;
+}
+
+@keyframes gameoverPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .gameover-emoji {
   font-size: 3rem;
+}
+
+/* A one-time "ta-da" on the trophy specifically — a win's single focal image, otherwise fully
+   static. Same convention as tiebreakPickPop/fightCountPop elsewhere: a bounce-in that plays once
+   on mount, not a looping idle animation (this is a moment, not an invitation to tap). Lose keeps
+   the plain flag with no flourish, so a bad result is never dressed up. */
+.gameover-emoji-shine {
+  animation: gameoverTrophyShine 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes gameoverTrophyShine {
+  0% {
+    transform: scale(0.4) rotate(-15deg);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(212, 175, 55, 0));
+  }
+  60% {
+    transform: scale(1.25) rotate(8deg);
+    filter: brightness(1.5) drop-shadow(0 0 18px rgba(212, 175, 55, 0.9));
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1) drop-shadow(0 0 0 rgba(212, 175, 55, 0));
+  }
 }
 
 /* Sized here rather than left at the browser's 2em default, so the longest of the two results
@@ -132,6 +169,14 @@
   .gameover-invite-heading {
     animation: none;
     color: var(--gold, #d4af37);
+  }
+
+  .gameover-panel {
+    animation: none;
+  }
+
+  .gameover-emoji-shine {
+    animation: none;
   }
 }
 

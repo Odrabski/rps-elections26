@@ -21,8 +21,9 @@ export class RoomManager {
     // out move by move). Nothing ever removed them, so this sweep is what makes the server
     // survivable over days rather than hours.
     const sweep = setInterval(() => this.sweep(), SWEEP_INTERVAL_MS);
-    // Don't hold the process open just for the sweeper.
-    sweep.unref?.();
+    // Don't hold the process open just for the sweeper. Node-only: on Cloudflare the timer is a
+    // plain number with nothing to unref.
+    (sweep as unknown as { unref?: () => void }).unref?.();
   }
 
   createRoom(): Room {

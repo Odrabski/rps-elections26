@@ -387,6 +387,18 @@
   text-align: center;
 }
 
+@media (max-width: 600px) {
+  /* Centers the same way (flexbox, via the parent overlay) without `transform` — a `transform`
+     here would make this the containing block for .about-figure's own `position: fixed` below
+     instead of the real viewport, which is exactly what broke its corner offset the first time
+     this was tried (confirmed live: the figure landed ~100px short of the edge). */
+  .home-modal-footer {
+    left: 0;
+    right: 0;
+    transform: none;
+  }
+}
+
 /* Slight negative margin so the figure's feet sit right at (visually "standing on") the caption
    text below it, instead of floating with a gap above it. */
 .about-caption {
@@ -549,9 +561,24 @@
   position: relative;
   align-self: center;
   width: 149.04px; /* 82.8px * 1.2 * 1.5 */
+  margin-top: -20px;
   opacity: 0.88;
   transform-origin: bottom center;
   animation: aboutFigureWobble 4s ease-in-out infinite;
+}
+
+/* On a phone, the figure peeks in from the bottom-right corner instead of standing centered above
+   the caption — pulled out of the footer's centered flex flow with position:fixed (so it's placed
+   against the viewport itself, independent of the caption's own — often wider — text width) and
+   offset by exactly 20% of its own square box (149.04px), so that fraction reads as cropped by the
+   screen edge on both sides rather than just nudged toward the corner. */
+@media (max-width: 600px) {
+  .about-figure {
+    position: fixed;
+    right: -29.81px;
+    bottom: -29.81px;
+    margin-top: 0;
+  }
 }
 
 /* Chrome stripped from both — the artwork is the whole control. */

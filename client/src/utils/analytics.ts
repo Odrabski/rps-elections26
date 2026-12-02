@@ -58,6 +58,15 @@ export function initAnalytics(): void {
   } catch {
     // A blocked script is the expected case for anyone running an ad blocker, not an error.
   }
+
+  // Own testing on the deployed site otherwise mixes into the same dashboard as real players —
+  // append ?qa=1 to the URL while poking around and this session tags itself out of the numbers.
+  // Add a Clarity filter for session_kind != dev to see the data without it (Settings > Filters).
+  // Goes through call() directly, not the tag() export below — that name is already the local
+  // <script> element a few lines up in this same function.
+  if (new URLSearchParams(window.location.search).get('qa') === '1') {
+    call('set', 'session_kind', 'dev');
+  }
 }
 
 /** Never throws and never awaits: analytics must not be able to slow down or break a move. */

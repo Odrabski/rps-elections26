@@ -5,6 +5,17 @@ export const SETUP_SECONDS = 60;
 export const TURN_SECONDS = 20;
 export const TIE_BREAK_SECONDS = 10;
 
+// The setup screen's one-time "soldiers march onto the board" intro (SetupScreen.tsx, BoardGrid's
+// introStage prop) — defined here, not just client-side, so the server can push the setup
+// countdown's own deadline back by the same amount: the player shouldn't lose real think time to
+// an animation the board is locked (not yet interactive) for anyway.
+export const INTRO_START_DELAY_MS = 300; // beat before the viewer's own rows start moving in —
+// the opponent's side is already in place from the very first frame, same as before this existed
+// 3s of actual marching — matches BoardGrid.css's pieceIntroSlide duration, and its wobble
+// keyframes' own 0.3s cycle × 10 iterations (see there), chosen to land on this same total.
+export const INTRO_WAVE_MS = 3000;
+export const SETUP_INTRO_MS = INTRO_START_DELAY_MS + INTRO_WAVE_MS;
+
 // The client's collision cinematic (FightSequence: intro countdown → standoff → clash → cloud →
 // reveal) shares its build-up between a decisive battle and a tie, differing only in how long the
 // reveal itself is shown. Defined here (not just in FightSequence.tsx) so the server can delay
@@ -15,7 +26,14 @@ export const FIGHT_CLASH_MS = 450;
 export const FIGHT_CLOUD_MS = 750;
 const FIGHT_BUILD_UP_MS = FIGHT_BEAT_MS * 4 + FIGHT_STANDOFF_MS + FIGHT_CLASH_MS + FIGHT_CLOUD_MS;
 /** How long the winner is held on screen after the cloud clears. Exported because the
- * client sizes the loser's dissolve to it — see .fight-figure-loser. */
+ * client sizes the loser's dissolve to it — see .fight-figure-loser.
+ *
+ * Purely the visual hold / board-lock duration — not sized to the winner-call voice
+ * (win.<id>.mp3, FightSequence.tsx's WIN_CALL_DELAY_MS). That clip is fire-and-forget: once
+ * started it keeps playing to completion regardless of this reveal ending or the board
+ * returning to interactive play, the same as any other sfx cue, so a name longer than this
+ * window (LAZIMI, 3.84s) simply finishes audibly over the next turn or two rather than being
+ * cut off. */
 export const FIGHT_REVEAL_MS = 3600;
 /** A tie has no reveal screen of its own — the weapon picker itself is the "reveal", so the
  * cinematic ends the instant the clash-cloud beat finishes. */

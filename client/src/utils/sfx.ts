@@ -26,6 +26,11 @@ const CUES = {
   'setup.wrong-side': 1,
   'setup.shuffle': 1,
   'setup.begin': 1,
+  // The setup screen's own soldier march-in intro.
+  'intro.swoosh': 1,
+  // One shared footfall per wobble cycle, standing in for the whole dozen marching pieces at
+  // once — see SetupScreen's own MARCH_STEP_MS. A few variants since it repeats ~9 times a game.
+  'intro.march': 3,
   'piece.select': 4,
   'move.step': 2,
   'move.opponent': 2,
@@ -58,6 +63,9 @@ const GAIN: Partial<Record<Sfx, number>> = {
   'piece.select': 0.5,
   'move.step': 0.45,
   'move.opponent': 0.45,
+  // Punchy and close by design (kenney_impact-sounds' concrete footsteps) — trimmed down since it
+  // repeats every 300ms for most of the intro and has no other cue playing over it to blend into.
+  'intro.march': 0.5,
   'ui.tap': 0.5,
   'setup.wrong-side': 0.6,
   'setup.shuffle': 0.7,
@@ -200,6 +208,20 @@ export function prefetchClip(stem: string): void {
  */
 export function prefetch(name: Sfx): void {
   if (silenced()) return;
+  for (const stem of fileStems(name)) void loadClip(stem);
+}
+
+/**
+ * Same warm-up as prefetch(), but ignores the current mute state — for the splash's own start
+ * button specifically (see SplashScreen), which is the one place `prefetch`'s silenced() gate
+ * defeats its own purpose: a *returning* visitor whose stored preference is muted has that gate
+ * true when this runs, so the cue is never warmed — and their "start with sound" click, a moment
+ * later, calls play() before the async decode preload() kicks off there can possibly finish,
+ * landing silent on the one click whose whole point is turning sound on. Decoding a few KB ahead
+ * of time costs nothing if they stay muted (play() still checks silenced() before ever using it),
+ * so there's no reason to gate this one warm-up the way every other prefetch call is.
+ */
+export function prefetchIgnoringMute(name: Sfx): void {
   for (const stem of fileStems(name)) void loadClip(stem);
 }
 

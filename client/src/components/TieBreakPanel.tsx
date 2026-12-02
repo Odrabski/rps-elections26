@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { TIE_BREAK_SECONDS } from 'shared';
 import type { ClientPieceView, ClientTieBreakView, RPSHand, Team } from 'shared';
 import { CountdownRing } from './CountdownRing';
-import { resolveFightVisual, soldierHandAsset, soldierIdkAsset } from '../data/characterAssets';
+import { resolveFightVisual, soldierHandAsset, soldierIdkAsset, type BodyFamily } from '../data/characterAssets';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play } from '../utils/sfx';
 import './TieBreakPanel.css';
 import './PieceView.css';
@@ -78,9 +79,16 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
         <div className="tiebreak-portraits">
           {mineBody && mineVisual && opponentBody && opponentVisual && (
             <>
-              <TieFighter bodyAsset={opponentBody} headAsset={opponentVisual.headAsset} headId={opponentVisual.headId} />
+              {/* The opponent's pick is never shown early — always the shrug body (see opponentBody
+                  above). */}
+              <TieFighter bodyAsset={opponentBody} bodyFamily="idk" headAsset={opponentVisual.headAsset} headId={opponentVisual.headId} />
               <span className="tiebreak-vs">VS</span>
-              <TieFighter bodyAsset={mineBody} headAsset={mineVisual.headAsset} headId={mineVisual.headId} />
+              <TieFighter
+                bodyAsset={mineBody}
+                bodyFamily={tieBreak.yourPick ? 'weapon' : 'idk'}
+                headAsset={mineVisual.headAsset}
+                headId={mineVisual.headId}
+              />
             </>
           )}
         </div>
@@ -122,7 +130,20 @@ export function TieBreakPanel({ tieBreak, pieces, team, seed, onPick }: TieBreak
   );
 }
 
-function TieFighter({ bodyAsset, headAsset, headId }: { bodyAsset: string; headAsset: string; headId: string }) {
+interface TieFighterProps {
+  bodyAsset: string;
+  /** Which body-art family `bodyAsset` is — the shrug ('idk') is tie-break-only, so it isn't part
+   *  of the shared `BodyFamily` type from characterAssets.ts. */
+  bodyFamily: BodyFamily | 'idk';
+  headAsset: string;
+  headId: string;
+}
+
+// .tiebreak-fighter's own rendered width (TieBreakPanel.css) — well inside the 320px srcset
+// copy's useful range at any ordinary DPR, so there's no reason this pulls the full 512px source.
+const TIE_FIGHTER_SIZES = '112px';
+
+export function TieFighter({ bodyAsset, bodyFamily, headAsset, headId }: TieFighterProps) {
   // A separate sizing wrapper, not a second class on .piece-view itself — same pattern
   // FightSequence's FightFigure uses. .piece-view's own `width: 100%` (PieceView.css) needs a
   // *parent* to size against; putting .tiebreak-fighter's width directly on the .piece-view
@@ -131,9 +152,23 @@ function TieFighter({ bodyAsset, headAsset, headId }: { bodyAsset: string; headA
   // not the intended 90px.
   return (
     <div className="tiebreak-fighter">
-      <div className="piece-view">
-        <img src={bodyAsset} alt="" className="piece-portrait" draggable={false} />
-        <img src={headAsset} alt="" className={`piece-mask piece-mask-${headId}`} draggable={false} />
+      <div className={`piece-view piece-body-${bodyFamily}`}>
+        <img
+          src={bodyAsset}
+          srcSet={pieceSrcSet(bodyAsset)}
+          sizes={TIE_FIGHTER_SIZES}
+          alt=""
+          className="piece-portrait"
+          draggable={false}
+        />
+        <img
+          src={headAsset}
+          srcSet={pieceSrcSet(headAsset)}
+          sizes={TIE_FIGHTER_SIZES}
+          alt=""
+          className={`piece-mask piece-mask-${headId}`}
+          draggable={false}
+        />
       </div>
     </div>
   );

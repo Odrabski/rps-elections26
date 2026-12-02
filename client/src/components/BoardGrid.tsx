@@ -13,6 +13,7 @@ import {
 import type { ClientPieceView, Position, Team } from 'shared';
 import { PieceView } from './PieceView';
 import { mirrorPosition } from '../utils/boardMirror';
+import { pieceSrcSet } from '../utils/pieceSrcset';
 import { play } from '../utils/sfx';
 import './BoardGrid.css';
 
@@ -80,6 +81,19 @@ interface BoardGridProps {
   /** The one opponent piece (if any) currently popping an ambient taunt speech bubble — set by
    * GameBoard's useOpponentTease for a couple of seconds at a time, purely cosmetic. */
   tease?: { pieceId: string; text: string } | null;
+  /** Drives the setup screen's one-time "soldiers march onto the board" intro (SetupScreen) —
+   * undefined everywhere else (GameBoard never passes this), so every other caller is completely
+   * unaffected. Only the viewer's own two rows ever animate (see isOwnIntroRow) — the opponent's
+   * side renders in place from the start, same as before this existed. `'hidden'` holds the
+   * viewer's own rows off-board; `'entering'` slides them in together, one unstaggered wave;
+   * `'done'` is the resting state thereafter. */
+  introStage?: 'hidden' | 'entering' | 'done';
+  /** True for the same window `introStage` is anything but `'done'` — see SetupScreen. Temporarily
+   * raises the whole board frame's stacking order so the viewer's own rows, still travelling in
+   * from genuinely off the bottom of the *screen* (not just off the frame), visibly fly up over
+   * anything below the frame on their way in, rather than being hidden behind it the whole trip
+   * and only appearing once they cross into the frame's own bounds. */
+  raiseDuringIntro?: boolean;
 }
 
 const TILT_DURATION_MS = 700; // matches the longer of the two tilt animations (pieceTilt, 0.7s)
@@ -115,6 +129,14 @@ function jumpOffset(fromActual: Position, toActual: Position, team: Team): { x: 
   const from = mirrorPosition(fromActual, team);
   const to = mirrorPosition(toActual, team);
   return { x: `${(to.col - from.col) * 100}%`, y: `${(from.row - to.row) * 100}%` };
+}
+
+/** Only the viewer's own two rows (always the bottom two on screen — boardMirror.ts) play the
+ * march-in intro; the opponent's side just renders in place from the start, unanimated, exactly
+ * like before this existed. Fixed regardless of team, since display rows are already
+ * viewer-relative. The two middle rows never hold a piece either way. */
+function isOwnIntroRow(displayRow: number): boolean {
+  return displayRow === 4 || displayRow === 5;
 }
 
 type ArrowDirection = 'up' | 'down' | 'left' | 'right';
@@ -157,6 +179,8 @@ export function BoardGrid({
   lastMove,
   tease,
   kingCaptureEvent,
+  introStage,
+  raiseDuringIntro,
 }: BoardGridProps) {
   // Depends only on `team`, which never changes while this is mounted — but it was being rebuilt
   // (42 iterations, 126 objects) on every render, and the move detection below walks it each time.
@@ -278,8 +302,16 @@ export function BoardGrid({
     jumpTimersRef.current.add(timer);
   }, []);
 
+  // Neither of these two idle-wobble loops has any business running for a match's whole length
+  // regardless of what's actually on screen — skipped outright for a reduced-motion visitor (the
+  // CSS keyframes they trigger are already silenced by @media (prefers-reduced-motion: reduce),
+  // but until now the JS scheduling/DOM-query/class-toggle work behind them kept happening anyway,
+  // for no visible result), and paused while the tab is hidden rather than left ticking away for
+  // the whole time someone's tabbed away mid-match.
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
 
     const scheduleNext = () => {
@@ -291,18 +323,46 @@ export function BoardGrid({
       }, delay);
     };
 
-    scheduleNext();
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        clearTimeout(timer);
+      } else {
+        scheduleNext();
+      }
+    };
+
+    if (!document.hidden) scheduleNext();
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [wobbleRandomPiece]);
 
   // A second, independent idle wobble — fixed 8s cadence (not randomized like the one above) and
-  // tilted the opposite direction, so the board never reads as just one recurring animation.
+  // tilted the opposite direction, so the board never reads as just one recurring animation. Same
+  // reduced-motion skip and tab-visibility pause as the loop above.
   useEffect(() => {
-    const interval = setInterval(() => wobbleRandomPiece('board-piece-tilt-reverse'), TILT_FIXED_INTERVAL_MS);
-    return () => clearInterval(interval);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const start = () => {
+      interval = setInterval(() => wobbleRandomPiece('board-piece-tilt-reverse'), TILT_FIXED_INTERVAL_MS);
+    };
+    const stop = () => {
+      clearInterval(interval);
+      interval = undefined;
+    };
+
+    const onVisibilityChange = () => (document.hidden ? stop() : start());
+
+    if (!document.hidden) start();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [wobbleRandomPiece]);
 
   // The trap sequence's own phase clock — restarts whenever a genuinely new trapEvent arrives
@@ -382,6 +442,16 @@ export function BoardGrid({
     return () => clearTimeout(timer);
   }, [kingCaptureEvent]);
 
+  // The winning side's own, still-alive king — wherever it actually stands, not the captured
+  // king's tile. Computed once rather than per-cell: a full scan is fine here, this only ever
+  // runs during the rare 'victory' beat of a match-ending capture.
+  const winningKingPosition =
+    kingCaptureEvent && kingCapturePhase === 'victory'
+      ? cells
+          .map(({ actual }) => getPieceAt(actual))
+          .find((p) => p?.kind === 'king' && p.alive && p.team !== kingCaptureEvent.fadingTeam)?.position
+      : undefined;
+
   // Captured during the cell loop below rather than looked up separately: BoardGrid only knows
   // `tease` by piece id, and the loop is already finding that exact piece (through whichever
   // override — clash, trap, king-capture — currently applies to its tile) to decide what renders
@@ -390,10 +460,21 @@ export function BoardGrid({
   // reassigned inside the map() callback below and (wrongly, since the callback runs synchronously
   // well before the read at the bottom) narrows it to `null` there regardless of the assignment.
   // A property read (`.current`) isn't subject to that narrowing, so it doesn't need a cast.
+  //
+  // Deliberately *not* useRef, despite this file leaning on it everywhere else for the ordinary
+  // "persist across renders" job (prevActualRef, jumpTimersRef, etc.): TS has special-cased
+  // narrowing support for a `useRef(...)` result's `.current` specifically (to make the common
+  // `if (ref.current) { ref.current.x }` guard idiom work), and that support has the exact same
+  // closure-blindness as the plain-`let` case above — reassigning `.current` inside the map()
+  // callback still doesn't count, so it narrows to `never` at the read site regardless of whether
+  // the value comes straight off the ref or gets copied into a fresh local first. Confirmed by
+  // trying it: swapping this for `useRef` breaks the build with the identical TS2339 error this
+  // comment already describes. An arbitrary object literal typed as `{ current: T | null }` has no
+  // such special-cased narrowing, which is exactly why this works and a real ref doesn't.
   const teaseDisplayBox: { current: { row: number; col: number } | null } = { current: null };
 
   return (
-    <div className="board-frame">
+    <div className={`board-frame${raiseDuringIntro ? ' board-frame-intro-raised' : ''}`}>
       <div className="board-grid" ref={gridRef}>
         {cells.map(({ display, actual }) => {
           const key = `${display.row}-${display.col}`;
@@ -468,7 +549,12 @@ export function BoardGrid({
             jump = jumps.get(piece.id) ?? null;
           }
 
-          if (tease && piece && piece.id === tease.pieceId) {
+          // Only a piece PieceView actually draws a head on — a revealed trap has none (it's a
+          // marker, not a person) and an unrevealed King wears its own undisguised sprite instead
+          // of the generic "hidden soldier + head" disguise every other piece gets (see
+          // resolvePieceVisual). Anchoring a mouth-height bubble to either would point at nothing.
+          const hasHead = piece && piece.kind !== 'trap' && piece.kind !== 'unassigned' && !(piece.kind === 'king' && !piece.revealed);
+          if (tease && piece && piece.id === tease.pieceId && hasHead) {
             teaseDisplayBox.current = { row: display.row, col: display.col };
           }
 
@@ -478,6 +564,26 @@ export function BoardGrid({
           // the tile shows two things at once for this beat.
           const kingDissolving =
             kingCaptureEvent && atCapturedKing && kingCapturePhase === 'dissolve' ? kingCaptureEvent.king : null;
+
+          // Only the viewer's own rows ever join the intro — the opponent's side is exempt
+          // (isOwnIntroRow), so this stays false for it regardless of introStage. Excludes 'done'
+          // deliberately, not just 'hidden'/'entering' as a loose check: a piece that mounts
+          // straight into 'done' (a refresh mid-setup skips replaying the intro it already showed
+          // once — see hasSeenSetupIntro in SetupScreen — or a reduced-motion visitor) must never
+          // pick up piece-intro-entering at all, since a freshly-mounted element gaining a class
+          // with a CSS animation attached runs that animation regardless of *why* the class ended
+          // up there — there's no such thing as "apply this class, but skip its animation because
+          // stage was already 'done' when it first appeared".
+          const introApplies = (introStage === 'hidden' || introStage === 'entering') && isOwnIntroRow(display.row);
+          const introHasArrived = introStage === 'entering';
+          // Viewport-relative (vh), not tile-relative like the ordinary move slide's
+          // --jump-from-x/-y below: this needs to start genuinely off the bottom of the *screen*
+          // regardless of tile size, so it visibly flies in over the setup header and score bar on
+          // its way up (raiseDuringIntro lifts the whole frame's stacking order for exactly that)
+          // rather than just clearing the board frame's own, much smaller, bounds. Always up from
+          // the bottom now — only the viewer's own rows (always the bottom two on screen) ever
+          // carry this at all.
+          const introFromY = '120vh';
 
           const legal = isLegalTarget?.(actual) ?? false;
           const isPulsing = pulsePosition && samePos(actual, pulsePosition);
@@ -509,7 +615,11 @@ export function BoardGrid({
                   'board-tile',
                   legal ? 'board-tile-legal' : '',
                   lastMoveTeam ? `board-tile-last-move-${lastMoveTeam}` : '',
-                  kingCaptureEvent && samePos(actual, kingCaptureEvent.king.position) ? 'board-tile-king-capture' : '',
+                  kingCaptureEvent &&
+                  (samePos(actual, kingCaptureEvent.king.position) ||
+                    (winningKingPosition && samePos(actual, winningKingPosition)))
+                    ? 'board-tile-king-capture'
+                    : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -541,18 +651,28 @@ export function BoardGrid({
               )}
               {kingDissolving && (
                 <div className="board-piece-anim" style={{ '--piece-row': display.row } as CSSProperties}>
-                  <div className="board-piece-wrap piece-dissolving">
+                  {/* Faster than piece-dissolving's own default — the captured king should vanish
+                      right away, not linger through the beat the way a spent trap does. */}
+                  <div className="board-piece-wrap piece-dissolving king-dissolving-fast">
                     <PieceView piece={kingDissolving} team={team} seed={seed} mirrorAtEdge={display.col === 0} />
                   </div>
                 </div>
               )}
               {piece && (
                 <div
-                  className={['board-piece-anim', jump ? 'piece-jumping' : ''].filter(Boolean).join(' ')}
+                  className={[
+                    'board-piece-anim',
+                    jump ? 'piece-jumping' : '',
+                    introApplies && !introHasArrived ? 'piece-intro-waiting' : '',
+                    introApplies && introHasArrived ? 'piece-intro-entering' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   style={
                     {
                       '--piece-row': display.row,
                       ...(jump ? { '--jump-from-x': jump.x, '--jump-from-y': jump.y } : {}),
+                      ...(introApplies ? { '--intro-from-y': introFromY } : {}),
                     } as CSSProperties
                   }
                   // target === currentTarget so a child's animation (the idle tilt on .piece-view,
@@ -569,6 +689,17 @@ export function BoardGrid({
                       falling ? 'piece-falling' : '',
                       returning ? 'piece-returning' : '',
                       kingCaptureEvent && piece.team === kingCaptureEvent.fadingTeam && piece.id !== kingCaptureEvent.attacker.id ? 'piece-army-fading' : '',
+                      // The winning side's *other* soldiers turn to face the camera at this same
+                      // beat (see the revealed prop just below) but get no equivalent treatment of
+                      // their own without this — piece-army-fading above only ever applies to the
+                      // losing side, so these would otherwise hard-cut from the back-facing
+                      // disguise to the front-facing revealed art with nothing to cushion it.
+                      kingCaptureEvent &&
+                      kingCapturePhase === 'victory' &&
+                      piece.team !== kingCaptureEvent.fadingTeam &&
+                      piece.id !== kingCaptureEvent.attacker.id
+                        ? 'piece-army-revealing'
+                        : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -580,18 +711,35 @@ export function BoardGrid({
                       selected={isSelected?.(piece) ?? false}
                       mirrorAtEdge={display.col === 0}
                       victoryPose={kingCaptureEvent && atCapturedKing && kingCapturePhase === 'victory' && piece.id === kingCaptureEvent.attacker.id ? true : undefined}
-                      // The rest of the winning army turns to face the camera at the same beat the
-                      // attacker strikes its own victory pose — the match is over, so there is no
-                      // more fog of war left on either side to preserve.
+                      // Every other living piece — both sides, not just the winning one — turns to
+                      // face the camera at the same beat the attacker strikes its own victory pose:
+                      // the match is over, so there is no more fog of war left on either side to
+                      // preserve. A Trap is the one exception to waiting for that beat: unlike a
+                      // soldier (whose real weapon/head are already visible the instant `known`
+                      // flips true, `revealed` prop or not — see resolvePieceVisual's opponent
+                      // branch), a Trap's resolvePieceVisual branch never looks at `revealed` at
+                      // all, so gating it the same way as everything else left it showing the
+                      // plain, still-anonymous trap_back sprite for the whole 'dissolve' phase
+                      // (the first CLASH_JUMP_MS) before finally unmasking — a piece that was
+                      // supposedly already revealed still reading as hidden for half a second.
+                      // Its own `resolveTrapVictoryVisual` unmask (dummy head, PieceView.tsx) fires
+                      // the instant the capture itself is known instead, no phase gate needed.
                       revealed={
                         kingCaptureEvent &&
-                        kingCapturePhase === 'victory' &&
-                        piece.team === kingCaptureEvent.attacker.team &&
                         piece.id !== kingCaptureEvent.attacker.id &&
-                        piece.alive
+                        piece.alive &&
+                        (piece.kind === 'trap' || kingCapturePhase === 'victory')
                           ? true
                           : undefined
                       }
+                      // The winning side's own king reuses the same revealed-king visual as the
+                      // captured one (resolvePieceVisual's king branch) — real body/head, just
+                      // without the crown, since it never actually fell. The captured king (whose
+                      // own team is always kingCaptureEvent.fadingTeam) keeps its crown, briefly,
+                      // during its own dissolve beat — see kingDissolving above, unaffected by this.
+                      hideCrown={Boolean(
+                        kingCaptureEvent && piece.kind === 'king' && piece.team !== kingCaptureEvent.fadingTeam,
+                      )}
                     />
                   </div>
                 </div>
@@ -599,6 +747,12 @@ export function BoardGrid({
               {showClashCloud && (
                 <img
                   src="/assets/pieces/cloud2.webp"
+                  // Measured live across phone/tablet/desktop viewports: the cloud (182% of a
+                  // tile) never actually exceeds ~240px even on a large desktop board, capped by
+                  // the board's own min(96vw, 88svh) sizing — so the 320w copy comfortably covers
+                  // every case up to a fairly high DPR.
+                  srcSet={pieceSrcSet('/assets/pieces/cloud2.webp')}
+                  sizes="(max-width: 600px) 25vw, 240px"
                   alt=""
                   className={`board-clash-cloud${clashPhase === 'dissolving' ? ' board-clash-cloud-dissolving' : ''}`}
                 />
@@ -622,7 +776,7 @@ export function BoardGrid({
             className="board-tease-cell"
             style={{ gridRow: teaseDisplayBox.current.row + 1, gridColumn: teaseDisplayBox.current.col + 1 }}
           >
-            <div className={`board-tease-bubble ${teaseDisplayBox.current.col <= 1 ? 'board-tease-bubble-left' : 'board-tease-bubble-right'}`}>
+            <div className="board-tease-bubble">
               {tease.text}
             </div>
           </div>
@@ -633,6 +787,20 @@ export function BoardGrid({
           {trapEvent.attacker.team === team
             ? 'אופס, נפלת לתרגיל פוליטי מלוכלך'
             : 'הופה! הפלת את היריב שלך בפח'}
+        </div>
+      )}
+      {/* Lands on the same beat as the crown/fanfare (both fire at CLASH_JUMP_MS after the event —
+          see GameBoard.tsx's own `crown` timeout) and stays up for the rest of the reveal, same
+          window armyFadeGray already holds. Viewer-relative, like every other win/lose read in this
+          game (GameOverScreen's own won/lost split) — the same capture reads as VICTORY to one side
+          and GAME OVER to the other. */}
+      {kingCapturePhase === 'victory' && kingCaptureEvent && (
+        <div
+          className={`king-result-banner ${
+            kingCaptureEvent.attacker.team === team ? 'king-result-banner-victory' : 'king-result-banner-defeat'
+          }`}
+        >
+          {kingCaptureEvent.attacker.team === team ? 'VICTORY' : 'GAME OVER'}
         </div>
       )}
     </div>

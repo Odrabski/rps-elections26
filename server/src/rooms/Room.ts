@@ -1,8 +1,8 @@
-import type { WebSocket } from 'ws';
 import {
   BATTLE_SEQUENCE_MS,
   CLASH_REVEAL_DELAY_MS,
   KING_CAPTURE_SEQUENCE_MS,
+  SETUP_INTRO_MS,
   SETUP_SECONDS,
   TRAP_SEQUENCE_MS,
   TURN_SECONDS,
@@ -42,10 +42,19 @@ import { chooseBotMove, chooseBotTiePick } from '../game/bot.js';
 import { recordGameEnded, recordGameStarted } from '../stats/counters.js';
 import { toClientView } from '../game/view.js';
 
+/** The slice of a WebSocket a room needs. Both `ws` (Node) and Cloudflare's WebSocket fit it, so
+ *  the same Room runs on either host. */
+export interface PlayerSocket {
+  readonly readyState: number;
+  send(data: string): void;
+}
+/** WHATWG WebSocket.OPEN — the same value on every implementation. */
+const SOCKET_OPEN = 1;
+
 interface PlayerSlot {
   team: Team;
   token: string;
-  socket: WebSocket | null;
+  socket: PlayerSocket | null;
   isBot?: boolean;
 }
 
@@ -96,7 +105,7 @@ export class Room {
    * choosing their side before the code is shared) is honored when that seat is still open;
    * otherwise falls back to a random pick among whatever's left, same as a plain joiner.
    */
-  addPlayer(socket: WebSocket, preferredTeam?: Team): PlayerSlot | null {
+  addPlayer(socket: PlayerSocket, preferredTeam?: Team): PlayerSlot | null {
     const openTeams = (['red', 'blue'] as Team[]).filter((t) => this.players[t].socket === null && !this.players[t].isBot);
     if (openTeams.length === 0) return null;
 
@@ -117,7 +126,7 @@ export class Room {
     return null;
   }
 
-  reattach(team: Team, socket: WebSocket): void {
+  reattach(team: Team, socket: PlayerSocket): void {
     this.players[team].socket = socket;
   }
 
@@ -127,7 +136,7 @@ export class Room {
    * the seat then would silently cut off the very connection that just replaced it, so a close
    * from a socket that no longer holds the seat is ignored.
    */
-  detach(team: Team, socket?: WebSocket): void {
+  detach(team: Team, socket?: PlayerSocket): void {
     if (socket && this.players[team].socket !== socket) return;
     this.players[team].socket = null;
     this.sendTo(OTHER_TEAM[team], { type: 'opponent-disconnected' });
@@ -176,8 +185,12 @@ export class Room {
     for (const team of ['red', 'blue'] as Team[]) {
       initializeTeamPieces(this.state, team);
     }
-    this.state.setupDeadline = Date.now() + SETUP_SECONDS * 1000;
-    this.setupTimer = setTimeout(() => this.forceFinalizeSetup(), SETUP_SECONDS * 1000);
+    // Pushed back by SETUP_INTRO_MS on top of the usual window: the client plays a one-time
+    // "soldiers march onto the board" intro before the setup screen is interactive at all (board
+    // locked, no tile taps land — see SetupScreen.tsx), so the countdown shouldn't burn any of the
+    // player's actual think time on an animation they couldn't have acted on regardless.
+    this.state.setupDeadline = Date.now() + SETUP_INTRO_MS + SETUP_SECONDS * 1000;
+    this.setupTimer = setTimeout(() => this.forceFinalizeSetup(), SETUP_INTRO_MS + SETUP_SECONDS * 1000);
     // A bot is instantly "ready" — random king/trap placement and hand shuffle carry no
     // strategic signal the opponent could ever see, so there's nothing for difficulty to change
     // here. Play only actually begins once the human also readies up.
@@ -598,7 +611,7 @@ export class Room {
 
   private sendTo(team: Team, message: ServerMessage): void {
     const socket = this.players[team].socket;
-    if (socket && socket.readyState === socket.OPEN) {
+    if (socket && socket.readyState === SOCKET_OPEN) {
       socket.send(JSON.stringify(message));
     }
   }

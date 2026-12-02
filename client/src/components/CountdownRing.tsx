@@ -18,6 +18,11 @@ interface CountdownRingProps {
    * `deadline` is null — e.g. GameBoard passes "FIGHT!" so the ring stays visible instead of
    * disappearing for the whole battle/trap/tie-break cinematic while there's no active countdown. */
   fallbackLabel?: string;
+  /** Shrinks `numberSize` by this factor while the fallback label is showing — default 0.42, sized
+   * for a whole word like "FIGHT" that would otherwise overflow the ring. A fallback that's just a
+   * number (SetupScreen's static "60" before the intro finishes) should read as the exact same
+   * digit the real countdown goes on to show, not a shrunken placeholder — pass 1 there. */
+  fallbackScale?: number;
 }
 
 export function CountdownRing({
@@ -29,6 +34,7 @@ export function CountdownRing({
   numberWeight,
   numberSize,
   fallbackLabel,
+  fallbackScale = 0.42,
 }: CountdownRingProps) {
   const secondsLeft = useCountdown(deadline);
   if (secondsLeft === null && !fallbackLabel) return null;
@@ -40,7 +46,7 @@ export function CountdownRing({
   const urgent = !fighting && secondsLeft <= urgentAt;
   const numberStyle: CSSProperties = { fontFamily: 'var(--sans)' };
   if (numberWeight) numberStyle.fontWeight = numberWeight;
-  if (numberSize) numberStyle.fontSize = fighting ? `calc(${numberSize} * 0.42)` : numberSize;
+  if (numberSize) numberStyle.fontSize = fighting ? `calc(${numberSize} * ${fallbackScale})` : numberSize;
 
   return (
     <div className={`countdown-ring${urgent ? ' countdown-ring-urgent' : ''}`} style={{ width: size, height: size }}>

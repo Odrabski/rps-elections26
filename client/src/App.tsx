@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useGameSocket } from './hooks/useGameSocket';
 import { HomeScreen } from './components/HomeScreen';
 import { SetupScreen } from './components/SetupScreen';
@@ -21,7 +21,30 @@ import {
 import { APP_VERSION } from './version';
 import './App.css';
 
+// Dev-only head position editor, reached at ?dev=heads — same idea as HomeScreen's ?room= deep
+// link. Entirely inert for everyone else, so it's safe to ship rather than gate behind a build flag.
+const isHeadEditorRoute = () => new URLSearchParams(window.location.search).get('dev') === 'heads';
+
+// Lazy, not a static import: this is 450+ lines no real player's session ever reaches, so there's
+// no reason for it to sit in the one bundle every visitor downloads. A blank frame for the
+// fraction of a second the chunk takes to arrive is a non-issue on a route nobody but a developer
+// ever opens.
+const HeadPositionEditor = lazy(() => import('./components/HeadPositionEditor').then((m) => ({ default: m.HeadPositionEditor })));
+
 export default function App() {
+  // A plain top-level branch, not a conditional return inside GameApp: that would call hooks
+  // conditionally depending on the URL, which the editor route never needs any of.
+  if (isHeadEditorRoute()) {
+    return (
+      <Suspense fallback={null}>
+        <HeadPositionEditor />
+      </Suspense>
+    );
+  }
+  return <GameApp />;
+}
+
+function GameApp() {
   const [codeCopied, setCodeCopied] = useState(false);
   // Mobile browsers (Android Chrome especially) routinely discard a backgrounded tab under
   // memory pressure and reload it fresh from scratch the moment it's foregrounded again — with

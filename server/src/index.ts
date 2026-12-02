@@ -99,7 +99,14 @@ const httpServer = createServer((req, res) => {
 const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
 const rooms = new RoomManager();
 
-wss.on('connection', (socket) => handleConnection(socket, rooms));
+wss.on('connection', (socket) => {
+  const conn = handleConnection(socket, rooms);
+  socket.on('message', (raw) => conn.onMessage(raw.toString()));
+  socket.on('close', () => conn.onClose());
+  // Without this listener a transport-level error (an ECONNRESET is enough) is an unhandled
+  // 'error' event, which Node throws — taking down every game on the process.
+  socket.on('error', (err) => console.error('[ws] socket error:', err));
+});
 
 // Explicit 0.0.0.0 — Node's own default binding is inconsistent across container base images
 // (some only end up reachable on ::1/loopback), which is invisible locally but leaves the app
