@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { WebSocket } from 'ws';
+import type { PlayerSocket } from './Room.js';
 import type { ServerMessage } from 'shared';
 import { Room } from './Room.js';
 
@@ -24,8 +24,8 @@ function readyGameOverRoom(): { room: Room; red: FakeSocket; blue: FakeSocket } 
   const room = new Room('TEST');
   const red = new FakeSocket();
   const blue = new FakeSocket();
-  room.addPlayer(red as unknown as WebSocket, 'red');
-  room.addPlayer(blue as unknown as WebSocket, 'blue');
+  room.addPlayer(red as unknown as PlayerSocket, 'red');
+  room.addPlayer(blue as unknown as PlayerSocket, 'blue');
   room.handleMessage('red', { type: 'resign' });
   red.received = [];
   blue.received = [];
@@ -69,7 +69,7 @@ describe('Room rematch negotiation (human vs human)', () => {
     room.handleMessage('blue', { type: 'rematch' });
     red.received = [];
 
-    room.detach('blue', blue as unknown as WebSocket);
+    room.detach('blue', blue as unknown as PlayerSocket);
 
     expect(room.state.phase).toBe('gameover');
     expect(room.state.rematchOffer).toBeNull();
@@ -81,7 +81,7 @@ describe('Room rematch negotiation (human vs human)', () => {
     room.handleMessage('blue', { type: 'rematch' });
     blue.received = [];
 
-    room.detach('red', red as unknown as WebSocket);
+    room.detach('red', red as unknown as PlayerSocket);
 
     expect(room.state.rematchOffer).toBeNull();
     expect(blue.lastState()?.rematchOffer).toBeNull();
@@ -90,7 +90,7 @@ describe('Room rematch negotiation (human vs human)', () => {
   it('ignores a stale close from a socket that no longer holds the seat', () => {
     const { room } = readyGameOverRoom();
     room.handleMessage('blue', { type: 'rematch' });
-    const staleSocket = { readyState: 1, OPEN: 1, send: () => {} } as unknown as WebSocket;
+    const staleSocket = { readyState: 1, OPEN: 1, send: () => {} } as unknown as PlayerSocket;
 
     room.detach('red', staleSocket); // 'red's real socket is a different object — ignored
 
@@ -102,7 +102,7 @@ describe('Room rematch (vs bot)', () => {
   it('resolves immediately — a bot has nobody to ask', () => {
     const room = new Room('BOTROOM');
     const red = new FakeSocket();
-    room.addPlayer(red as unknown as WebSocket, 'red');
+    room.addPlayer(red as unknown as PlayerSocket, 'red');
     room.setBot('blue', 'medium');
     room.handleMessage('red', { type: 'resign' });
 

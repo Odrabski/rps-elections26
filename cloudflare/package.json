@@ -1,0 +1,16 @@
+{
+  "name": "rps-politika-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:client": "cd .. && VITE_CLARITY_ID=ye8yai5w8h npm run build:cf -w client",
+    "dev": "wrangler dev",
+    "deploy": "npm run build:client && wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "~5.7.2",
+    "wrangler": "^4.170.0"
+  }
+}

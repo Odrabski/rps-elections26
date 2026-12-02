@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/precompress.mjs",
+    "build:cf": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

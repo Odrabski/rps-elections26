@@ -1,4 +1,3 @@
-import type { WebSocket } from 'ws';
 import {
   BATTLE_SEQUENCE_MS,
   CLASH_REVEAL_DELAY_MS,
@@ -43,10 +42,19 @@ import { chooseBotMove, chooseBotTiePick } from '../game/bot.js';
 import { recordGameEnded, recordGameStarted } from '../stats/counters.js';
 import { toClientView } from '../game/view.js';
 
+/** The slice of a WebSocket a room needs. Both `ws` (Node) and Cloudflare's WebSocket fit it, so
+ *  the same Room runs on either host. */
+export interface PlayerSocket {
+  readonly readyState: number;
+  send(data: string): void;
+}
+/** WHATWG WebSocket.OPEN — the same value on every implementation. */
+const SOCKET_OPEN = 1;
+
 interface PlayerSlot {
   team: Team;
   token: string;
-  socket: WebSocket | null;
+  socket: PlayerSocket | null;
   isBot?: boolean;
 }
 
@@ -97,7 +105,7 @@ export class Room {
    * choosing their side before the code is shared) is honored when that seat is still open;
    * otherwise falls back to a random pick among whatever's left, same as a plain joiner.
    */
-  addPlayer(socket: WebSocket, preferredTeam?: Team): PlayerSlot | null {
+  addPlayer(socket: PlayerSocket, preferredTeam?: Team): PlayerSlot | null {
     const openTeams = (['red', 'blue'] as Team[]).filter((t) => this.players[t].socket === null && !this.players[t].isBot);
     if (openTeams.length === 0) return null;
 
@@ -118,7 +126,7 @@ export class Room {
     return null;
   }
 
-  reattach(team: Team, socket: WebSocket): void {
+  reattach(team: Team, socket: PlayerSocket): void {
     this.players[team].socket = socket;
   }
 
@@ -128,7 +136,7 @@ export class Room {
    * the seat then would silently cut off the very connection that just replaced it, so a close
    * from a socket that no longer holds the seat is ignored.
    */
-  detach(team: Team, socket?: WebSocket): void {
+  detach(team: Team, socket?: PlayerSocket): void {
     if (socket && this.players[team].socket !== socket) return;
     this.players[team].socket = null;
     this.sendTo(OTHER_TEAM[team], { type: 'opponent-disconnected' });
@@ -603,7 +611,7 @@ export class Room {
 
   private sendTo(team: Team, message: ServerMessage): void {
     const socket = this.players[team].socket;
-    if (socket && socket.readyState === socket.OPEN) {
+    if (socket && socket.readyState === SOCKET_OPEN) {
       socket.send(JSON.stringify(message));
     }
   }
